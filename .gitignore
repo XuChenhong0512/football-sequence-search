@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data and local credentials
+data/raw/
+data/processed/
+*.sqlite
+*.sqlite3
+*.db
+.env.*
+!.env.example
