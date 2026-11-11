@@ -1,0 +1,208 @@
+[
+  {
+    "id": "a51452e3-3f8e-45ee-af67-f2533ec901a2",
+    "index": 3437,
+    "period": 2,
+    "timestamp": "00:53:35.867",
+    "minute": 98,
+    "second": 35,
+    "type": {
+      "id": 30,
+      "name": "Pass"
+    },
+    "possession": 196,
+    "possession_team": {
+      "id": 771,
+      "name": "France"
+    },
+    "play_pattern": {
+      "id": 1,
+      "name": "Regular Play"
+    },
+    "team": {
+      "id": 771,
+      "name": "France"
+    },
+    "player": {
+      "id": 10481,
+      "name": "Aurélien Djani Tchouaméni"
+    },
+    "position": {
+      "id": 9,
+      "name": "Right Defensive Midfield"
+    },
+    "location": [
+      15.0,
+      43.6
+    ],
+    "duration": 1.91512,
+    "under_pressure": true,
+    "related_events": [
+      "45809e76-264f-4355-9afe-404e59110c66",
+      "5ca1251c-07f6-4c55-b257-5f7fb9c163b2",
+      "e0164bd6-9053-48dc-8ecd-975a245a20b6"
+    ],
+    "pass": {
+      "recipient": {
+        "id": 24778,
+        "name": "Eduardo Camavinga"
+      },
+      "length": 9.750897,
+      "angle": 0.44530106,
+      "height": {
+        "id": 2,
+        "name": "Low Pass"
+      },
+      "end_location": [
+        23.8,
+        47.8
+      ],
+      "type": {
+        "id": 66,
+        "name": "Recovery"
+      },
+      "aerial_won": true
+    }
+  },
+  {
+    "id": "5ca1251c-07f6-4c55-b257-5f7fb9c163b2",
+    "index": 3438,
+    "period": 2,
+    "timestamp": "00:00:00.275",
+    "minute": 45,
+    "second": 0,
+    "type": {
+      "id": 42,
+      "name": "Ball Receipt*"
+    },
+    "possession": 196,
+    "possession_team": {
+      "id": 771,
+      "name": "France"
+    },
+    "play_pattern": {
+      "id": 1,
+      "name": "Regular Play"
+    },
+    "team": {
+      "id": 771,
+      "name": "France"
+    },
+    "player": {
+      "id": 24778,
+      "name": "Eduardo Camavinga"
+    },
+    "position": {
+      "id": 6,
+      "name": "Left Back"
+    },
+    "location": [
+      23.8,
+      47.8
+    ],
+    "related_events": [
+      "a51452e3-3f8e-45ee-af67-f2533ec901a2"
+    ]
+  },
+  {
+    "id": "5b3f42a2-abc3-42f8-ba80-50a8cfa18b84",
+    "index": 3974,
+    "period": 3,
+    "timestamp": "00:16:02.515",
+    "minute": 106,
+    "second": 2,
+    "type": {
+      "id": 30,
+      "name": "Pass"
+    },
+    "possession": 222,
+    "possession_team": {
+      "id": 771,
+      "name": "France"
+    },
+    "play_pattern": {
+      "id": 7,
+      "name": "From Goal Kick"
+    },
+    "team": {
+      "id": 771,
+      "name": "France"
+    },
+    "player": {
+      "id": 11990,
+      "name": "Youssouf Fofana"
+    },
+    "position": {
+      "id": 11,
+      "name": "Left Defensive Midfield"
+    },
+    "location": [
+      40.5,
+      25.0
+    ],
+    "duration": 1.292886,
+    "related_events": [
+      "05b2d26b-0e2d-4af1-bbdf-5d22b425af5b"
+    ],
+    "pass": {
+      "recipient": {
+        "id": 24778,
+        "name": "Eduardo Camavinga"
+      },
+      "length": 11.692733,
+      "angle": -1.7950311,
+      "height": {
+        "id": 1,
+        "name": "Ground Pass"
+      },
+      "end_location": [
+        37.9,
+        13.6
+      ],
+      "body_part": {
+        "id": 40,
+        "name": "Right Foot"
+      }
+    }
+  },
+  {
+    "id": "05b2d26b-0e2d-4af1-bbdf-5d22b425af5b",
+    "index": 3975,
+    "period": 3,
+    "timestamp": "00:00:00.620",
+    "minute": 90,
+    "second": 0,
+    "type": {
+      "id": 42,
+      "name": "Ball Receipt*"
+    },
+    "possession": 222,
+    "possession_team": {
+      "id": 771,
+      "name": "France"
+    },
+    "play_pattern": {
+      "id": 7,
+      "name": "From Goal Kick"
+    },
+    "team": {
+      "id": 771,
+      "name": "France"
+    },
+    "player": {
+      "id": 24778,
+      "name": "Eduardo Camavinga"
+    },
+    "position": {
+      "id": 6,
+      "name": "Left Back"
+    },
+    "location": [
+      37.9,
+      13.6
+    ],
+    "related_events": [
+      "5b3f42a2-abc3-42f8-ba80-50a8cfa18b84"
+    ]
+  }
+]

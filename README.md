@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The Python package, dependencies, test runner, command-line entry point, and placeholder Streamlit page are set up. Data ingestion, search, and the 2D pitch diagram have not been implemented yet.
+The Python package and placeholder Streamlit page are set up. A pinned development sample can now be fetched, verified, and audited. Normalization into SQLite, sequence search, and the 2D pitch diagram have not been implemented yet.
 
 ## Run the current skeleton
 
@@ -18,6 +18,20 @@ uv run streamlit run app.py
 ~~~
 
 The last command starts a local web page. It currently shows setup status only.
+
+## Reproduce the development dataset
+
+The [development manifest](data/manifests/dev.json) selects all seven Argentina matches at the 2022 FIFA World Cup plus France–Morocco's semifinal. It pins the StatsBomb Open Data commit, 10 source files, exact byte counts, and SHA-256 hashes. The eight event files contain 31,378 events (about 26.9 MB including metadata). Only the manifest and small regression fixtures are committed; full raw JSON goes under ignored `data/raw/`.
+
+~~~bash
+uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json
+uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json --verify-only
+uv run python -m football_sequence_search.cli audit --manifest data/manifests/dev.json
+~~~
+
+The fetch command downloads missing files from the pinned upstream commit and checks all existing files. A changed or malformed cached file causes an error; the tool does not silently replace it. The audit writes [a readable report](reports/data_audit.md) and [machine-readable counts](reports/data_audit.json). The sample is for development and is not the full 2022 World Cup dataset.
+
+Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 
 ## Planned workflow
 
