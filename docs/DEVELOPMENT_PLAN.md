@@ -152,15 +152,16 @@ SearchResult 至少包含数据版本、上述唯一键、命中的事件 UUID/i
 
 ### 第 1 步：创建仓库和运行环境
 
-1. 在本资料目录下建独立代码目录，不把资料 PDF 混入代码仓库。本机默认 python3 曾是 3.9，使用 uv 管理 Python 3.12，避免两人环境不一致。
-2. 初始化项目、安装基础依赖，提交 pyproject.toml、uv.lock、.python-version、.gitignore。
+当前状态：私有 GitHub 仓库及本地代码目录已经创建；README、.gitignore 和本计划已同步。下面从现有仓库根目录继续，不再创建同名子目录或重新初始化 Git。
+
+1. 本机默认 python3 曾是 3.9，使用 uv 管理 Python 3.12，避免两人环境不一致。
+2. 在现有仓库内初始化 Python 包、安装基础依赖，提交 pyproject.toml、uv.lock 和 .python-version。
 3. 忽略 data/raw、data/processed、.env、密钥和虚拟环境。提供 .env.example，但不填真实密钥。
 4. 建一个最小 CLI 和 app.py 启动页，确认包导入、测试命令与界面启动可用。
 
 ~~~bash
 uv python install 3.12
-uv init --package --python 3.12 --vcs git football-sequence-search
-cd football-sequence-search
+uv init --package --python 3.12 --vcs none --no-readme
 uv add httpx streamlit matplotlib
 uv add --dev pytest
 uv run python --version
