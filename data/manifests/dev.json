@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "name": "dev-world-cup-2022-argentina-france",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 106,
+    "name": "FIFA World Cup",
+    "season": "2022"
+  },
+  "selection": "All seven Argentina matches at the 2022 FIFA World Cup plus France vs Morocco semifinal. The Argentina vs France final contains the known mixed-team possession example.",
+  "matches": [
+    {
+      "match_id": 3857300,
+      "match_date": "2022-11-22",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 799,
+        "name": "Saudi Arabia"
+      }
+    },
+    {
+      "match_id": 3857289,
+      "match_date": "2022-11-26",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 794,
+        "name": "Mexico"
+      }
+    },
+    {
+      "match_id": 3857264,
+      "match_date": "2022-11-30",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 789,
+        "name": "Poland"
+      },
+      "away_team": {
+        "id": 779,
+        "name": "Argentina"
+      }
+    },
+    {
+      "match_id": 3869151,
+      "match_date": "2022-12-03",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 792,
+        "name": "Australia"
+      }
+    },
+    {
+      "match_id": 3869321,
+      "match_date": "2022-12-09",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 779,
+        "name": "Argentina"
+      }
+    },
+    {
+      "match_id": 3869519,
+      "match_date": "2022-12-13",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 785,
+        "name": "Croatia"
+      }
+    },
+    {
+      "match_id": 3869552,
+      "match_date": "2022-12-14",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 788,
+        "name": "Morocco"
+      }
+    },
+    {
+      "match_id": 3869685,
+      "match_date": "2022-12-18",
+      "stage": "Final",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 771,
+        "name": "France"
+      }
+    }
+  ],
+  "files": [
+    {
+      "kind": "competitions",
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa"
+    },
+    {
+      "kind": "matches",
+      "path": "data/matches/43/106.json",
+      "bytes": 119132,
+      "sha256": "b9d7516dc9919a825f04c204ca85487958c8a2431e84140a48e944934661efc7"
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3857300.json",
+      "bytes": 2865394,
+      "sha256": "76fa92d3cc2d235a47eed0a7a722332a7c3ec5d3386a8785102eeec69db80ee8",
+      "match_id": 3857300,
+      "event_count": 3329
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3857289.json",
+      "bytes": 2873412,
+      "sha256": "8c0d993f9e80602812ec0e73959a4a88a617d14414a2decd3ecfbfebdfab2e08",
+      "match_id": 3857289,
+      "event_count": 3375
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3857264.json",
+      "bytes": 3472343,
+      "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce",
+      "match_id": 3857264,
+      "event_count": 4052
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3869151.json",
+      "bytes": 3516112,
+      "sha256": "0157c399b6ff7ec46b265024b5a98ee878d73a8a1a0d5966de3a3d1cfb56a414",
+      "match_id": 3869151,
+      "event_count": 4150
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3869321.json",
+      "bytes": 4007550,
+      "sha256": "dd0472e758207eea4dc1726c778f506e91c1f630b3020b101cf111267c2621ed",
+      "match_id": 3869321,
+      "event_count": 4708
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3869519.json",
+      "bytes": 3225242,
+      "sha256": "4ee7a0a1484045f49d42e74b7ca1881446ca7245087c6b6d47e536d47d58da6d",
+      "match_id": 3869519,
+      "event_count": 3806
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3869552.json",
+      "bytes": 3001771,
+      "sha256": "a8d0c4c65503004d6e12403815b21f65c101b394b7b42bd6c84fc26357d3868e",
+      "match_id": 3869552,
+      "event_count": 3551
+    },
+    {
+      "kind": "events",
+      "path": "data/events/3869685.json",
+      "bytes": 3757121,
+      "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35",
+      "match_id": 3869685,
+      "event_count": 4407
+    }
+  ]
+}

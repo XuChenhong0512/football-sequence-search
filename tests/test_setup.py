@@ -14,4 +14,4 @@ def test_cli_doctor_runs_from_installed_package() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "Python 3.12." in result.stdout
-    assert "data ingestion and search are not implemented yet" in result.stdout
+    assert "normalization and search are not implemented yet" in result.stdout

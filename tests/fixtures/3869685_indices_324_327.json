@@ -1,0 +1,211 @@
+[
+  {
+    "id": "0779dd4d-13cf-4fe1-a23a-a5998e5b3fe8",
+    "index": 324,
+    "period": 1,
+    "timestamp": "00:07:25.776",
+    "minute": 7,
+    "second": 25,
+    "type": {
+      "id": 30,
+      "name": "Pass"
+    },
+    "possession": 18,
+    "possession_team": {
+      "id": 779,
+      "name": "Argentina"
+    },
+    "play_pattern": {
+      "id": 1,
+      "name": "Regular Play"
+    },
+    "team": {
+      "id": 779,
+      "name": "Argentina"
+    },
+    "player": {
+      "id": 38718,
+      "name": "Enzo Fernandez"
+    },
+    "position": {
+      "id": 10,
+      "name": "Center Defensive Midfield"
+    },
+    "location": [
+      88.0,
+      23.9
+    ],
+    "duration": 0.582273,
+    "related_events": [
+      "9bd51f68-de6e-4661-89a6-4b5e2f12283c",
+      "b42320b5-7276-4f76-a607-067802bda7af"
+    ],
+    "pass": {
+      "recipient": {
+        "id": 27886,
+        "name": "Alexis Mac Allister"
+      },
+      "length": 6.7416615,
+      "angle": -0.5633163,
+      "height": {
+        "id": 1,
+        "name": "Ground Pass"
+      },
+      "end_location": [
+        93.7,
+        20.3
+      ],
+      "body_part": {
+        "id": 40,
+        "name": "Right Foot"
+      },
+      "outcome": {
+        "id": 9,
+        "name": "Incomplete"
+      }
+    }
+  },
+  {
+    "id": "b42320b5-7276-4f76-a607-067802bda7af",
+    "index": 325,
+    "period": 1,
+    "timestamp": "00:07:26.358",
+    "minute": 7,
+    "second": 26,
+    "type": {
+      "id": 42,
+      "name": "Ball Receipt*"
+    },
+    "possession": 18,
+    "possession_team": {
+      "id": 779,
+      "name": "Argentina"
+    },
+    "play_pattern": {
+      "id": 1,
+      "name": "Regular Play"
+    },
+    "team": {
+      "id": 779,
+      "name": "Argentina"
+    },
+    "player": {
+      "id": 27886,
+      "name": "Alexis Mac Allister"
+    },
+    "position": {
+      "id": 15,
+      "name": "Left Center Midfield"
+    },
+    "location": [
+      94.6,
+      16.4
+    ],
+    "related_events": [
+      "0779dd4d-13cf-4fe1-a23a-a5998e5b3fe8"
+    ],
+    "ball_receipt": {
+      "outcome": {
+        "id": 9,
+        "name": "Incomplete"
+      }
+    }
+  },
+  {
+    "id": "9bd51f68-de6e-4661-89a6-4b5e2f12283c",
+    "index": 326,
+    "period": 1,
+    "timestamp": "00:07:26.358",
+    "minute": 7,
+    "second": 26,
+    "type": {
+      "id": 10,
+      "name": "Interception"
+    },
+    "possession": 18,
+    "possession_team": {
+      "id": 779,
+      "name": "Argentina"
+    },
+    "play_pattern": {
+      "id": 1,
+      "name": "Regular Play"
+    },
+    "team": {
+      "id": 771,
+      "name": "France"
+    },
+    "player": {
+      "id": 5487,
+      "name": "Antoine Griezmann"
+    },
+    "position": {
+      "id": 19,
+      "name": "Center Attacking Midfield"
+    },
+    "location": [
+      26.4,
+      59.8
+    ],
+    "duration": 0.0,
+    "related_events": [
+      "0779dd4d-13cf-4fe1-a23a-a5998e5b3fe8"
+    ],
+    "interception": {
+      "outcome": {
+        "id": 4,
+        "name": "Won"
+      }
+    }
+  },
+  {
+    "id": "a0ef9e77-41d4-4af8-aad1-786eb0f41d3d",
+    "index": 327,
+    "period": 1,
+    "timestamp": "00:07:26.358",
+    "minute": 7,
+    "second": 26,
+    "type": {
+      "id": 43,
+      "name": "Carry"
+    },
+    "possession": 18,
+    "possession_team": {
+      "id": 779,
+      "name": "Argentina"
+    },
+    "play_pattern": {
+      "id": 1,
+      "name": "Regular Play"
+    },
+    "team": {
+      "id": 771,
+      "name": "France"
+    },
+    "player": {
+      "id": 5487,
+      "name": "Antoine Griezmann"
+    },
+    "position": {
+      "id": 19,
+      "name": "Center Attacking Midfield"
+    },
+    "location": [
+      26.4,
+      59.8
+    ],
+    "duration": 0.966892,
+    "under_pressure": true,
+    "related_events": [
+      "849c89a5-dc01-4f18-a486-8748d917bdb8",
+      "9bd51f68-de6e-4661-89a6-4b5e2f12283c",
+      "b12c11e7-c82b-403e-98b9-927537c17502"
+    ],
+    "carry": {
+      "end_location": [
+        31.1,
+        56.0
+      ]
+    }
+  }
+]
