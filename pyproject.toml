@@ -1,0 +1,25 @@
+[project]
+name = "football-sequence-search"
+version = "0.1.0"
+description = "Search and review ordered soccer event sequences with traceable evidence"
+authors = [
+    { name = "XuChenhong0512", email = "323411220+XuChenhong0512@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "matplotlib>=3.11.2",
+    "streamlit>=1.67.0",
+]
+
+[project.scripts]
+football-sequence-search = "football_sequence_search.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

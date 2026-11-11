@@ -227,3 +227,7 @@ data/processed/
 *.db
 .env.*
 !.env.example
+
+# Repository-local uv downloads used in restricted environments
+.uv-cache/
+.uv-python/
