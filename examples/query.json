@@ -1,0 +1,9 @@
+{
+  "team_id": 779,
+  "steps": [
+    {"action": "pass_or_carry", "zone": "right_channel", "point": "start"},
+    {"action": "shot", "zone": null, "point": null}
+  ],
+  "max_duration_ms": 15000,
+  "same_official_possession": true
+}

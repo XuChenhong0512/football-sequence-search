@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The Python package and placeholder Streamlit page are set up. A pinned development sample can be fetched, verified, audited, and rebuilt into SQLite. The [data contract](docs/data_contract.md), canonical match/event objects, and per-record converters are implemented. Sequence search and the 2D pitch diagram have not been implemented yet.
+The Python package and placeholder Streamlit page are set up. A pinned development sample can be fetched, verified, audited, and rebuilt into SQLite. The [data contract](docs/data_contract.md), canonical match/event objects, and per-record converters are implemented. A [structured-query validator](docs/query_contract.md) and pitch-zone predicates now work against that dataset. Sequence search and the 2D pitch diagram have not been implemented yet.
 
 ## Run the current skeleton
 
@@ -35,6 +35,20 @@ The fetch command downloads missing files from the pinned upstream commit and ch
 The build command verifies every source file, writes a temporary SQLite database, checks per-match counts, then replaces `data/processed/dev.sqlite`. Re-running it rebuilds the same dataset without duplicate events. A failed build leaves an existing database in place. Its [import report](reports/import_report.md) and [JSON counts](reports/import_report.json) record retained anomalies and zero skipped events. The [storage contract](docs/storage_contract.md) describes the tables, keys, and rebuild behavior.
 
 The generated database is ignored by Git. This sample is for development and is not the full 2022 World Cup dataset.
+
+## Validate a structured query
+
+After building the database, validate the [example JSON](examples/query.json):
+
+~~~bash
+uv run football-sequence-search validate-query --query examples/query.json --db data/processed/dev.sqlite
+~~~
+
+This checks field types, the selected team catalog, action names, pitch bands,
+and time limit. The command prints canonical JSON or a field-specific error.
+It does not run sequence search yet. The [query contract](docs/query_contract.md)
+and [real-data coordinate check](reports/coordinate_validation.md) define the
+same rules that later manual and AI entry points will use.
 
 Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 

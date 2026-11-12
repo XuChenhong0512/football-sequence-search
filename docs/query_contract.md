@@ -1,0 +1,102 @@
+# Structured query contract
+
+The first search version accepts one JSON object. The CLI, future Streamlit
+form, and future AI parser must all call
+`validate_query(raw, available_teams)` in
+[`query.py`](../src/football_sequence_search/query.py). Only the resulting
+immutable `PatternQuery` may enter a search engine. Model output is an
+untrusted candidate query, never a match result.
+
+## Accepted JSON
+
+~~~json
+{
+  "team_id": 779,
+  "steps": [
+    {"action": "pass_or_carry", "zone": "right_channel", "point": "start"},
+    {"action": "shot", "zone": null, "point": null}
+  ],
+  "max_duration_ms": 15000,
+  "same_official_possession": true
+}
+~~~
+
+All four top-level fields and all three fields in each step are required.
+Unknown fields are rejected with their exact path. `team_id` is a positive
+integer present among the selected matches, or `null` to search each actual
+executing team separately. It never refers to `possession_team_id`.
+
+`steps` is a list of 1–5 steps. Canonical actions are `pass`, `carry`, `shot`,
+and `pass_or_carry`. The latter accepts either a Pass or Carry event.
+`pass` means that a Pass event occurred, regardless of its recorded outcome;
+it does **not** mean a completed pass. Synonyms and different capitalization
+are rejected here. A later AI adapter may translate user language to these
+exact values before validation. Successful-pass filters are outside this
+version until an outcome rule is specified and tested.
+
+`zone` is `left_channel`, `center_channel`, `right_channel`, or `null`.
+When `zone` is set, `point` must be `start` or `end`; when `zone` is `null`,
+`point` must also be `null`. A missing or out-of-bounds selected point cannot
+satisfy a zone. A Shot end point may have source height, but the zone uses
+only its x/y projection. A zone-free step does not require coordinates.
+
+`max_duration_ms` is a nonnegative integer or `null`. `0` allows only
+matched events with equal timestamps; `null` adds no duration bound beyond
+the official group. The future matcher will compare the last and first
+matched timestamps within one period and reject a backward-time bounded
+chain. `same_official_possession` must be the JSON boolean `true`. Integer
+`1`, strings, and `false` are invalid.
+
+The future search will keep events within one `(match_id, period,
+possession)` group, use period 1–4 only, require each matched step to be
+executed by the same target team, and order steps by strictly increasing
+source `index`. Other events, including opponent events, may occur between
+matched steps. One official possession label is a grouping boundary, **not**
+proof of uninterrupted control. Search result tie-breaking is defined in
+the [development plan](DEVELOPMENT_PLAN.md#32-查询条件).
+
+## Spatial convention
+
+StatsBomb [clarifies](https://github.com/hudl/open-data/issues/7) that event
+coordinates are relative to the team identified in that event, with
+`x=120` at its opponent's goal line. Its
+[pitch guide](https://blogarchive.statsbomb.com/articles/soccer/doing-more-with-statsbomb-data-in-r/)
+uses x from 0 to 120, y from 0 to 80, and y=0 on the team's left. Our band
+names are **project-defined**, not labels supplied by StatsBomb:
+
+| Zone | Coordinate rule in executing team's attacking view |
+|---|---|
+| `left_channel` | `0 ≤ x ≤ 120` and `0 ≤ y < 32` |
+| `center_channel` | `0 ≤ x ≤ 120` and `32 ≤ y < 48` |
+| `right_channel` | `0 ≤ x ≤ 120` and `48 ≤ y ≤ 80` |
+
+The same values and wording must be shown in the UI and supplied as the AI
+parser's allowed vocabulary. A real-data check for all eight selected matches
+is in the [coordinate validation report](../reports/coordinate_validation.md).
+Event coordinates for opposing teams remain in their respective attacking
+views. A later diagram may show one team's matched actions as recorded; it
+must not overlay both teams as one physical trajectory without a verified
+coordinate conversion.
+
+## Validation and current command
+
+After building the local database:
+
+~~~bash
+uv run football-sequence-search validate-query --query examples/query.json --db data/processed/dev.sqlite
+~~~
+
+The command reads the team catalog from the database in read-only mode and
+prints canonical JSON to stdout. Invalid JSON, missing or incompatible
+databases, unknown teams/actions/zones, wrong types, unsupported fields,
+and missing fields fail with a field-specific message and exit code 2.
+The [example query](../examples/query.json) is grounded in match `3857264`,
+period 1, official possession 20: Argentina Carry `index=356` starts at
+`(92.6, 49.0)` and Shot `index=357` follows 956 ms later. Query validation
+does not search for this result yet; the scan matcher is the next stage.
+
+Requests for continuous team control or 22-player trajectories are rejected.
+The selected source is event data; it cannot prove either claim. The current
+Streamlit page explains the band convention, while its query form and AI
+adapter are scheduled for later steps. Both must call this validator rather
+than define their own acceptance rules.

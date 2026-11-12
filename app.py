@@ -1,13 +1,16 @@
-"""Streamlit entry point for the setup stage."""
+"""Streamlit entry point until the search UI is implemented."""
 
 import streamlit as st
 
 
 st.set_page_config(page_title="Football Sequence Search", page_icon="⚽")
 st.title("Football Sequence Search and Review")
-st.info("Project setup is complete. Match data and search are not implemented yet.")
+st.info("Match data and structured-query validation are ready. Search is the next stage.")
 st.markdown(
     "The planned workflow is: validated query → event sequence search → "
     "source evidence → static 2D pitch diagram."
 )
-st.caption("Planned data source: StatsBomb Open Data")
+st.caption(
+    "Pitch bands use each event team's attacking perspective: left is y < 32, "
+    "center is 32 ≤ y < 48, and right is y ≥ 48. Source: StatsBomb Open Data."
+)
