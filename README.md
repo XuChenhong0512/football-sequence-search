@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The Python package and placeholder Streamlit page are set up. A pinned development sample can be fetched, verified, and audited. The [data contract](docs/data_contract.md), canonical match/event objects, and per-record converters are implemented. Batch import into SQLite, sequence search, and the 2D pitch diagram have not been implemented yet.
+The Python package and placeholder Streamlit page are set up. A pinned development sample can be fetched, verified, audited, and rebuilt into SQLite. The [data contract](docs/data_contract.md), canonical match/event objects, and per-record converters are implemented. Sequence search and the 2D pitch diagram have not been implemented yet.
 
 ## Run the current skeleton
 
@@ -27,9 +27,14 @@ The [development manifest](data/manifests/dev.json) selects all seven Argentina 
 uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json
 uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json --verify-only
 uv run python -m football_sequence_search.cli audit --manifest data/manifests/dev.json
+uv run python -m football_sequence_search.cli build --manifest data/manifests/dev.json --db data/processed/dev.sqlite
 ~~~
 
-The fetch command downloads missing files from the pinned upstream commit and checks all existing files. A changed or malformed cached file causes an error; the tool does not silently replace it. The audit writes [a readable report](reports/data_audit.md) and [machine-readable counts](reports/data_audit.json). The sample is for development and is not the full 2022 World Cup dataset.
+The fetch command downloads missing files from the pinned upstream commit and checks all existing files. A changed or malformed cached file causes an error; the tool does not silently replace it. The audit writes [a readable report](reports/data_audit.md) and [machine-readable counts](reports/data_audit.json).
+
+The build command verifies every source file, writes a temporary SQLite database, checks per-match counts, then replaces `data/processed/dev.sqlite`. Re-running it rebuilds the same dataset without duplicate events. A failed build leaves an existing database in place. Its [import report](reports/import_report.md) and [JSON counts](reports/import_report.json) record retained anomalies and zero skipped events. The [storage contract](docs/storage_contract.md) describes the tables, keys, and rebuild behavior.
+
+The generated database is ignored by Git. This sample is for development and is not the full 2022 World Cup dataset.
 
 Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 

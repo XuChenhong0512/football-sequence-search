@@ -1,4 +1,4 @@
-"""Command-line entry point for the project setup stage."""
+"""Command-line entry point for pinned data preparation."""
 
 import argparse
 import platform
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from football_sequence_search.audit import audit_manifest, write_audit
 from football_sequence_search.source import DataSourceError, ManifestError, fetch_manifest, load_manifest
+from football_sequence_search.storage import BuildError, build_database, write_import_report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,11 +31,16 @@ def main(argv: list[str] | None = None) -> int:
     audit_parser.add_argument("--manifest", required=True, type=Path)
     audit_parser.add_argument("--report", type=Path)
     audit_parser.add_argument("--json-report", type=Path)
+    build_parser = commands.add_parser("build", help="Rebuild SQLite from verified local data")
+    build_parser.add_argument("--manifest", required=True, type=Path)
+    build_parser.add_argument("--db", required=True, type=Path)
+    build_parser.add_argument("--report", type=Path)
+    build_parser.add_argument("--json-report", type=Path)
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
         print(f"Python {platform.python_version()}")
-        print("Raw data fetch and audit are available; normalization and search are not implemented yet.")
+        print("Pinned data fetch, audit, and SQLite build are available; search is not implemented yet.")
         return 0
 
     if args.command == "fetch":
@@ -62,6 +68,34 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"Audited {audit['total_event_count']} events from "
             f"{audit['selected_match_count']} matches"
+        )
+        print(f"Reports: {report} and {json_report}")
+        return 0
+
+    if args.command == "build":
+        try:
+            manifest = load_manifest(args.manifest)
+            report = args.report or manifest.repository_root / "reports/import_report.md"
+            json_report = args.json_report or manifest.repository_root / "reports/import_report.json"
+            destinations = {path.expanduser().resolve() for path in (args.db, report, json_report)}
+            if len(destinations) != 3 or report.suffix != ".md" or json_report.suffix != ".json":
+                raise BuildError("database, Markdown report, and JSON report need distinct output paths")
+            raw_root = manifest.repository_root / "data/raw"
+            if any(
+                path.expanduser().resolve() == manifest.path
+                or path.expanduser().resolve().is_relative_to(raw_root)
+                for path in (report, json_report)
+            ):
+                raise BuildError("report paths cannot overwrite the manifest or raw source files")
+            result = build_database(manifest, args.db)
+            write_import_report(result, report, json_report)
+        except (ManifestError, DataSourceError, BuildError, OSError) as exc:
+            print(f"Database build error: {exc}", file=sys.stderr)
+            return 2
+        print(
+            f"Built {args.db}: {result['imported_events']} events from "
+            f"{result['match_count']} matches; skipped={result['skipped_events']}, "
+            f"failed={result['failed_events']}"
         )
         print(f"Reports: {report} and {json_report}")
         return 0
