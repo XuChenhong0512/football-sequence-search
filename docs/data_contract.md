@@ -7,7 +7,8 @@ Data commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The source layout is
 described in the [upstream README](https://github.com/hudl/open-data/blob/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/README.md).
 The [data audit](../reports/data_audit.md) records what was observed in all
 eight selected matches. The converter accepts a single verified JSON record;
-the next build step must verify the manifest and file hashes before conversion.
+the [SQLite builder](../src/football_sequence_search/storage.py) verifies the
+manifest and every file hash before conversion and publication.
 
 ## Canonical objects and field mapping
 
@@ -85,15 +86,16 @@ or impute coordinates.
 |---|---|---|
 | Missing source file, bad hash, invalid JSON | Source verification fails before conversion. | Stop the build; do not publish a partial database. |
 | Missing/malformed required ID, type, team, possession, period, timestamp, match metadata, or malformed coordinate value | Raise `DataContractError` with the field or record context. | Stop the build and report the source file and event index/ID. |
-| Missing player, outcome, start point, or applicable endpoint | Retain the event with the corresponding optional field as `None`. | Count missing fields; the audit already reports 310 missing starts and no missing Pass/Carry/Shot endpoints in this eight-match sample. |
+| Missing player, outcome, start point, or applicable endpoint | Retain the event with the corresponding optional field as `None`. | Count missing player/point fields; an omitted outcome is normal for many event types and is not labeled a data error. The audit reports 310 missing starts and no missing Pass/Carry/Shot endpoints in this sample. |
 | Finite point outside pitch bounds | Retain its exact values; `in_pitch=False`. | Count it and exclude it from spatial filters and plotting. |
 | Period 5 or backward timestamp | Retain the original record and ordering. | Count it; exclude period 5 from ordinary-attack search and reject time-regressing bounded chains. |
 | Duplicate event UUID or index in a match/group | Group construction or database constraints fail. | Stop the build rather than silently deduplicating. |
 
-No record is skipped by the converter. The step-4 importer will count input,
-converted, missing-field, and failed records per file, and will reconcile its
-totals with the [source audit](../reports/data_audit.json). A file that fails
-the contract must not leave a partly rebuilt database.
+No record is skipped by the converter. The importer counts input, imported,
+skipped, failed, and retained conditions per match in the
+[import report](../reports/import_report.md). Its totals reconcile with the
+[source audit](../reports/data_audit.json). A file that fails the contract
+raises a contextual error and cannot replace an existing database.
 
 ## Regression evidence
 
@@ -101,7 +103,6 @@ The [test fixtures](../tests/fixtures/README.md) include the real mixed-team
 group, two timestamp regressions, a shot with a three-coordinate endpoint,
 a goalkeeper outcome, and the final's match metadata. Tests check team identity, index ordering,
 missing/out-of-bounds points, period 5, malformed required fields, and source
-provenance. The complete eight-match development sample was also converted
-read-only during this step: 8 matches and 31,378 events parsed; 310 events had
-no start point, no Pass/Carry/Shot endpoint was missing, and 48 events belonged
-to period 5. This smoke check is not yet a database import.
+provenance. The complete eight-match development sample was converted and
+imported: 8 matches and 31,378 events; 310 events had no start point, no
+Pass/Carry/Shot endpoint was missing, and 48 events belonged to period 5.

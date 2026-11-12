@@ -14,4 +14,5 @@ def test_cli_doctor_runs_from_installed_package() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "Python 3.12." in result.stdout
-    assert "normalization and search are not implemented yet" in result.stdout
+    assert "SQLite build are available" in result.stdout
+    assert "search is not implemented yet" in result.stdout

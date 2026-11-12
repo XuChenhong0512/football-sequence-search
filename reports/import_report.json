@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "manifest_name": "dev-world-cup-2022-argentina-france",
+  "source_repository": "https://github.com/hudl/open-data",
+  "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+  "source_file_count": 10,
+  "match_count": 8,
+  "input_events": 31378,
+  "imported_events": 31378,
+  "skipped_events": 0,
+  "failed_events": 0,
+  "retained_issue_counts": {
+    "missing_start_location": 310,
+    "missing_end_location": 0,
+    "out_of_bounds_start": 0,
+    "out_of_bounds_end": 0,
+    "missing_player": 169,
+    "period_5": 48,
+    "timestamp_regressions": 2
+  },
+  "matches": [
+    {
+      "match_id": 3857300,
+      "input_events": 3329,
+      "imported_events": 3329,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 42,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 21,
+        "period_5": 0,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3857289,
+      "input_events": 3375,
+      "imported_events": 3375,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 38,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 15,
+        "period_5": 0,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3857264,
+      "input_events": 4052,
+      "imported_events": 4052,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 31,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 18,
+        "period_5": 0,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3869151,
+      "input_events": 4150,
+      "imported_events": 4150,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 31,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 19,
+        "period_5": 0,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3869321,
+      "input_events": 4708,
+      "imported_events": 4708,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 60,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 36,
+        "period_5": 27,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3869519,
+      "input_events": 3806,
+      "imported_events": 3806,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 28,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 15,
+        "period_5": 0,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3869552,
+      "input_events": 3551,
+      "imported_events": 3551,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 25,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 16,
+        "period_5": 0,
+        "timestamp_regressions": 0
+      }
+    },
+    {
+      "match_id": 3869685,
+      "input_events": 4407,
+      "imported_events": 4407,
+      "skipped_events": 0,
+      "failed_events": 0,
+      "retained_issue_counts": {
+        "missing_start_location": 55,
+        "missing_end_location": 0,
+        "out_of_bounds_start": 0,
+        "out_of_bounds_end": 0,
+        "missing_player": 29,
+        "period_5": 21,
+        "timestamp_regressions": 2
+      }
+    }
+  ]
+}
