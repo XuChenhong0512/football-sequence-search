@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The Python package and placeholder Streamlit page are set up. A pinned development sample can now be fetched, verified, and audited. Normalization into SQLite, sequence search, and the 2D pitch diagram have not been implemented yet.
+The Python package and placeholder Streamlit page are set up. A pinned development sample can be fetched, verified, and audited. The [data contract](docs/data_contract.md), canonical match/event objects, and per-record converters are implemented. Batch import into SQLite, sequence search, and the 2D pitch diagram have not been implemented yet.
 
 ## Run the current skeleton
 
