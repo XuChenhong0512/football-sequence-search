@@ -1,5 +1,5 @@
 """Football event sequence search and review.
 
-Only the application skeleton is available so far. Data ingestion and search
-will be implemented in later development steps.
+Pinned data ingestion and structured-query validation are available. Sequence
+search, evidence display, and pitch diagrams are later development steps.
 """

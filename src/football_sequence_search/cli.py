@@ -1,12 +1,19 @@
-"""Command-line entry point for pinned data preparation."""
+"""Command-line entry point for pinned data and validated queries."""
 
 import argparse
+import json
 import platform
 import sys
 from importlib.metadata import version
 from pathlib import Path
 
 from football_sequence_search.audit import audit_manifest, write_audit
+from football_sequence_search.query import (
+    QueryCatalogError,
+    QueryValidationError,
+    load_available_teams,
+    validate_query,
+)
 from football_sequence_search.source import DataSourceError, ManifestError, fetch_manifest, load_manifest
 from football_sequence_search.storage import BuildError, build_database, write_import_report
 
@@ -36,11 +43,16 @@ def main(argv: list[str] | None = None) -> int:
     build_parser.add_argument("--db", required=True, type=Path)
     build_parser.add_argument("--report", type=Path)
     build_parser.add_argument("--json-report", type=Path)
+    validate_parser = commands.add_parser(
+        "validate-query", help="Validate query JSON against selected SQLite match teams"
+    )
+    validate_parser.add_argument("--query", required=True, type=Path)
+    validate_parser.add_argument("--db", required=True, type=Path)
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
         print(f"Python {platform.python_version()}")
-        print("Pinned data fetch, audit, and SQLite build are available; search is not implemented yet.")
+        print("Pinned data fetch, audit, SQLite build, and query validation are available; search is not implemented yet.")
         return 0
 
     if args.command == "fetch":
@@ -98,6 +110,16 @@ def main(argv: list[str] | None = None) -> int:
             f"failed={result['failed_events']}"
         )
         print(f"Reports: {report} and {json_report}")
+        return 0
+
+    if args.command == "validate-query":
+        try:
+            raw = json.loads(args.query.read_text(encoding="utf-8"))
+            query = validate_query(raw, load_available_teams(args.db))
+        except (OSError, json.JSONDecodeError, QueryCatalogError, QueryValidationError) as exc:
+            print(f"Query validation error: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(query.to_dict(), ensure_ascii=False, indent=2))
         return 0
 
     parser.print_help()

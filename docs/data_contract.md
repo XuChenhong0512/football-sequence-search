@@ -9,6 +9,8 @@ The [data audit](../reports/data_audit.md) records what was observed in all
 eight selected matches. The converter accepts a single verified JSON record;
 the [SQLite builder](../src/football_sequence_search/storage.py) verifies the
 manifest and every file hash before conversion and publication.
+The accepted search fields and project-defined pitch bands are specified
+separately in the [query contract](query_contract.md).
 
 ## Canonical objects and field mapping
 
