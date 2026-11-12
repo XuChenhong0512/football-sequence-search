@@ -3,26 +3,22 @@
 from __future__ import annotations
 
 import json
-import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from football_sequence_search.domain import DataContractError, EventTime
 from football_sequence_search.source import DataManifest, DataSourceError, verify_file
 
 
-TIMESTAMP_RE = re.compile(r"^(\d+):([0-5]\d):([0-5]\d)\.(\d{3})$")
 SEARCH_ACTIONS = {"Pass", "Carry", "Shot"}
 
 
 def timestamp_ms(value: object) -> int | None:
-    if not isinstance(value, str):
+    try:
+        return EventTime(value).milliseconds
+    except DataContractError:
         return None
-    match = TIMESTAMP_RE.fullmatch(value)
-    if match is None:
-        return None
-    hours, minutes, seconds, milliseconds = map(int, match.groups())
-    return ((hours * 60 + minutes) * 60 + seconds) * 1000 + milliseconds
 
 
 def _point_status(value: object) -> str:
