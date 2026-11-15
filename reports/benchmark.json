@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-15T22:30:14.351568+00:00",
+  "machine": {
+    "platform": "macOS-26.5-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "logical_cpu_count": 10,
+    "python": "3.12.14",
+    "python_implementation": "CPython"
+  },
+  "data_version": {
+    "schema_version": 1,
+    "manifest_name": "dev-world-cup-2022-argentina-france",
+    "source_repository": "https://github.com/hudl/open-data",
+    "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "source_files": [
+      {
+        "path": "data/competitions.json",
+        "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa"
+      },
+      {
+        "path": "data/events/3857264.json",
+        "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce"
+      },
+      {
+        "path": "data/events/3857289.json",
+        "sha256": "8c0d993f9e80602812ec0e73959a4a88a617d14414a2decd3ecfbfebdfab2e08"
+      },
+      {
+        "path": "data/events/3857300.json",
+        "sha256": "76fa92d3cc2d235a47eed0a7a722332a7c3ec5d3386a8785102eeec69db80ee8"
+      },
+      {
+        "path": "data/events/3869151.json",
+        "sha256": "0157c399b6ff7ec46b265024b5a98ee878d73a8a1a0d5966de3a3d1cfb56a414"
+      },
+      {
+        "path": "data/events/3869321.json",
+        "sha256": "dd0472e758207eea4dc1726c778f506e91c1f630b3020b101cf111267c2621ed"
+      },
+      {
+        "path": "data/events/3869519.json",
+        "sha256": "4ee7a0a1484045f49d42e74b7ca1881446ca7245087c6b6d47e536d47d58da6d"
+      },
+      {
+        "path": "data/events/3869552.json",
+        "sha256": "a8d0c4c65503004d6e12403815b21f65c101b394b7b42bd6c84fc26357d3868e"
+      },
+      {
+        "path": "data/events/3869685.json",
+        "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35"
+      },
+      {
+        "path": "data/matches/43/106.json",
+        "sha256": "b9d7516dc9919a825f04c204ca85487958c8a2431e84140a48e944934661efc7"
+      }
+    ]
+  },
+  "dataset": {
+    "matches": 8,
+    "ordinary_attack_events": 31330,
+    "ordinary_groups": 1419,
+    "actual_team_units": 2632
+  },
+  "query_set": {
+    "path": "benchmark_queries.json",
+    "sha256": "b06cc7843c2f8114340e147035cf4a6ac79cb7503272ce718045a08896b3a4a9",
+    "query_count": 8
+  },
+  "repeats_per_query_per_engine": 7,
+  "preparation_single_observation_ms": {
+    "dataset_load": 198.035666,
+    "index_build": 8.21675
+  },
+  "index_statistics": {
+    "unit_count": 2632,
+    "posting_key_count": 21,
+    "posting_memberships": 14057
+  },
+  "memory": {
+    "dataset_retained_bytes": 31629388,
+    "dataset_peak_bytes": 31658831,
+    "index_incremental_retained_bytes": 1561196,
+    "index_incremental_peak_bytes": 2377116,
+    "dataset_plus_index_peak_bytes": 34006504,
+    "method": "Separate tracemalloc session loading a fresh dataset and building one index; retained values follow gc.collect. Index values subtract the retained dataset baseline. These are traced Python allocations, not process RSS or serialized size."
+  },
+  "methodology": {
+    "comparison": "Exact query, data version, coverage counts, result count, and full serialized results must agree before timing.",
+    "hot_query": "Same in-memory dataset for both engines; one reusable index; one warm-up per engine/query; engine.search only, excluding JSON serialization.",
+    "cold_invocation": "Fresh load_dataset from the same SQLite path each run; index engine additionally builds a fresh index. Includes loading/build/search but excludes process startup, input JSON read, and output JSON serialization. OS/SQLite file pages may be warm: this is not disk-cold timing.",
+    "order": "Engine order alternates each repeat; both use identical source records and matcher/evidence construction.",
+    "p95": "Nearest rank: sorted samples[ceil(0.95*n)-1]; with fewer than20 samples this is the observed maximum.",
+    "selection": "Fixed development query set spans common, rare, spatial, nonspatial, and repeated-step queries; it is not an unbiased workload or a scaling result."
+  },
+  "queries": [
+    {
+      "name": "common_all_team_pass",
+      "description": "Low-selectivity one-step query with no spatial or team filter.",
+      "query": {
+        "team_id": null,
+        "steps": [
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": null,
+        "same_official_possession": true
+      },
+      "result_count": 1610,
+      "full_evidence_equal": true,
+      "candidate_units": 1610,
+      "total_units": 2632,
+      "eligible_target_units": 2632,
+      "candidate_fraction_all_units": 0.6117021276595744,
+      "candidate_fraction_eligible_units": 0.6117021276595744,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 5.947166,
+          "p95_ms": 18.038417,
+          "min_ms": 5.05575,
+          "max_ms": 18.038417
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 4.41625,
+          "p95_ms": 4.476291,
+          "min_ms": 3.877417,
+          "max_ms": 4.476291
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 219.837959,
+          "p95_ms": 236.821583,
+          "min_ms": 217.634917,
+          "max_ms": 236.821583
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 228.932833,
+          "p95_ms": 246.825708,
+          "min_ms": 226.929958,
+          "max_ms": 246.825708
+        }
+      },
+      "hot_median_scan_over_index": 1.3466551938862157
+    },
+    {
+      "name": "common_pass_or_carry",
+      "description": "Union posting query across all actual teams.",
+      "query": {
+        "team_id": null,
+        "steps": [
+          {
+            "action": "pass_or_carry",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": null,
+        "same_official_possession": true
+      },
+      "result_count": 1665,
+      "full_evidence_equal": true,
+      "candidate_units": 1665,
+      "total_units": 2632,
+      "eligible_target_units": 2632,
+      "candidate_fraction_all_units": 0.6325987841945289,
+      "candidate_fraction_eligible_units": 0.6325987841945289,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 5.892084,
+          "p95_ms": 6.14425,
+          "min_ms": 5.5695,
+          "max_ms": 6.14425
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 4.654041,
+          "p95_ms": 4.797334,
+          "min_ms": 4.3735,
+          "max_ms": 4.797334
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 222.024333,
+          "p95_ms": 237.991541,
+          "min_ms": 217.744708,
+          "max_ms": 237.991541
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 240.869125,
+          "p95_ms": 254.145083,
+          "min_ms": 226.596375,
+          "max_ms": 254.145083
+        }
+      },
+      "hot_median_scan_over_index": 1.266014631156021
+    },
+    {
+      "name": "argentina_right_to_shot",
+      "description": "Same conditions as examples/query.json: right-start Pass/Carry then Shot within15seconds.",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass_or_carry",
+            "zone": "right_channel",
+            "point": "start"
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 15000,
+        "same_official_possession": true
+      },
+      "result_count": 56,
+      "full_evidence_equal": true,
+      "candidate_units": 64,
+      "total_units": 2632,
+      "eligible_target_units": 1157,
+      "candidate_fraction_all_units": 0.0243161094224924,
+      "candidate_fraction_eligible_units": 0.055315471045808126,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 4.050709,
+          "p95_ms": 4.133167,
+          "min_ms": 3.932292,
+          "max_ms": 4.133167
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 0.778125,
+          "p95_ms": 0.801,
+          "min_ms": 0.743833,
+          "max_ms": 0.801
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 222.190125,
+          "p95_ms": 235.522333,
+          "min_ms": 219.485333,
+          "max_ms": 235.522333
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 225.54025,
+          "p95_ms": 245.146125,
+          "min_ms": 223.466,
+          "max_ms": 245.146125
+        }
+      },
+      "hot_median_scan_over_index": 5.205730441767069
+    },
+    {
+      "name": "argentina_pass_carry_shot",
+      "description": "Three ordered steps without spatial filters.",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "carry",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 15000,
+        "same_official_possession": true
+      },
+      "result_count": 68,
+      "full_evidence_equal": true,
+      "candidate_units": 71,
+      "total_units": 2632,
+      "eligible_target_units": 1157,
+      "candidate_fraction_all_units": 0.026975683890577508,
+      "candidate_fraction_eligible_units": 0.06136560069144339,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 4.14175,
+          "p95_ms": 4.235292,
+          "min_ms": 3.946125,
+          "max_ms": 4.235292
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 0.822958,
+          "p95_ms": 0.882208,
+          "min_ms": 0.788584,
+          "max_ms": 0.882208
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 235.227625,
+          "p95_ms": 241.143958,
+          "min_ms": 219.156875,
+          "max_ms": 241.143958
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 226.333667,
+          "p95_ms": 228.64675,
+          "min_ms": 225.061792,
+          "max_ms": 228.64675
+        }
+      },
+      "hot_median_scan_over_index": 5.032759873529391
+    },
+    {
+      "name": "left_pass_end_then_shot",
+      "description": "Endpoint-specific spatial predicate followed by Shot.",
+      "query": {
+        "team_id": null,
+        "steps": [
+          {
+            "action": "pass",
+            "zone": "left_channel",
+            "point": "end"
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 10000,
+        "same_official_possession": true
+      },
+      "result_count": 59,
+      "full_evidence_equal": true,
+      "candidate_units": 86,
+      "total_units": 2632,
+      "eligible_target_units": 2632,
+      "candidate_fraction_all_units": 0.03267477203647416,
+      "candidate_fraction_eligible_units": 0.03267477203647416,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 7.452334,
+          "p95_ms": 7.475125,
+          "min_ms": 7.2425,
+          "max_ms": 7.475125
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 0.772584,
+          "p95_ms": 0.791333,
+          "min_ms": 0.75425,
+          "max_ms": 0.791333
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 224.643917,
+          "p95_ms": 243.6775,
+          "min_ms": 221.220875,
+          "max_ms": 243.6775
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 229.420834,
+          "p95_ms": 242.727542,
+          "min_ms": 227.997708,
+          "max_ms": 242.727542
+        }
+      },
+      "hot_median_scan_over_index": 9.645985420355585
+    },
+    {
+      "name": "right_start_center_shot_end",
+      "description": "Spatial predicates on two different selected points.",
+      "query": {
+        "team_id": null,
+        "steps": [
+          {
+            "action": "carry",
+            "zone": "right_channel",
+            "point": "start"
+          },
+          {
+            "action": "shot",
+            "zone": "center_channel",
+            "point": "end"
+          }
+        ],
+        "max_duration_ms": 5000,
+        "same_official_possession": true
+      },
+      "result_count": 36,
+      "full_evidence_equal": true,
+      "candidate_units": 76,
+      "total_units": 2632,
+      "eligible_target_units": 2632,
+      "candidate_fraction_all_units": 0.028875379939209727,
+      "candidate_fraction_eligible_units": 0.028875379939209727,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 7.215542,
+          "p95_ms": 7.384583,
+          "min_ms": 7.019333,
+          "max_ms": 7.384583
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 0.64425,
+          "p95_ms": 0.675125,
+          "min_ms": 0.621208,
+          "max_ms": 0.675125
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 223.560667,
+          "p95_ms": 226.807334,
+          "min_ms": 222.583041,
+          "max_ms": 226.807334
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 242.77125,
+          "p95_ms": 249.077666,
+          "min_ms": 230.065167,
+          "max_ms": 249.077666
+        }
+      },
+      "hot_median_scan_over_index": 11.199909972836632
+    },
+    {
+      "name": "five_passes",
+      "description": "Repeated-step counts and order must be verified after candidate filtering.",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 15000,
+        "same_official_possession": true
+      },
+      "result_count": 276,
+      "full_evidence_equal": true,
+      "candidate_units": 736,
+      "total_units": 2632,
+      "eligible_target_units": 1157,
+      "candidate_fraction_all_units": 0.2796352583586626,
+      "candidate_fraction_eligible_units": 0.6361279170267934,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 5.335209,
+          "p95_ms": 5.394875,
+          "min_ms": 5.207,
+          "max_ms": 5.394875
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 4.900334,
+          "p95_ms": 5.100792,
+          "min_ms": 4.669708,
+          "max_ms": 5.100792
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 225.807625,
+          "p95_ms": 243.309542,
+          "min_ms": 222.44575,
+          "max_ms": 243.309542
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 236.731375,
+          "p95_ms": 256.810291,
+          "min_ms": 231.473375,
+          "max_ms": 256.810291
+        }
+      },
+      "hot_median_scan_over_index": 1.088743950922529
+    },
+    {
+      "name": "rare_five_shots_zero_window",
+      "description": "Rare repeated pattern with a zero time bound; no result is expected on this development sample.",
+      "query": {
+        "team_id": null,
+        "steps": [
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 0,
+        "same_official_possession": true
+      },
+      "result_count": 0,
+      "full_evidence_equal": true,
+      "candidate_units": 152,
+      "total_units": 2632,
+      "eligible_target_units": 2632,
+      "candidate_fraction_all_units": 0.057750759878419454,
+      "candidate_fraction_eligible_units": 0.057750759878419454,
+      "hot_query": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 8.623,
+          "p95_ms": 8.639791,
+          "min_ms": 8.394792,
+          "max_ms": 8.639791
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 0.918959,
+          "p95_ms": 0.934416,
+          "min_ms": 0.832208,
+          "max_ms": 0.934416
+        }
+      },
+      "cold_invocation": {
+        "scan": {
+          "samples": 7,
+          "median_ms": 229.517375,
+          "p95_ms": 231.486625,
+          "min_ms": 227.038125,
+          "max_ms": 231.486625
+        },
+        "index": {
+          "samples": 7,
+          "median_ms": 227.097667,
+          "p95_ms": 247.260375,
+          "min_ms": 226.790875,
+          "max_ms": 247.260375
+        }
+      },
+      "hot_median_scan_over_index": 9.383443657442823
+    }
+  ]
+}

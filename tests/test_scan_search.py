@@ -119,18 +119,32 @@ def test_full_span_retains_opponents_gaps_and_matching_reasons(built_db):
     assert hit["matched_steps"][0]["reasons"]
 
 
-def test_cli_search_and_zero_results_emit_machine_readable_evidence(built_db, tmp_path, capsys):
+@pytest.mark.parametrize("engine", ["scan", "index"])
+def test_cli_search_and_zero_results_emit_machine_readable_evidence(built_db, tmp_path, capsys, engine):
     query_path = tmp_path / "query.json"
     query_path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
-    assert main(["search", "--engine", "scan", "--query", str(query_path), "--db", str(built_db)]) == 0
+    assert main(["search", "--engine", engine, "--query", str(query_path), "--db", str(built_db)]) == 0
     result = json.loads(capsys.readouterr().out)
+    assert result["engine"] == engine
     assert result["results"][0]["matched_indices"] == [327]
     assert result["results"][0]["target_team_name"] == "France"
     query_path.write_text(json.dumps(pattern(("pass", "carry"), 779).to_dict()))
-    assert main(["search", "--query", str(query_path), "--db", str(built_db)]) == 0
+    assert main(["search", "--engine", engine, "--query", str(query_path), "--db", str(built_db)]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["result_count"] == 0 and result["results"] == []
     assert result["searched_match_count"] == 1
+
+
+def test_benchmark_cli_does_not_overwrite_its_input(tmp_path, capsys):
+    path = tmp_path / "queries.json"
+    original = '{"queries": []}'
+    path.write_text(original)
+    assert main([
+        "benchmark", "--db", str(tmp_path / "db.sqlite"), "--queries", str(path),
+        "--json-report", str(path),
+    ]) == 2
+    assert "cannot overwrite" in capsys.readouterr().err
+    assert path.read_text() == original
 
 
 @pytest.mark.parametrize("content", [b"invalid JSON", b"[]", b'\xff'])

@@ -12,6 +12,9 @@ JSON response. No model API or network request is needed to search local data.
 `validate-query` remains a separate way to inspect accepted conditions without
 running a search. Invalid queries, incompatible/missing databases, and malformed
 database records produce an error on stderr and exit code 2.
+The [indexed engine](index_contract.md) is also available via `--engine index`.
+It preserves this contract and returns identical event evidence after reducing
+candidate units. The scan remains the correctness and performance baseline.
 
 ## Matching rules
 
@@ -50,8 +53,8 @@ implementation copies/compares tuples of at most k events, so the conservative
 worst-case time is O(nk²) and retained prefix storage is O(k²); k is limited to
 five. `ScanSearch` visits every searchable group on each query. The loaded
 dataset and returned evidence occupy additional memory proportional to their
-event counts. The next indexed engine can reduce candidate groups while
-reusing this exact verifier.
+event counts. The indexed engine now reduces candidate units while reusing
+this exact verifier.
 
 `reference_search.reference_match_group` independently enumerates combinations
 on excerpts of at most 24 events and restates action, zone, team, time, and
@@ -66,10 +69,11 @@ cases live in [evals/retrieval_cases.json](../evals/retrieval_cases.json).
 
 | Field | Meaning |
 |---|---|
-| `engine`, `query` | Engine identity and the validated, canonical conditions. |
+| `engine`, `query` | Engine identity (`scan` or `index`) and the validated, canonical conditions. |
 | `data_version` | Database schema, manifest, upstream commit/repository, and source file hashes. |
-| `searched_match_count`, `searched_group_count` | All selected matches and ordinary-attack groups visited by this full scan, including groups with no target-team hit. |
+| `searched_match_count`, `searched_group_count` | Dataset coverage: all selected matches and ordinary-attack groups, including groups with no target-team hit. |
 | `result_count`, `results` | Number and list of canonical group/team results. Zero hits is a successful response with `results: []`. |
+| `index_stats` | Added only by the indexed engine: total/target-eligible/candidate/verified group-team unit counts. |
 
 Each `SearchResult` contains match/date/team metadata, period/official label,
 the actual target team, matched UUIDs/indices, per-step conditions and reasons,
