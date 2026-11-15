@@ -16,6 +16,8 @@ from football_sequence_search.query import (
 )
 from football_sequence_search.source import DataSourceError, ManifestError, fetch_manifest, load_manifest
 from football_sequence_search.storage import BuildError, build_database, write_import_report
+from football_sequence_search.repository import RepositoryError, load_dataset
+from football_sequence_search.scan_search import ScanSearch
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,11 +50,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     validate_parser.add_argument("--query", required=True, type=Path)
     validate_parser.add_argument("--db", required=True, type=Path)
+    search_parser = commands.add_parser("search", help="Find ordered action sequences with event evidence")
+    search_parser.add_argument("--engine", choices=("scan",), default="scan")
+    search_parser.add_argument("--query", required=True, type=Path)
+    search_parser.add_argument("--db", required=True, type=Path)
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
         print(f"Python {platform.python_version()}")
-        print("Pinned data fetch, audit, SQLite build, and query validation are available; search is not implemented yet.")
+        print("Pinned data fetch, audit, SQLite build, query validation, and scan search are available.")
         return 0
 
     if args.command == "fetch":
@@ -116,10 +122,22 @@ def main(argv: list[str] | None = None) -> int:
         try:
             raw = json.loads(args.query.read_text(encoding="utf-8"))
             query = validate_query(raw, load_available_teams(args.db))
-        except (OSError, json.JSONDecodeError, QueryCatalogError, QueryValidationError) as exc:
+        except (OSError, UnicodeError, json.JSONDecodeError, QueryCatalogError, QueryValidationError) as exc:
             print(f"Query validation error: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(query.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "search":
+        try:
+            raw = json.loads(args.query.read_text(encoding="utf-8"))
+            dataset = load_dataset(args.db)
+            query = validate_query(raw, dataset.available_teams)
+            response = ScanSearch(dataset).search(query)
+        except (OSError, UnicodeError, json.JSONDecodeError, RepositoryError, QueryValidationError) as exc:
+            print(f"Search error: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(response.to_dict(), ensure_ascii=False, indent=2))
         return 0
 
     parser.print_help()
