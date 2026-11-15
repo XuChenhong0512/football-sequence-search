@@ -17,16 +17,21 @@ class SearchResponse:
     searched_match_count: int
     searched_group_count: int
     results: tuple[SearchResult, ...]
+    engine: str = "scan"
+    index_stats: dict[str, int] | None = None
 
     def to_dict(self) -> dict:
-        return {
-            "engine": "scan", "query": self.query.to_dict(),
+        result = {
+            "engine": self.engine, "query": self.query.to_dict(),
             "data_version": self.data_version.to_dict(),
             "searched_match_count": self.searched_match_count,
             "searched_group_count": self.searched_group_count,
             "result_count": len(self.results),
             "results": [result.to_dict() for result in self.results],
         }
+        if self.index_stats is not None:
+            result["index_stats"] = dict(self.index_stats)
+        return result
 
 
 class ScanSearch:

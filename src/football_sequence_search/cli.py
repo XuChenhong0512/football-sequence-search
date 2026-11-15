@@ -8,6 +8,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from football_sequence_search.audit import audit_manifest, write_audit
+from football_sequence_search.benchmark import BenchmarkError, run_benchmark, write_benchmark
 from football_sequence_search.query import (
     QueryCatalogError,
     QueryValidationError,
@@ -18,6 +19,7 @@ from football_sequence_search.source import DataSourceError, ManifestError, fetc
 from football_sequence_search.storage import BuildError, build_database, write_import_report
 from football_sequence_search.repository import RepositoryError, load_dataset
 from football_sequence_search.scan_search import ScanSearch
+from football_sequence_search.sequence_index import SequenceIndex
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -51,14 +53,20 @@ def main(argv: list[str] | None = None) -> int:
     validate_parser.add_argument("--query", required=True, type=Path)
     validate_parser.add_argument("--db", required=True, type=Path)
     search_parser = commands.add_parser("search", help="Find ordered action sequences with event evidence")
-    search_parser.add_argument("--engine", choices=("scan",), default="scan")
+    search_parser.add_argument("--engine", choices=("scan", "index"), default="scan")
     search_parser.add_argument("--query", required=True, type=Path)
     search_parser.add_argument("--db", required=True, type=Path)
+    benchmark_parser = commands.add_parser("benchmark", help="Compare scan/index evidence and measured latency")
+    benchmark_parser.add_argument("--db", required=True, type=Path)
+    benchmark_parser.add_argument("--queries", required=True, type=Path)
+    benchmark_parser.add_argument("--repeats", type=int, default=7)
+    benchmark_parser.add_argument("--report", type=Path, default=Path("reports/benchmark.md"))
+    benchmark_parser.add_argument("--json-report", type=Path, default=Path("reports/benchmark.json"))
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
         print(f"Python {platform.python_version()}")
-        print("Pinned data fetch, audit, SQLite build, query validation, and scan search are available.")
+        print("Pinned data fetch, audit, SQLite build, query validation, and scan/index search are available.")
         return 0
 
     if args.command == "fetch":
@@ -133,11 +141,34 @@ def main(argv: list[str] | None = None) -> int:
             raw = json.loads(args.query.read_text(encoding="utf-8"))
             dataset = load_dataset(args.db)
             query = validate_query(raw, dataset.available_teams)
-            response = ScanSearch(dataset).search(query)
+            engine = SequenceIndex(dataset) if args.engine == "index" else ScanSearch(dataset)
+            response = engine.search(query)
         except (OSError, UnicodeError, json.JSONDecodeError, RepositoryError, QueryValidationError) as exc:
             print(f"Search error: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(response.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "benchmark":
+        try:
+            outputs = (args.report.resolve(), args.json_report.resolve())
+            protected = {args.db.resolve(), args.queries.resolve()}
+            if len(set(outputs)) != 2 or args.report.suffix != ".md" or args.json_report.suffix != ".json":
+                raise BenchmarkError("Markdown and JSON reports need distinct .md and .json paths")
+            if any(path in protected for path in outputs):
+                raise BenchmarkError("reports cannot overwrite the database or query set")
+            if any(
+                path.is_relative_to(Path.cwd() / directory)
+                for path in outputs for directory in ("data/raw", "data/manifests")
+            ):
+                raise BenchmarkError("reports cannot overwrite raw source files or manifests")
+            result = run_benchmark(args.db, args.queries, args.repeats)
+            write_benchmark(result, args.report, args.json_report)
+        except (OSError, UnicodeError, json.JSONDecodeError, RepositoryError, QueryValidationError, BenchmarkError) as exc:
+            print(f"Benchmark error: {exc}", file=sys.stderr)
+            return 2
+        print(f"Verified equal event evidence for {len(result['queries'])} benchmark queries.")
+        print(f"Reports: {args.report} and {args.json_report}")
         return 0
 
     parser.print_help()

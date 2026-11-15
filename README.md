@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. The full-scan engine finds ordered actions and returns source event evidence, including intervening opponent events. The [query contract](docs/query_contract.md) and [search contract](docs/search_contract.md) define the current behavior. The Streamlit page is still a status page; the interactive search form, 2D pitch diagram, indexed engine, and AI parser are later steps.
+The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines find the same ordered actions and source evidence, including intervening opponent events. The [query contract](docs/query_contract.md), [search contract](docs/search_contract.md), and [index contract](docs/index_contract.md) define the current behavior. The Streamlit page is still a status page; the interactive search form, 2D pitch diagram, and AI parser are later steps.
 
 ## Run the current skeleton
 
@@ -71,6 +71,29 @@ opponent events are allowed and shown. Each official group/target team returns
 at most one canonical chain, not every possible combination. See the
 [validation report](reports/retrieval_validation.md) for the real evidence and
 tests. The source has events, not video clips or continuous player trajectories.
+
+## Indexed search and measured performance
+
+~~~bash
+uv run python -m football_sequence_search.cli search --engine index --query examples/query.json --db data/processed/dev.sqlite
+~~~
+
+The index selects candidate official group/actual-team units, then reuses the
+same sequence verifier and evidence formatter. The example returns the same
+56 results after checking 64 candidates; the returned `index_stats` explains
+the counts. `searched_match_count` and `searched_group_count` still describe
+the selected dataset's search coverage. The existing scan command and default
+behavior remain available for comparison.
+
+~~~bash
+uv run python -m football_sequence_search.cli benchmark --db data/processed/dev.sqlite --queries evals/benchmark_queries.json --repeats 7
+~~~
+
+This first checks full scan/index evidence equality for every fixed query and
+then measures reusable-query latency, fresh-load latency, construction, and
+Python allocations. See the measured [benchmark report](reports/benchmark.md)
+and [JSON results](reports/benchmark.json). Broad queries and one-off index
+construction can limit or remove any speed benefit; the report includes them.
 
 Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 
