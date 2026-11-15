@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The Python package and placeholder Streamlit page are set up. A pinned development sample can be fetched, verified, audited, and rebuilt into SQLite. The [data contract](docs/data_contract.md), canonical match/event objects, and per-record converters are implemented. A [structured-query validator](docs/query_contract.md) and pitch-zone predicates now work against that dataset. Sequence search and the 2D pitch diagram have not been implemented yet.
+The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. The full-scan engine finds ordered actions and returns source event evidence, including intervening opponent events. The [query contract](docs/query_contract.md) and [search contract](docs/search_contract.md) define the current behavior. The Streamlit page is still a status page; the interactive search form, 2D pitch diagram, indexed engine, and AI parser are later steps.
 
 ## Run the current skeleton
 
@@ -46,9 +46,31 @@ uv run football-sequence-search validate-query --query examples/query.json --db 
 
 This checks field types, the selected team catalog, action names, pitch bands,
 and time limit. The command prints canonical JSON or a field-specific error.
-It does not run sequence search yet. The [query contract](docs/query_contract.md)
-and [real-data coordinate check](reports/coordinate_validation.md) define the
+The [query contract](docs/query_contract.md) and
+[real-data coordinate check](reports/coordinate_validation.md) define the
 same rules that later manual and AI entry points will use.
+
+## Search real match sequences
+
+~~~bash
+uv run python -m football_sequence_search.cli search --engine scan --query examples/query.json --db data/processed/dev.sqlite
+~~~
+
+This prints JSON with dataset provenance, the number of searched matches/groups,
+and each selected result's match, period, official possession, actual target
+team, matched event UUIDs/indices, spatial reasons, recorded duration, and all
+events between the first and last matched step. Redirect stdout to a local file
+if you want to inspect the full response. A legal query with no hits returns
+`result_count: 0` and an empty results list; invalid inputs exit with code 2.
+
+The example means Argentina starts a Pass or Carry in the right band, then
+shoots within 15 seconds in the same official group. On the pinned eight-match
+sample it returns 56 results, including Poland–Argentina indices 356 and 357,
+956 ms apart. These are ordered actions under an official label; intervening
+opponent events are allowed and shown. Each official group/target team returns
+at most one canonical chain, not every possible combination. See the
+[validation report](reports/retrieval_validation.md) for the real evidence and
+tests. The source has events, not video clips or continuous player trajectories.
 
 Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 

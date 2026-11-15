@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "annotation_method": "Source records inspected manually by the implementing assistant; expected chains are explicit developer regression annotations. These cases are development evidence, not an independent human-labeled held-out benchmark.",
+  "fixture_path": "tests/fixtures/retrieval_events.json",
+  "cases": [
+    {
+      "case_id": "right_carry_shot_at_exact_duration",
+      "excerpt_id": "argentina_right_carry_shot",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass_or_carry",
+            "zone": "right_channel",
+            "point": "start"
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 956,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": [
+        356,
+        357
+      ],
+      "explanation": "Argentina Carry356 starts at y=49.0 and Shot357 occurs 956 ms later in period1 possession20. This exactly meets the inclusive duration bound."
+    },
+    {
+      "case_id": "right_carry_shot_exceeds_duration_by_one_ms",
+      "excerpt_id": "argentina_right_carry_shot",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass_or_carry",
+            "zone": "right_channel",
+            "point": "start"
+          },
+          {
+            "action": "shot",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 955,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": null,
+      "explanation": "The only candidate takes956ms, so955ms must reject it."
+    },
+    {
+      "case_id": "france_carry_inside_argentina_official_label",
+      "excerpt_id": "final_mixed_team_group",
+      "query": {
+        "team_id": 771,
+        "steps": [
+          {
+            "action": "carry",
+            "zone": "right_channel",
+            "point": "start"
+          }
+        ],
+        "max_duration_ms": 0,
+        "same_official_possession": true
+      },
+      "target_team_id": 771,
+      "expected_indices": [
+        327
+      ],
+      "explanation": "Carry327 is actually performed by France771 from y=59.8, although possession_team remains Argentina779."
+    },
+    {
+      "case_id": "argentina_cannot_claim_france_carry",
+      "excerpt_id": "final_mixed_team_group",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "carry",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": 15000,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": null,
+      "explanation": "Argentina performs Pass324, but the later Carry327 belongs to France; sharing possession18 cannot make this an Argentina pass-carry chain."
+    },
+    {
+      "case_id": "one_argentina_pass_cannot_fill_two_steps",
+      "excerpt_id": "final_mixed_team_group",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          },
+          {
+            "action": "pass",
+            "zone": null,
+            "point": null
+          }
+        ],
+        "max_duration_ms": null,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": null,
+      "explanation": "This excerpt contains only one Argentina Pass event at324; Ball Receipt325 is not a second pass, and an event cannot be reused."
+    },
+    {
+      "case_id": "shot_start_in_left_band",
+      "excerpt_id": "final_shot_start_end",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "shot",
+            "zone": "left_channel",
+            "point": "start"
+          }
+        ],
+        "max_duration_ms": 0,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": [
+        192
+      ],
+      "explanation": "Shot192 starts at(92.4,30.0), which is in the project-defined left band."
+    },
+    {
+      "case_id": "shot_endpoint_in_center_band",
+      "excerpt_id": "final_shot_start_end",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "shot",
+            "zone": "center_channel",
+            "point": "end"
+          }
+        ],
+        "max_duration_ms": 0,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": [
+        192
+      ],
+      "explanation": "Shot192 ends at(117.3,38.3,0.8); its x/y projection is central and its height must not affect the zone."
+    },
+    {
+      "case_id": "shot_endpoint_is_not_left_band",
+      "excerpt_id": "final_shot_start_end",
+      "query": {
+        "team_id": 779,
+        "steps": [
+          {
+            "action": "shot",
+            "zone": "left_channel",
+            "point": "end"
+          }
+        ],
+        "max_duration_ms": 0,
+        "same_official_possession": true
+      },
+      "target_team_id": 779,
+      "expected_indices": null,
+      "explanation": "The same Shot192 has a left-band start but a center-band end, so changing point from start to end must change the answer."
+    }
+  ]
+}

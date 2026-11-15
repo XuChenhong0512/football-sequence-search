@@ -42,14 +42,17 @@ only its x/y projection. A zone-free step does not require coordinates.
 
 `max_duration_ms` is a nonnegative integer or `null`. `0` allows only
 matched events with equal timestamps; `null` adds no duration bound beyond
-the official group. The future matcher will compare the last and first
-matched timestamps within one period and reject a backward-time bounded
-chain. `same_official_possession` must be the JSON boolean `true`. Integer
+the official group. The matcher compares the last and first matched timestamps
+within one period. A bounded chain cannot span any decrease in source timestamps,
+including unmatched/opponent events between matched steps. A new chain may start
+at or after the decreasing event. With a `null` bound, index order still applies;
+an anomalous result exposes `duration_ms: null` and its raw timestamp delta.
+`same_official_possession` must be the JSON boolean `true`. Integer
 `1`, strings, and `false` are invalid.
 
-The future search will keep events within one `(match_id, period,
-possession)` group, use period 1–4 only, require each matched step to be
-executed by the same target team, and order steps by strictly increasing
+The scan search keeps events within one `(match_id, period,
+possession)` group, uses periods 1–4 only, requires each matched step to be
+executed by the same target team, and orders steps by strictly increasing
 source `index`. Other events, including opponent events, may occur between
 matched steps. One official possession label is a grouping boundary, **not**
 proof of uninterrupted control. Search result tie-breaking is defined in
@@ -92,8 +95,9 @@ databases, unknown teams/actions/zones, wrong types, unsupported fields,
 and missing fields fail with a field-specific message and exit code 2.
 The [example query](../examples/query.json) is grounded in match `3857264`,
 period 1, official possession 20: Argentina Carry `index=356` starts at
-`(92.6, 49.0)` and Shot `index=357` follows 956 ms later. Query validation
-does not search for this result yet; the scan matcher is the next stage.
+`(92.6, 49.0)` and Shot `index=357` follows 956 ms later. Validation checks
+the query only. To retrieve this result, use the `search --engine scan`
+command documented in the [search contract](search_contract.md).
 
 Requests for continuous team control or 22-player trajectories are rejected.
 The selected source is event data; it cannot prove either claim. The current

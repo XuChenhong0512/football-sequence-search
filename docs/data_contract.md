@@ -60,7 +60,9 @@ outside this first canonical model (for example, shot freeze frames).
   timestamp or a timestamp moves backward. The audit found two backward
   timestamps in the final. Duration checks use integer milliseconds only
   within the same period; a time-regressing candidate chain cannot satisfy a
-  bounded duration query.
+  bounded duration query. This check covers every source event in the matched
+  span, including unmatched/opponent events. Without a duration bound, index
+  order remains valid and the response labels an anomalous duration as unknown.
 - Period `5` is retained as source evidence but `eligible_for_ordinary_attack`
   is false. The first ordinary-attack matcher uses periods `1–4`.
 
