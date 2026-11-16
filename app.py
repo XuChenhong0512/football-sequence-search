@@ -5,9 +5,9 @@ import streamlit as st
 
 st.set_page_config(page_title="Football Sequence Search", page_icon="⚽")
 st.title("Football Sequence Search and Review")
-st.info("Command-line scan and indexed search are ready. Interactive browsing and pitch diagrams are planned.")
+st.info("Command-line search and static pitch diagrams are ready. Interactive browsing is planned.")
 st.markdown(
-    "The planned workflow is: validated query → event sequence search → "
+    "Workflow: validated query → event sequence search → "
     "source evidence → static 2D pitch diagram."
 )
 st.caption(

@@ -194,3 +194,55 @@ def test_loader_excludes_stored_period_five_without_deleting_it(built_db):
     assert all(event.period != 5 for group in dataset.groups for event in group.events)
     with sqlite3.connect(built_db) as conn:
         assert conn.execute("SELECT period FROM events WHERE event_index=327").fetchone()[0] == 5
+
+
+@pytest.mark.parametrize("engine", ["scan", "index"])
+def test_cli_plot_writes_png_and_full_source_evidence(built_db, tmp_path, capsys, engine):
+    path = tmp_path / "query.json"
+    path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
+    output = tmp_path / "plots/france.png"
+    assert main([
+        "plot", "--engine", engine, "--query", str(path), "--db", str(built_db), "--output", str(output),
+    ]) == 0
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    evidence = json.loads(output.with_suffix(".json").read_text())
+    assert evidence["source_result"]["matched_indices"] == [327]
+    assert evidence["source_result"]["target_team_id"] == 771
+    assert evidence["source_result"]["matched_steps"][0]["event"]["possession_team_id"] == 779
+    assert evidence["plotted_actions"][0]["plot_start"] == pytest.approx([26.4, 20.2])
+    assert "Image:" in capsys.readouterr().out
+
+
+def test_cli_plot_does_not_overwrite_query_through_json_sidecar(tmp_path, capsys):
+    path = tmp_path / "query.json"
+    original = json.dumps(pattern(("shot",), 779).to_dict())
+    path.write_text(original)
+    output = path.with_suffix(".png")
+    assert main([
+        "plot", "--query", str(path), "--db", str(tmp_path / "missing.sqlite"), "--output", str(output),
+    ]) == 2
+    assert "cannot overwrite" in capsys.readouterr().err
+    assert path.read_text() == original and not output.exists()
+
+
+@pytest.mark.parametrize("selection", [0, -1, 2])
+def test_cli_plot_rejects_invalid_result_without_writing(built_db, tmp_path, capsys, selection):
+    path = tmp_path / "query.json"
+    path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
+    output = tmp_path / "plot.png"
+    assert main([
+        "plot", "--query", str(path), "--db", str(built_db), "--output", str(output), "--result", str(selection),
+    ]) == 2
+    assert "Pitch plot error:" in capsys.readouterr().err
+    assert not output.exists() and not output.with_suffix(".json").exists()
+
+
+def test_cli_plot_zero_hits_leaves_no_image(built_db, tmp_path, capsys):
+    path = tmp_path / "query.json"
+    path.write_text(json.dumps(pattern(("pass", "carry"), 779).to_dict()))
+    output = tmp_path / "plot.png"
+    assert main([
+        "plot", "--query", str(path), "--db", str(built_db), "--output", str(output),
+    ]) == 2
+    assert "no matching sequences" in capsys.readouterr().err
+    assert not output.exists() and not output.with_suffix(".json").exists()

@@ -1,6 +1,6 @@
 # 足球比赛回合检索与复盘系统：从零开发计划
 
-> 状态：第 1～7 步的命令行核心已实现；第 5 步的 UI／AI 入口复用检查将在第 9～10 步完成。扫描检索和事件证据见 docs/search_contract.md；倒排索引与实测比较见 docs/index_contract.md 和 reports/benchmark.md。目标是两人逐步做出可复现、可检验、可演示的系统。
+> 状态：第 1～8 步的命令行核心已实现；第 5 步的 UI／AI 入口复用检查将在第 9～10 步完成。静态二维图及证据见 docs/pitch_contract.md 和 reports/pitch_validation.md；下一步是完整手动 UI。目标是两人逐步做出可复现、可检验、可演示的系统。
 
 ## 1. 最终要跑通的系统
 

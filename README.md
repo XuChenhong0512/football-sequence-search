@@ -4,7 +4,7 @@ An AI-assisted tool for finding ordered soccer event sequences in real match dat
 
 ## Status
 
-The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines find the same ordered actions and source evidence, including intervening opponent events. The [query contract](docs/query_contract.md), [search contract](docs/search_contract.md), and [index contract](docs/index_contract.md) define the current behavior. The Streamlit page is still a status page; the interactive search form, 2D pitch diagram, and AI parser are later steps.
+The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines return equivalent event evidence, and selected results can now be drawn on a static 2D pitch. The [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), and [pitch](docs/pitch_contract.md) contracts define the behavior. The Streamlit page is still a status page; the interactive search form and AI parser are later steps.
 
 ## Run the current skeleton
 
@@ -94,6 +94,26 @@ then measures reusable-query latency, fresh-load latency, construction, and
 Python allocations. See the measured [benchmark report](reports/benchmark.md)
 and [JSON results](reports/benchmark.json). Broad queries and one-off index
 construction can limit or remove any speed benefit; the report includes them.
+
+## Draw a static pitch diagram
+
+~~~bash
+uv run python -m football_sequence_search.cli plot --engine index --query examples/query.json --db data/processed/dev.sqlite --result 1 --output data/processed/plots/example.png
+~~~
+
+This draws the first search result and writes a same-basename JSON evidence
+file. Use `--result 2`, etc. to select another result; the printed match key and
+event indices identify what was drawn. Only the target team's matched action
+endpoints are connected. Missing positions are reported without filling them,
+and opponent events stay in the evidence rather than being overlaid.
+
+![Recorded Carry then Shot in Poland–Argentina](examples/figures/poland_argentina.png)
+
+The three reviewed [example images and evidence](examples/figures),
+[plot contract](docs/pitch_contract.md), and
+[validation report](reports/pitch_validation.md) explain coordinates, limits,
+and reproducible commands. This is a static recorded-action diagram; arrows
+do not reconstruct continuous tracking or guarantee that a pass completed.
 
 Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 

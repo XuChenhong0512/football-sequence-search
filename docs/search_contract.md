@@ -89,6 +89,6 @@ raw difference. No physical duration is inferred from inconsistent timestamps.
 
 The full raw source remains under the pinned commit in ignored `data/raw/`.
 Hash fields describe the verified build provenance; search reads the local
-database rather than re-downloading or rehashing source JSON. The current
-CLI returns recorded events and positions. Static pitch rendering and the
-Streamlit result browser are later steps.
+database rather than re-downloading or rehashing source JSON. The CLI returns
+recorded events and positions; the [plot command](pitch_contract.md) renders
+one result with adjacent JSON evidence. The Streamlit result browser is a later step.

@@ -1,0 +1,270 @@
+{
+  "diagram_type": "recorded_action_displacements",
+  "coordinate_system": {
+    "source_bounds": {
+      "x": [
+        0,
+        120
+      ],
+      "y": [
+        0,
+        80
+      ]
+    },
+    "perspective": "each matched event's actual executing team",
+    "plot_transform": "(x, y) -> (x, 80 - y)",
+    "attack_direction": "+x",
+    "shot_height_used_in_2d": false
+  },
+  "source_result": {
+    "result_type": "ordered_actions_in_official_group",
+    "match_id": 3857264,
+    "match_date": "2022-11-30",
+    "home_team": "Poland",
+    "away_team": "Argentina",
+    "period": 1,
+    "possession": 20,
+    "target_team_id": 779,
+    "target_team_name": "Argentina",
+    "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "manifest_name": "dev-world-cup-2022-argentina-france",
+    "source_files": [
+      {
+        "path": "data/events/3857264.json",
+        "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce"
+      }
+    ],
+    "matched_indices": [
+      356,
+      357
+    ],
+    "start_timestamp": "00:08:52.225",
+    "end_timestamp": "00:08:53.181",
+    "timestamps_monotonic": true,
+    "duration_ms": 956,
+    "source_timestamp_delta_ms": 956,
+    "matched_steps": [
+      {
+        "step_number": 1,
+        "condition": {
+          "action": "pass_or_carry",
+          "zone": "right_channel",
+          "point": "start"
+        },
+        "event": {
+          "raw_event_id": "c93332ae-be77-4bf2-8add-9f3195d593c7",
+          "index": 356,
+          "period": 1,
+          "timestamp": "00:08:52.225",
+          "timestamp_ms": 532225,
+          "type_name": "Carry",
+          "team_id": 779,
+          "team_name": "Argentina",
+          "possession": 20,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "player_id": 2995,
+          "player_name": "Ángel Fabián Di María Hernández",
+          "start_location": [
+            92.6,
+            49.0
+          ],
+          "end_location": [
+            94.3,
+            40.5
+          ],
+          "outcome_id": null,
+          "outcome_name": null,
+          "source_path": "data/events/3857264.json"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Carry satisfies action pass_or_carry",
+          "start point (92.6, 49.0) is in right_channel"
+        ]
+      },
+      {
+        "step_number": 2,
+        "condition": {
+          "action": "shot",
+          "zone": null,
+          "point": null
+        },
+        "event": {
+          "raw_event_id": "00eb4001-cfd4-4f22-afb6-97c51d5de77a",
+          "index": 357,
+          "period": 1,
+          "timestamp": "00:08:53.181",
+          "timestamp_ms": 533181,
+          "type_name": "Shot",
+          "team_id": 779,
+          "team_name": "Argentina",
+          "possession": 20,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "player_id": 2995,
+          "player_name": "Ángel Fabián Di María Hernández",
+          "start_location": [
+            94.3,
+            40.5
+          ],
+          "end_location": [
+            103.7,
+            41.2
+          ],
+          "outcome_id": 96,
+          "outcome_name": "Blocked",
+          "source_path": "data/events/3857264.json"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Shot satisfies action shot"
+        ]
+      }
+    ],
+    "between_step_ranges": [
+      null
+    ],
+    "span_events": [
+      {
+        "raw_event_id": "c93332ae-be77-4bf2-8add-9f3195d593c7",
+        "index": 356,
+        "period": 1,
+        "timestamp": "00:08:52.225",
+        "timestamp_ms": 532225,
+        "type_name": "Carry",
+        "team_id": 779,
+        "team_name": "Argentina",
+        "possession": 20,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "player_id": 2995,
+        "player_name": "Ángel Fabián Di María Hernández",
+        "start_location": [
+          92.6,
+          49.0
+        ],
+        "end_location": [
+          94.3,
+          40.5
+        ],
+        "outcome_id": null,
+        "outcome_name": null,
+        "source_path": "data/events/3857264.json"
+      },
+      {
+        "raw_event_id": "00eb4001-cfd4-4f22-afb6-97c51d5de77a",
+        "index": 357,
+        "period": 1,
+        "timestamp": "00:08:53.181",
+        "timestamp_ms": 533181,
+        "type_name": "Shot",
+        "team_id": 779,
+        "team_name": "Argentina",
+        "possession": 20,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "player_id": 2995,
+        "player_name": "Ángel Fabián Di María Hernández",
+        "start_location": [
+          94.3,
+          40.5
+        ],
+        "end_location": [
+          103.7,
+          41.2
+        ],
+        "outcome_id": 96,
+        "outcome_name": "Blocked",
+        "source_path": "data/events/3857264.json"
+      }
+    ]
+  },
+  "plotted_actions": [
+    {
+      "step_number": 1,
+      "source_event": {
+        "raw_event_id": "c93332ae-be77-4bf2-8add-9f3195d593c7",
+        "index": 356,
+        "period": 1,
+        "timestamp": "00:08:52.225",
+        "timestamp_ms": 532225,
+        "type_name": "Carry",
+        "team_id": 779,
+        "team_name": "Argentina",
+        "possession": 20,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "player_id": 2995,
+        "player_name": "Ángel Fabián Di María Hernández",
+        "start_location": [
+          92.6,
+          49.0
+        ],
+        "end_location": [
+          94.3,
+          40.5
+        ],
+        "outcome_id": null,
+        "outcome_name": null,
+        "source_path": "data/events/3857264.json"
+      },
+      "plot_start": [
+        92.6,
+        31.0
+      ],
+      "plot_end": [
+        94.3,
+        39.5
+      ],
+      "arrow_drawn": true,
+      "notices": []
+    },
+    {
+      "step_number": 2,
+      "source_event": {
+        "raw_event_id": "00eb4001-cfd4-4f22-afb6-97c51d5de77a",
+        "index": 357,
+        "period": 1,
+        "timestamp": "00:08:53.181",
+        "timestamp_ms": 533181,
+        "type_name": "Shot",
+        "team_id": 779,
+        "team_name": "Argentina",
+        "possession": 20,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "player_id": 2995,
+        "player_name": "Ángel Fabián Di María Hernández",
+        "start_location": [
+          94.3,
+          40.5
+        ],
+        "end_location": [
+          103.7,
+          41.2
+        ],
+        "outcome_id": 96,
+        "outcome_name": "Blocked",
+        "source_path": "data/events/3857264.json"
+      },
+      "plot_start": [
+        94.3,
+        39.5
+      ],
+      "plot_end": [
+        103.7,
+        38.8
+      ],
+      "arrow_drawn": true,
+      "notices": []
+    }
+  ],
+  "notices": [],
+  "limits": [
+    "Arrows join an action's recorded endpoints; exact travel paths are unknown.",
+    "There are no connectors between separate events.",
+    "Opponent and unmatched events remain in source_result.span_events, not on the pitch.",
+    "An official possession group is not a claim of uninterrupted control."
+  ]
+}
