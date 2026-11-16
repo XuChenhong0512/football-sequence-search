@@ -1,0 +1,40 @@
+<section data-replay-root class="replay" aria-label="Football event replay">
+  <header class="replay-heading">
+    <div><p class="eyebrow">FOOTBALL SEQUENCE SEARCH</p><h2 data-title>Event replay</h2></div>
+    <span class="schematic-tag">Recorded events · schematic motion</span>
+  </header>
+  <p class="replay-meta" data-meta></p>
+  <div class="replay-layout">
+    <div class="replay-main">
+      <div class="pitch-header"><span>TEAM LEFT / source y = 0</span><span>ATTACK →</span></div>
+      <div class="pitch-stage">
+        <svg data-pitch viewBox="0 0 120 80" role="img" aria-label="Animated football pitch">
+          <g data-field></g><g data-paths></g><g data-players></g>
+          <g data-ball aria-label="Football" visibility="hidden">
+            <circle r="0.98" fill="#fff" stroke="#18231e" stroke-width="0.15"></circle>
+            <polygon points="0,-0.46 0.44,-0.14 0.27,0.38 -0.27,0.38 -0.44,-0.14" fill="#18231e"></polygon>
+            <path d="M0,-.95 0,-.68 M.89,-.29 .65,-.21 M.55,.77 .4,.55 M-.55,.77 -.4,.55 M-.89,-.29 -.65,-.21" stroke="#18231e" stroke-width="0.25"></path>
+          </g>
+        </svg>
+      </div>
+      <div class="pitch-footer"><span>TEAM RIGHT / source y = 80</span><span>○ Player · black/white ball · faded = last known</span></div>
+      <div class="controls" aria-label="Playback controls">
+        <button type="button" data-play class="primary" aria-label="Play replay">Play</button>
+        <button type="button" data-restart aria-label="Restart replay">Restart</button>
+        <button type="button" data-previous aria-label="Previous event">← Previous</button>
+        <button type="button" data-next aria-label="Next event">Next →</button>
+        <label class="speed-label">Speed <select data-speed aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      </div>
+      <label class="progress-label">Playback progress <output data-clock>0.00 s</output><input data-seek type="range" min="0" max="1" value="0" step="1" aria-label="Playback progress"></label>
+      <div class="source-line"><span data-source-time>Source event time: —</span><span data-timing></span></div>
+      <p class="current-notice" data-current-notice role="status"></p>
+      <p class="limits">Motion is interpolated between recorded endpoints. Gaps use jump cuts; no paths join separate events. Source event time and playback time are different clocks.</p>
+    </div>
+    <aside class="event-panel" aria-label="Events and evidence">
+      <div class="event-panel-heading"><h3>Event timeline</h3><span data-event-count></span></div>
+      <p class="event-help">Matched query steps are marked. Other source events remain visible.</p>
+      <ol data-events class="event-list"></ol>
+      <details class="replay-notices"><summary>Data notes</summary><ul data-notices></ul></details>
+    </aside>
+  </div>
+</section>

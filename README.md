@@ -1,12 +1,12 @@
 # Football Sequence Search and Review
 
-An AI-assisted tool for finding ordered soccer event sequences in real match data, checking the source events behind each result, and reviewing recorded actions on a static 2D pitch.
+A tool for finding ordered soccer event sequences in real match data, checking the source evidence, and reviewing recorded actions on static or animated 2D pitches. Natural-language query parsing is planned.
 
 ## Status
 
-The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines return equivalent event evidence, and selected results can now be drawn on a static 2D pitch. The [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), and [pitch](docs/pitch_contract.md) contracts define the behavior. The Streamlit page is still a status page; the interactive search form and AI parser are later steps.
+The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines return equivalent event evidence. Results support static pitch diagrams and animated event replay. The Streamlit page previews three real search results with playback controls; the complete search form and AI parser are later steps. The [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), [pitch](docs/pitch_contract.md), and [replay](docs/replay_contract.md) contracts define the behavior.
 
-## Run the current skeleton
+## Install and check the project
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root:
 
@@ -17,7 +17,7 @@ uv run pytest -q
 uv run streamlit run app.py
 ~~~
 
-The last command starts a local web page. It currently shows setup status only.
+The last command starts the replay preview. Build the development database using the commands below before opening the page. Existing schema-1 databases must be rebuilt: schema 2 preserves recorded action durations and intended pass recipients.
 
 ## Reproduce the development dataset
 
@@ -117,12 +117,28 @@ do not reconstruct continuous tracking or guarantee that a pass completed.
 
 Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow its attribution and logo requirements when publishing or sharing analysis based on the data.
 
+## Play an animated event sequence
+
+After building the database, run `uv run streamlit run app.py`. The local page has three real examples: a five-step Argentina attack, a sequence containing French actions and incomplete passes, and a single shot. Controls include play/pause, restart, previous/next event, timeline selection, progress dragging, and 0.5×/1×/2× speed. The query and full event evidence are available below the player.
+
+Players keep a color determined by their source ID. Passes and shots move the ball; carries move the player and ball together. Faded players show their last observed positions. Opponent actions and unsupported geometry use explicit transitions. Positions between recorded endpoints are illustrative interpolation, not measured tracking.
+
+Export any selected search result as a self-contained HTML player plus JSON evidence:
+
+~~~bash
+uv run python -m football_sequence_search.cli replay --engine index --query examples/five_step_query.json --db data/processed/dev.sqlite --result 6 --output data/processed/replays/five_step.html
+~~~
+
+Open the generated HTML in a browser. It contains the renderer and timeline, uses no CDN, and needs no running Python server or model API. The [three committed replays](examples/replays/README.md), [replay contract](docs/replay_contract.md), and [validation report](reports/replay_validation.md) document source IDs, timing, and limits. This minimal preview will later be connected to the complete search UI.
+
+Development tests exercise the JavaScript state and clock with Node 18+ (or the existing Codex bundled Node). Application users do not need Node. Without either runtime, pytest explicitly skips that one JavaScript-test wrapper; the remaining Python tests still run.
+
 ## Planned workflow
 
 1. Download a pinned subset of [StatsBomb Open Data](https://github.com/hudl/open-data) and build a reproducible local dataset.
 2. Convert a manually specified pattern, or a natural-language question parsed by an AI API, into a validated structured query.
 3. Search ordered events using a scan baseline and an inverted index with exact sequence verification.
-4. Show match and event IDs, the events between matched steps, a static 2D event diagram, and summary statistics.
+4. Show match and event IDs, the events between matched steps, static diagrams, event replay, and summary statistics.
 5. Evaluate retrieval correctness, AI parsing, and performance on larger match sets.
 
 The [technical development plan](docs/DEVELOPMENT_PLAN.md) defines the implementation steps, interfaces, tests, and completion criteria.

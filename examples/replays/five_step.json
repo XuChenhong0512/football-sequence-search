@@ -1,0 +1,776 @@
+{
+  "data_version": {
+    "manifest_name": "dev-world-cup-2022-argentina-france",
+    "schema_version": 2,
+    "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "source_files": [
+      {
+        "path": "data/competitions.json",
+        "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa"
+      },
+      {
+        "path": "data/events/3857264.json",
+        "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce"
+      },
+      {
+        "path": "data/events/3857289.json",
+        "sha256": "8c0d993f9e80602812ec0e73959a4a88a617d14414a2decd3ecfbfebdfab2e08"
+      },
+      {
+        "path": "data/events/3857300.json",
+        "sha256": "76fa92d3cc2d235a47eed0a7a722332a7c3ec5d3386a8785102eeec69db80ee8"
+      },
+      {
+        "path": "data/events/3869151.json",
+        "sha256": "0157c399b6ff7ec46b265024b5a98ee878d73a8a1a0d5966de3a3d1cfb56a414"
+      },
+      {
+        "path": "data/events/3869321.json",
+        "sha256": "dd0472e758207eea4dc1726c778f506e91c1f630b3020b101cf111267c2621ed"
+      },
+      {
+        "path": "data/events/3869519.json",
+        "sha256": "4ee7a0a1484045f49d42e74b7ca1881446ca7245087c6b6d47e536d47d58da6d"
+      },
+      {
+        "path": "data/events/3869552.json",
+        "sha256": "a8d0c4c65503004d6e12403815b21f65c101b394b7b42bd6c84fc26357d3868e"
+      },
+      {
+        "path": "data/events/3869685.json",
+        "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35"
+      },
+      {
+        "path": "data/matches/43/106.json",
+        "sha256": "b9d7516dc9919a825f04c204ca85487958c8a2431e84140a48e944934661efc7"
+      }
+    ],
+    "source_repository": "https://github.com/hudl/open-data"
+  },
+  "notices": [
+    "Event-based schematic: intermediate positions are interpolated, not measured tracking.",
+    "Playback time includes sequential actions and reading holds; source event times remain separate."
+  ],
+  "playback_duration_ms": 8586,
+  "players": [
+    {
+      "color": "hsl(330, 63%, 40%)",
+      "id": 3090,
+      "name": "Nicolás Hernán Otamendi"
+    },
+    {
+      "color": "hsl(62, 63%, 40%)",
+      "id": 27886,
+      "name": "Alexis Mac Allister"
+    },
+    {
+      "color": "hsl(80, 63%, 40%)",
+      "id": 29560,
+      "name": "Julián Álvarez"
+    }
+  ],
+  "schema_version": 1,
+  "segments": [
+    {
+      "end": [
+        54.0,
+        37.2
+      ],
+      "end_ms": 865,
+      "event_index": 1403,
+      "instant": false,
+      "kind": "motion",
+      "matched_step": 1,
+      "notices": [
+        "Recipient is intended only; possession is not assigned without a later observed receipt or carry."
+      ],
+      "observed_position": null,
+      "outcome_name": null,
+      "ownership_confirmed": false,
+      "play_duration_ms": 865,
+      "player_id": 3090,
+      "player_name": "Nicolás Hernán Otamendi",
+      "raw_event_id": "36926fc0-de19-4c21-adb7-be951f2bc1b0",
+      "recipient_id": 27886,
+      "recipient_name": "Alexis Mac Allister",
+      "reset_before": false,
+      "segment_index": 0,
+      "source_duration_ms": 865,
+      "source_timestamp": "00:35:02.317",
+      "source_timestamp_ms": 2102317,
+      "start": [
+        44.0,
+        46.9
+      ],
+      "start_ms": 0,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "recorded",
+      "type_name": "Pass"
+    },
+    {
+      "end": null,
+      "end_ms": 1065,
+      "event_index": 1404,
+      "instant": false,
+      "kind": "cue",
+      "matched_step": null,
+      "notices": [
+        "Actual receipt event supplies this observed position; no approach path is inferred."
+      ],
+      "observed_position": [
+        54.0,
+        37.2
+      ],
+      "outcome_name": null,
+      "ownership_confirmed": true,
+      "play_duration_ms": 200,
+      "player_id": 27886,
+      "player_name": "Alexis Mac Allister",
+      "raw_event_id": "4e89873c-dae7-4721-a494-adec02f7c26e",
+      "recipient_id": null,
+      "recipient_name": null,
+      "reset_before": false,
+      "segment_index": 1,
+      "source_duration_ms": null,
+      "source_timestamp": "00:35:03.182",
+      "source_timestamp_ms": 2103182,
+      "start": null,
+      "start_ms": 865,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "cue",
+      "type_name": "Ball Receipt*"
+    },
+    {
+      "end": [
+        86.3,
+        32.8
+      ],
+      "end_ms": 5864,
+      "event_index": 1405,
+      "instant": false,
+      "kind": "motion",
+      "matched_step": 2,
+      "notices": [],
+      "observed_position": null,
+      "outcome_name": null,
+      "ownership_confirmed": false,
+      "play_duration_ms": 4799,
+      "player_id": 27886,
+      "player_name": "Alexis Mac Allister",
+      "raw_event_id": "2d56acd0-316a-41f4-81ec-006dd3838f50",
+      "recipient_id": null,
+      "recipient_name": null,
+      "reset_before": false,
+      "segment_index": 2,
+      "source_duration_ms": 4799,
+      "source_timestamp": "00:35:03.182",
+      "source_timestamp_ms": 2103182,
+      "start": [
+        54.0,
+        37.2
+      ],
+      "start_ms": 1065,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "recorded",
+      "type_name": "Carry"
+    },
+    {
+      "end": [
+        102.3,
+        33.4
+      ],
+      "end_ms": 6551,
+      "event_index": 1406,
+      "instant": false,
+      "kind": "motion",
+      "matched_step": 3,
+      "notices": [
+        "Recipient is intended only; possession is not assigned without a later observed receipt or carry."
+      ],
+      "observed_position": null,
+      "outcome_name": null,
+      "ownership_confirmed": false,
+      "play_duration_ms": 687,
+      "player_id": 27886,
+      "player_name": "Alexis Mac Allister",
+      "raw_event_id": "9c403745-2a03-4f56-a620-6e1c8cbbf3a9",
+      "recipient_id": 29560,
+      "recipient_name": "Julián Álvarez",
+      "reset_before": false,
+      "segment_index": 3,
+      "source_duration_ms": 687,
+      "source_timestamp": "00:35:07.980",
+      "source_timestamp_ms": 2107980,
+      "start": [
+        86.3,
+        32.8
+      ],
+      "start_ms": 5864,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "recorded",
+      "type_name": "Pass"
+    },
+    {
+      "end": null,
+      "end_ms": 6751,
+      "event_index": 1407,
+      "instant": false,
+      "kind": "cue",
+      "matched_step": null,
+      "notices": [
+        "Actual receipt event supplies this observed position; no approach path is inferred."
+      ],
+      "observed_position": [
+        102.3,
+        33.4
+      ],
+      "outcome_name": null,
+      "ownership_confirmed": true,
+      "play_duration_ms": 200,
+      "player_id": 29560,
+      "player_name": "Julián Álvarez",
+      "raw_event_id": "9bda9a83-6cb3-4a0b-907f-8ddb6dab7cae",
+      "recipient_id": null,
+      "recipient_name": null,
+      "reset_before": false,
+      "segment_index": 4,
+      "source_duration_ms": null,
+      "source_timestamp": "00:35:08.667",
+      "source_timestamp_ms": 2108667,
+      "start": null,
+      "start_ms": 6551,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "cue",
+      "type_name": "Ball Receipt*"
+    },
+    {
+      "end": [
+        110.4,
+        27.6
+      ],
+      "end_ms": 8265,
+      "event_index": 1408,
+      "instant": false,
+      "kind": "motion",
+      "matched_step": 4,
+      "notices": [],
+      "observed_position": null,
+      "outcome_name": null,
+      "ownership_confirmed": false,
+      "play_duration_ms": 1514,
+      "player_id": 29560,
+      "player_name": "Julián Álvarez",
+      "raw_event_id": "7b947671-09b6-482d-a452-7726c661f874",
+      "recipient_id": null,
+      "recipient_name": null,
+      "reset_before": false,
+      "segment_index": 5,
+      "source_duration_ms": 1514,
+      "source_timestamp": "00:35:08.667",
+      "source_timestamp_ms": 2108667,
+      "start": [
+        102.3,
+        33.4
+      ],
+      "start_ms": 6751,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "recorded",
+      "type_name": "Carry"
+    },
+    {
+      "end": [
+        114.2,
+        32.0
+      ],
+      "end_ms": 8586,
+      "event_index": 1409,
+      "instant": false,
+      "kind": "motion",
+      "matched_step": 5,
+      "notices": [],
+      "observed_position": null,
+      "outcome_name": "Saved",
+      "ownership_confirmed": false,
+      "play_duration_ms": 321,
+      "player_id": 29560,
+      "player_name": "Julián Álvarez",
+      "raw_event_id": "ce3c5309-f67c-45f6-9ff3-354a958dc5f7",
+      "recipient_id": null,
+      "recipient_name": null,
+      "reset_before": false,
+      "segment_index": 6,
+      "source_duration_ms": 321,
+      "source_timestamp": "00:35:10.181",
+      "source_timestamp_ms": 2110181,
+      "start": [
+        110.4,
+        27.6
+      ],
+      "start_ms": 8265,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "recorded",
+      "type_name": "Shot"
+    }
+  ],
+  "source_result": {
+    "away_team": "Argentina",
+    "between_step_ranges": [
+      [
+        1404,
+        1404
+      ],
+      null,
+      [
+        1407,
+        1407
+      ],
+      null
+    ],
+    "duration_ms": 7864,
+    "end_timestamp": "00:35:10.181",
+    "home_team": "Poland",
+    "manifest_name": "dev-world-cup-2022-argentina-france",
+    "match_date": "2022-11-30",
+    "match_id": 3857264,
+    "matched_indices": [
+      1403,
+      1405,
+      1406,
+      1408,
+      1409
+    ],
+    "matched_steps": [
+      {
+        "condition": {
+          "action": "pass",
+          "point": null,
+          "zone": null
+        },
+        "event": {
+          "duration_ms": 865,
+          "end_location": [
+            54.0,
+            37.2
+          ],
+          "index": 1403,
+          "outcome_id": null,
+          "outcome_name": null,
+          "period": 1,
+          "player_id": 3090,
+          "player_name": "Nicolás Hernán Otamendi",
+          "possession": 61,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "raw_event_id": "36926fc0-de19-4c21-adb7-be951f2bc1b0",
+          "recipient_id": 27886,
+          "recipient_name": "Alexis Mac Allister",
+          "source_path": "data/events/3857264.json",
+          "start_location": [
+            44.0,
+            46.9
+          ],
+          "team_id": 779,
+          "team_name": "Argentina",
+          "timestamp": "00:35:02.317",
+          "timestamp_ms": 2102317,
+          "type_name": "Pass"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Pass satisfies action pass"
+        ],
+        "step_number": 1
+      },
+      {
+        "condition": {
+          "action": "carry",
+          "point": null,
+          "zone": null
+        },
+        "event": {
+          "duration_ms": 4799,
+          "end_location": [
+            86.3,
+            32.8
+          ],
+          "index": 1405,
+          "outcome_id": null,
+          "outcome_name": null,
+          "period": 1,
+          "player_id": 27886,
+          "player_name": "Alexis Mac Allister",
+          "possession": 61,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "raw_event_id": "2d56acd0-316a-41f4-81ec-006dd3838f50",
+          "recipient_id": null,
+          "recipient_name": null,
+          "source_path": "data/events/3857264.json",
+          "start_location": [
+            54.0,
+            37.2
+          ],
+          "team_id": 779,
+          "team_name": "Argentina",
+          "timestamp": "00:35:03.182",
+          "timestamp_ms": 2103182,
+          "type_name": "Carry"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Carry satisfies action carry"
+        ],
+        "step_number": 2
+      },
+      {
+        "condition": {
+          "action": "pass",
+          "point": null,
+          "zone": null
+        },
+        "event": {
+          "duration_ms": 687,
+          "end_location": [
+            102.3,
+            33.4
+          ],
+          "index": 1406,
+          "outcome_id": null,
+          "outcome_name": null,
+          "period": 1,
+          "player_id": 27886,
+          "player_name": "Alexis Mac Allister",
+          "possession": 61,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "raw_event_id": "9c403745-2a03-4f56-a620-6e1c8cbbf3a9",
+          "recipient_id": 29560,
+          "recipient_name": "Julián Álvarez",
+          "source_path": "data/events/3857264.json",
+          "start_location": [
+            86.3,
+            32.8
+          ],
+          "team_id": 779,
+          "team_name": "Argentina",
+          "timestamp": "00:35:07.980",
+          "timestamp_ms": 2107980,
+          "type_name": "Pass"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Pass satisfies action pass"
+        ],
+        "step_number": 3
+      },
+      {
+        "condition": {
+          "action": "carry",
+          "point": null,
+          "zone": null
+        },
+        "event": {
+          "duration_ms": 1514,
+          "end_location": [
+            110.4,
+            27.6
+          ],
+          "index": 1408,
+          "outcome_id": null,
+          "outcome_name": null,
+          "period": 1,
+          "player_id": 29560,
+          "player_name": "Julián Álvarez",
+          "possession": 61,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "raw_event_id": "7b947671-09b6-482d-a452-7726c661f874",
+          "recipient_id": null,
+          "recipient_name": null,
+          "source_path": "data/events/3857264.json",
+          "start_location": [
+            102.3,
+            33.4
+          ],
+          "team_id": 779,
+          "team_name": "Argentina",
+          "timestamp": "00:35:08.667",
+          "timestamp_ms": 2108667,
+          "type_name": "Carry"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Carry satisfies action carry"
+        ],
+        "step_number": 4
+      },
+      {
+        "condition": {
+          "action": "shot",
+          "point": null,
+          "zone": null
+        },
+        "event": {
+          "duration_ms": 321,
+          "end_location": [
+            114.2,
+            32.0,
+            1.0
+          ],
+          "index": 1409,
+          "outcome_id": 100,
+          "outcome_name": "Saved",
+          "period": 1,
+          "player_id": 29560,
+          "player_name": "Julián Álvarez",
+          "possession": 61,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "raw_event_id": "ce3c5309-f67c-45f6-9ff3-354a958dc5f7",
+          "recipient_id": null,
+          "recipient_name": null,
+          "source_path": "data/events/3857264.json",
+          "start_location": [
+            110.4,
+            27.6
+          ],
+          "team_id": 779,
+          "team_name": "Argentina",
+          "timestamp": "00:35:10.181",
+          "timestamp_ms": 2110181,
+          "type_name": "Shot"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Shot satisfies action shot"
+        ],
+        "step_number": 5
+      }
+    ],
+    "period": 1,
+    "possession": 61,
+    "result_type": "ordered_actions_in_official_group",
+    "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "source_files": [
+      {
+        "path": "data/events/3857264.json",
+        "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce"
+      }
+    ],
+    "source_timestamp_delta_ms": 7864,
+    "span_events": [
+      {
+        "duration_ms": 865,
+        "end_location": [
+          54.0,
+          37.2
+        ],
+        "index": 1403,
+        "outcome_id": null,
+        "outcome_name": null,
+        "period": 1,
+        "player_id": 3090,
+        "player_name": "Nicolás Hernán Otamendi",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "36926fc0-de19-4c21-adb7-be951f2bc1b0",
+        "recipient_id": 27886,
+        "recipient_name": "Alexis Mac Allister",
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          44.0,
+          46.9
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:02.317",
+        "timestamp_ms": 2102317,
+        "type_name": "Pass"
+      },
+      {
+        "duration_ms": null,
+        "end_location": null,
+        "index": 1404,
+        "outcome_id": null,
+        "outcome_name": null,
+        "period": 1,
+        "player_id": 27886,
+        "player_name": "Alexis Mac Allister",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "4e89873c-dae7-4721-a494-adec02f7c26e",
+        "recipient_id": null,
+        "recipient_name": null,
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          54.0,
+          37.2
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:03.182",
+        "timestamp_ms": 2103182,
+        "type_name": "Ball Receipt*"
+      },
+      {
+        "duration_ms": 4799,
+        "end_location": [
+          86.3,
+          32.8
+        ],
+        "index": 1405,
+        "outcome_id": null,
+        "outcome_name": null,
+        "period": 1,
+        "player_id": 27886,
+        "player_name": "Alexis Mac Allister",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "2d56acd0-316a-41f4-81ec-006dd3838f50",
+        "recipient_id": null,
+        "recipient_name": null,
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          54.0,
+          37.2
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:03.182",
+        "timestamp_ms": 2103182,
+        "type_name": "Carry"
+      },
+      {
+        "duration_ms": 687,
+        "end_location": [
+          102.3,
+          33.4
+        ],
+        "index": 1406,
+        "outcome_id": null,
+        "outcome_name": null,
+        "period": 1,
+        "player_id": 27886,
+        "player_name": "Alexis Mac Allister",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "9c403745-2a03-4f56-a620-6e1c8cbbf3a9",
+        "recipient_id": 29560,
+        "recipient_name": "Julián Álvarez",
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          86.3,
+          32.8
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:07.980",
+        "timestamp_ms": 2107980,
+        "type_name": "Pass"
+      },
+      {
+        "duration_ms": null,
+        "end_location": null,
+        "index": 1407,
+        "outcome_id": null,
+        "outcome_name": null,
+        "period": 1,
+        "player_id": 29560,
+        "player_name": "Julián Álvarez",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "9bda9a83-6cb3-4a0b-907f-8ddb6dab7cae",
+        "recipient_id": null,
+        "recipient_name": null,
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          102.3,
+          33.4
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:08.667",
+        "timestamp_ms": 2108667,
+        "type_name": "Ball Receipt*"
+      },
+      {
+        "duration_ms": 1514,
+        "end_location": [
+          110.4,
+          27.6
+        ],
+        "index": 1408,
+        "outcome_id": null,
+        "outcome_name": null,
+        "period": 1,
+        "player_id": 29560,
+        "player_name": "Julián Álvarez",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "7b947671-09b6-482d-a452-7726c661f874",
+        "recipient_id": null,
+        "recipient_name": null,
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          102.3,
+          33.4
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:08.667",
+        "timestamp_ms": 2108667,
+        "type_name": "Carry"
+      },
+      {
+        "duration_ms": 321,
+        "end_location": [
+          114.2,
+          32.0,
+          1.0
+        ],
+        "index": 1409,
+        "outcome_id": 100,
+        "outcome_name": "Saved",
+        "period": 1,
+        "player_id": 29560,
+        "player_name": "Julián Álvarez",
+        "possession": 61,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "ce3c5309-f67c-45f6-9ff3-354a958dc5f7",
+        "recipient_id": null,
+        "recipient_name": null,
+        "source_path": "data/events/3857264.json",
+        "start_location": [
+          110.4,
+          27.6
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:35:10.181",
+        "timestamp_ms": 2110181,
+        "type_name": "Shot"
+      }
+    ],
+    "start_timestamp": "00:35:02.317",
+    "target_team_id": 779,
+    "target_team_name": "Argentina",
+    "timestamps_monotonic": true
+  },
+  "source_span_ms": 7864,
+  "target_team_id": 779,
+  "timeline_id": "21ad91cf59be20fcaca21062e777278a4d05873eb09c6f5ddd7c20da9968a2ac"
+}

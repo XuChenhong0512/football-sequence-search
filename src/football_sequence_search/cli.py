@@ -68,11 +68,17 @@ def main(argv: list[str] | None = None) -> int:
     plot_parser.add_argument("--db", required=True, type=Path)
     plot_parser.add_argument("--result", type=int, default=1, help="1-based result number in the ordered search response")
     plot_parser.add_argument("--output", required=True, type=Path, help="PNG path; JSON evidence is written beside it")
+    replay_parser = commands.add_parser("replay", help="Export an interactive event replay with source evidence")
+    replay_parser.add_argument("--engine", choices=("scan", "index"), default="scan")
+    replay_parser.add_argument("--query", required=True, type=Path)
+    replay_parser.add_argument("--db", required=True, type=Path)
+    replay_parser.add_argument("--result", type=int, default=1)
+    replay_parser.add_argument("--output", required=True, type=Path, help="Standalone HTML; timeline JSON is written beside it")
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
         print(f"Python {platform.python_version()}")
-        print("Pinned data fetch, audit, SQLite build, query validation, scan/index search, and static pitch plots are available.")
+        print("Pinned data fetch, audit, SQLite build, query validation, scan/index search, static pitch plots, and event replay are available.")
         return 0
 
     if args.command == "fetch":
@@ -216,6 +222,44 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Evidence: {evidence}")
         for notice in diagram.notices:
             print(f"Note: {notice}")
+        return 0
+
+    if args.command == "replay":
+        from football_sequence_search.replay import ReplayError, build_replay, write_replay
+
+        try:
+            if args.result < 1:
+                raise ReplayError("result number must be at least 1")
+            if args.output.suffix.lower() != ".html":
+                raise ReplayError("replay output must have a .html extension")
+            outputs = (args.output.resolve(), args.output.with_suffix(".json").resolve())
+            if any(path in {args.db.resolve(), args.query.resolve()} for path in outputs):
+                raise ReplayError("HTML and JSON evidence cannot overwrite the database or query")
+            if any(
+                path.is_relative_to(Path.cwd() / directory)
+                for path in outputs for directory in ("data/raw", "data/manifests")
+            ):
+                raise ReplayError("HTML and JSON evidence cannot overwrite raw sources or manifests")
+            dataset = load_dataset(args.db)
+            raw = json.loads(args.query.read_text(encoding="utf-8"))
+            query = validate_query(raw, dataset.available_teams)
+            engine = SequenceIndex(dataset) if args.engine == "index" else ScanSearch(dataset)
+            response = engine.search(query)
+            if not response.results:
+                raise ReplayError("no matching sequences; no replay was written")
+            if args.result > len(response.results):
+                raise ReplayError(f"result number exceeds the {len(response.results)} matching sequences")
+            hit = response.results[args.result - 1]
+            timeline = build_replay(hit)
+            html, evidence = write_replay(timeline, args.output)
+        except (OSError, UnicodeError, json.JSONDecodeError, RepositoryError, QueryValidationError, ReplayError) as exc:
+            print(f"Replay error: {exc}", file=sys.stderr)
+            return 2
+        print(f"Replay result {args.result}/{len(response.results)}: match={hit.match.match_id}, "
+              f"period={hit.period}, possession={hit.possession}, indices={list(hit.matched_indices)}")
+        print(f"Playback: {timeline.to_dict()['playback_duration_ms']} ms including labeled holds")
+        print(f"HTML: {html}")
+        print(f"Evidence: {evidence}")
         return 0
 
     parser.print_help()

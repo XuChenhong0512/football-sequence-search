@@ -20,6 +20,7 @@ from football_sequence_search.query import (
     validate_query,
 )
 from football_sequence_search.zones import point_in_zone, zone_for_point
+from football_sequence_search.storage import SCHEMA_VERSION
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -199,8 +200,8 @@ def test_real_events_distinguish_action_start_end_and_incomplete_pass() -> None:
 def _catalog_database(path: Path) -> None:
     with sqlite3.connect(path) as conn:
         conn.executescript(
-            """CREATE TABLE build_info (id INTEGER, schema_version INTEGER);
-               INSERT INTO build_info VALUES (1, 1);
+            f"""CREATE TABLE build_info (id INTEGER, schema_version INTEGER);
+               INSERT INTO build_info VALUES (1, {SCHEMA_VERSION});
                CREATE TABLE matches (home_team_id INTEGER, away_team_id INTEGER);
                INSERT INTO matches VALUES (779, 771);"""
         )

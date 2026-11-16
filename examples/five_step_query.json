@@ -1,0 +1,12 @@
+{
+  "team_id": 779,
+  "steps": [
+    {"action": "pass", "zone": null, "point": null},
+    {"action": "carry", "zone": null, "point": null},
+    {"action": "pass", "zone": null, "point": null},
+    {"action": "carry", "zone": null, "point": null},
+    {"action": "shot", "zone": null, "point": null}
+  ],
+  "max_duration_ms": 15000,
+  "same_official_possession": true
+}

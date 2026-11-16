@@ -1,0 +1,207 @@
+{
+  "data_version": {
+    "manifest_name": "dev-world-cup-2022-argentina-france",
+    "schema_version": 2,
+    "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "source_files": [
+      {
+        "path": "data/competitions.json",
+        "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa"
+      },
+      {
+        "path": "data/events/3857264.json",
+        "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce"
+      },
+      {
+        "path": "data/events/3857289.json",
+        "sha256": "8c0d993f9e80602812ec0e73959a4a88a617d14414a2decd3ecfbfebdfab2e08"
+      },
+      {
+        "path": "data/events/3857300.json",
+        "sha256": "76fa92d3cc2d235a47eed0a7a722332a7c3ec5d3386a8785102eeec69db80ee8"
+      },
+      {
+        "path": "data/events/3869151.json",
+        "sha256": "0157c399b6ff7ec46b265024b5a98ee878d73a8a1a0d5966de3a3d1cfb56a414"
+      },
+      {
+        "path": "data/events/3869321.json",
+        "sha256": "dd0472e758207eea4dc1726c778f506e91c1f630b3020b101cf111267c2621ed"
+      },
+      {
+        "path": "data/events/3869519.json",
+        "sha256": "4ee7a0a1484045f49d42e74b7ca1881446ca7245087c6b6d47e536d47d58da6d"
+      },
+      {
+        "path": "data/events/3869552.json",
+        "sha256": "a8d0c4c65503004d6e12403815b21f65c101b394b7b42bd6c84fc26357d3868e"
+      },
+      {
+        "path": "data/events/3869685.json",
+        "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35"
+      },
+      {
+        "path": "data/matches/43/106.json",
+        "sha256": "b9d7516dc9919a825f04c204ca85487958c8a2431e84140a48e944934661efc7"
+      }
+    ],
+    "source_repository": "https://github.com/hudl/open-data"
+  },
+  "notices": [
+    "Event-based schematic: intermediate positions are interpolated, not measured tracking.",
+    "Playback time includes sequential actions and reading holds; source event times remain separate."
+  ],
+  "playback_duration_ms": 948,
+  "players": [
+    {
+      "color": "hsl(62, 63%, 40%)",
+      "id": 27886,
+      "name": "Alexis Mac Allister"
+    }
+  ],
+  "schema_version": 1,
+  "segments": [
+    {
+      "end": [
+        117.3,
+        38.3
+      ],
+      "end_ms": 948,
+      "event_index": 192,
+      "instant": false,
+      "kind": "motion",
+      "matched_step": 1,
+      "notices": [],
+      "observed_position": null,
+      "outcome_name": "Saved",
+      "ownership_confirmed": false,
+      "play_duration_ms": 948,
+      "player_id": 27886,
+      "player_name": "Alexis Mac Allister",
+      "raw_event_id": "545c2c84-018f-4570-a01c-753823feaeac",
+      "recipient_id": null,
+      "recipient_name": null,
+      "reset_before": false,
+      "segment_index": 0,
+      "source_duration_ms": 948,
+      "source_timestamp": "00:04:40.798",
+      "source_timestamp_ms": 280798,
+      "start": [
+        92.4,
+        30.0
+      ],
+      "start_ms": 0,
+      "team_id": 779,
+      "team_name": "Argentina",
+      "timing_source": "recorded",
+      "type_name": "Shot"
+    }
+  ],
+  "source_result": {
+    "away_team": "France",
+    "between_step_ranges": [],
+    "duration_ms": 0,
+    "end_timestamp": "00:04:40.798",
+    "home_team": "Argentina",
+    "manifest_name": "dev-world-cup-2022-argentina-france",
+    "match_date": "2022-12-18",
+    "match_id": 3869685,
+    "matched_indices": [
+      192
+    ],
+    "matched_steps": [
+      {
+        "condition": {
+          "action": "shot",
+          "point": null,
+          "zone": null
+        },
+        "event": {
+          "duration_ms": 948,
+          "end_location": [
+            117.3,
+            38.3,
+            0.8
+          ],
+          "index": 192,
+          "outcome_id": 100,
+          "outcome_name": "Saved",
+          "period": 1,
+          "player_id": 27886,
+          "player_name": "Alexis Mac Allister",
+          "possession": 14,
+          "possession_team_id": 779,
+          "possession_team_name": "Argentina",
+          "raw_event_id": "545c2c84-018f-4570-a01c-753823feaeac",
+          "recipient_id": null,
+          "recipient_name": null,
+          "source_path": "data/events/3869685.json",
+          "start_location": [
+            92.4,
+            30.0
+          ],
+          "team_id": 779,
+          "team_name": "Argentina",
+          "timestamp": "00:04:40.798",
+          "timestamp_ms": 280798,
+          "type_name": "Shot"
+        },
+        "reasons": [
+          "actual team 779 equals target team 779",
+          "Shot satisfies action shot"
+        ],
+        "step_number": 1
+      }
+    ],
+    "period": 1,
+    "possession": 14,
+    "result_type": "ordered_actions_in_official_group",
+    "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+    "source_files": [
+      {
+        "path": "data/events/3869685.json",
+        "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35"
+      }
+    ],
+    "source_timestamp_delta_ms": 0,
+    "span_events": [
+      {
+        "duration_ms": 948,
+        "end_location": [
+          117.3,
+          38.3,
+          0.8
+        ],
+        "index": 192,
+        "outcome_id": 100,
+        "outcome_name": "Saved",
+        "period": 1,
+        "player_id": 27886,
+        "player_name": "Alexis Mac Allister",
+        "possession": 14,
+        "possession_team_id": 779,
+        "possession_team_name": "Argentina",
+        "raw_event_id": "545c2c84-018f-4570-a01c-753823feaeac",
+        "recipient_id": null,
+        "recipient_name": null,
+        "source_path": "data/events/3869685.json",
+        "start_location": [
+          92.4,
+          30.0
+        ],
+        "team_id": 779,
+        "team_name": "Argentina",
+        "timestamp": "00:04:40.798",
+        "timestamp_ms": 280798,
+        "type_name": "Shot"
+      }
+    ],
+    "start_timestamp": "00:04:40.798",
+    "target_team_id": 779,
+    "target_team_name": "Argentina",
+    "timestamps_monotonic": true
+  },
+  "source_span_ms": 0,
+  "target_team_id": 779,
+  "timeline_id": "f2a43e6353dd0cd4bb3d4be640fbe598d8915818db0eba21fa2a89cb8127766a"
+}

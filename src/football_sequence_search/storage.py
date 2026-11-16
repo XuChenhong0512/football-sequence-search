@@ -15,7 +15,7 @@ from football_sequence_search.normalize import ENDPOINT_ACTIONS, normalize_event
 from football_sequence_search.source import DataManifest, ManifestFile, REPOSITORY, verify_file
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 ISSUE_NAMES = (
     "missing_start_location",
     "missing_end_location",
@@ -91,9 +91,14 @@ CREATE TABLE events (
     outcome_id INTEGER,
     outcome_name TEXT,
     source_path TEXT NOT NULL REFERENCES source_files(path),
+    duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
+    recipient_id INTEGER CHECK (recipient_id IS NULL OR recipient_id > 0),
+    recipient_name TEXT,
     PRIMARY KEY (match_id, event_index),
     CHECK ((player_id IS NULL) = (player_name IS NULL)),
     CHECK ((outcome_id IS NULL) = (outcome_name IS NULL)),
+    CHECK ((recipient_id IS NULL) = (recipient_name IS NULL)),
+    CHECK (recipient_id IS NULL OR type_name = 'Pass'),
     CHECK ((start_x IS NULL) = (start_y IS NULL)),
     CHECK ((end_x IS NULL) = (end_y IS NULL)),
     CHECK (end_height IS NULL OR end_x IS NOT NULL)
@@ -113,8 +118,8 @@ INSERT INTO events (
     type_id, type_name, team_id, team_name, possession,
     possession_team_id, possession_team_name, player_id, player_name,
     start_x, start_y, end_x, end_y, end_height,
-    outcome_id, outcome_name, source_path
-) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    outcome_id, outcome_name, source_path, duration_ms, recipient_id, recipient_name
+) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 """
 
 
@@ -160,6 +165,7 @@ def _event_values(event: Event) -> tuple[object, ...]:
         end.x if end else None, end.y if end else None,
         end.height if end else None,
         event.outcome_id, event.outcome_name, event.source_path,
+        event.duration_ms, event.recipient_id, event.recipient_name,
     )
 
 

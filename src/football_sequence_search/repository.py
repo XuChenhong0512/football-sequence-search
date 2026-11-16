@@ -85,6 +85,8 @@ def _event(row: sqlite3.Row) -> Event:
         start_location=_point(row, "start"), end_location=_point(row, "end"),
         outcome_id=row["outcome_id"], outcome_name=row["outcome_name"],
         source_path=row["source_path"],
+        duration_ms=row["duration_ms"], recipient_id=row["recipient_id"],
+        recipient_name=row["recipient_name"],
     )
 
 
@@ -104,7 +106,10 @@ def load_dataset(database: Path) -> SearchDataset:
             conn.execute("BEGIN")
             info = conn.execute("SELECT * FROM build_info WHERE id = 1").fetchone()
             if info is None or info["schema_version"] != SCHEMA_VERSION:
-                raise RepositoryError("database schema version is missing or unsupported")
+                raise RepositoryError(
+                    f"database schema version is missing or unsupported (expected {SCHEMA_VERSION}); "
+                    "rebuild with the build command"
+                )
             source_rows = conn.execute("SELECT * FROM source_files ORDER BY path").fetchall()
             if not source_rows or any(
                 row["source_commit"] != info["source_commit"] for row in source_rows

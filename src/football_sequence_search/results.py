@@ -28,6 +28,8 @@ def event_to_dict(event: Event) -> dict:
         "end_location": _location(event.end_location),
         "outcome_id": event.outcome_id, "outcome_name": event.outcome_name,
         "source_path": event.source_path,
+        "duration_ms": event.duration_ms,
+        "recipient_id": event.recipient_id, "recipient_name": event.recipient_name,
     }
 
 
