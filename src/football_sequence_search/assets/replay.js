@@ -99,15 +99,19 @@ function svgNode(name, attributes = {}) {
 
 function renderField(group) {
   group.replaceChildren();
-  group.appendChild(svgNode("rect", { x: 0, y: 0, width: 120, height: 80, fill: "#e8f0e1" }));
-  group.appendChild(svgNode("rect", { x: 0, y: 32, width: 120, height: 16, fill: "#eef4e8" }));
-  for (const [x, y, width, height] of [[0,0,120,80],[0,18,18,44],[102,18,18,44],[0,30,6,20],[114,30,6,20]]) {
-    group.appendChild(svgNode("rect", { x, y, width, height, fill: "none", stroke: "#87967c", "stroke-width": 0.22 }));
+  group.appendChild(svgNode("rect", { x: 0, y: 0, width: 120, height: 80, fill: "#0c2e32" }));
+  for (let stripe = 0; stripe < 10; stripe += 2) {
+    group.appendChild(svgNode("rect", { x: stripe * 12, y: 0, width: 12, height: 80, fill: "#103439" }));
   }
-  group.appendChild(svgNode("line", { x1: 60, x2: 60, y1: 0, y2: 80, stroke: "#87967c", "stroke-width": 0.2 }));
-  group.appendChild(svgNode("circle", { cx: 60, cy: 40, r: 10, fill: "none", stroke: "#87967c", "stroke-width": 0.2 }));
-  for (const x of [12,60,108]) group.appendChild(svgNode("circle", { cx: x, cy: 40, r: 0.25, fill: "#87967c" }));
-  for (const x of [0,120]) group.appendChild(svgNode("line", { x1: x, x2: x, y1: 36, y2: 44, stroke: "#3d5f43", "stroke-width": 0.6 }));
+  const fieldLine = { fill: "none", stroke: "#c4dce4", "stroke-width": 0.24, opacity: 0.7 };
+  for (const [x, y, width, height] of [[0,0,120,80],[0,18,18,44],[102,18,18,44],[0,30,6,20],[114,30,6,20]]) {
+    group.appendChild(svgNode("rect", { x, y, width, height, ...fieldLine }));
+  }
+  group.appendChild(svgNode("line", { x1: 60, x2: 60, y1: 0, y2: 80, ...fieldLine }));
+  group.appendChild(svgNode("circle", { cx: 60, cy: 40, r: 10, ...fieldLine }));
+  group.appendChild(svgNode("path", { d: "M18,32 A10,10 0 0 1 18,48 M102,48 A10,10 0 0 1 102,32", ...fieldLine }));
+  for (const x of [12,60,108]) group.appendChild(svgNode("circle", { cx: x, cy: 40, r: 0.3, fill: "#d7e7f2", opacity: 0.8 }));
+  for (const x of [0,120]) group.appendChild(svgNode("line", { x1: x, x2: x, y1: 36, y2: 44, stroke: "#edf4ff", "stroke-width": 0.65 }));
 }
 
 function shortName(name) { return name.length > 25 ? name.slice(0, 23) + "…" : name; }
@@ -127,10 +131,12 @@ export default function mountReplay(component) {
   let raf = null, disposed = false, lastSelected = -1;
   const now = () => performance.now();
   const listen = (element, name, handler) => element.addEventListener(name, handler, { signal: abort.signal });
-  $("[data-title]").textContent = `${source.target_team_name || "Team"} · event replay`;
+  $("[data-title]").textContent = "Pitch view";
   const sourceSpan = Number.isFinite(timeline.source_span_ms) ? `${(timeline.source_span_ms / 1000).toFixed(3)} s` : "unknown";
-  $("[data-meta]").textContent = `${source.home_team || ""} v ${source.away_team || ""} · Period ${source.period ?? ""} · Official group ${source.possession ?? ""} · Source event span ${sourceSpan}`;
-  $("[data-event-count]").textContent = `${segments.length} source events`;
+  const period = ({ 1: "First half", 2: "Second half", 3: "Extra time, first half", 4: "Extra time, second half", 5: "Penalty shootout" })[source.period] || `Period ${source.period ?? "—"}`;
+  $("[data-meta]").textContent = `${source.home_team || "—"} vs ${source.away_team || "—"} · Target: ${source.target_team_name || "—"} · Group #${source.possession ?? "—"} · Source span ${sourceSpan}`;
+  $("[data-meta]").title = `${period}. Source span measures the original event timestamps. Playback includes sequential actions and reading holds, so the two durations may differ.`;
+  $("[data-event-count]").textContent = `${segments.length} source event${segments.length === 1 ? "" : "s"}`;
   $("[data-seek]").max = String(Math.max(1, timeline.playback_duration_ms || 0));
   renderField($("[data-field]"));
   const list = $("[data-events]");
@@ -142,12 +148,14 @@ export default function mountReplay(component) {
     button.className = "event-button" + (segment.matched_step !== null ? " is-matched" : "");
     button.dataset.eventIndex = String(segment.event_index);
     button.setAttribute("aria-label", `Jump to event ${segment.event_index}`);
+    const order = document.createElement("span"); order.className = "event-order"; order.textContent = String(index + 1).padStart(2, "0"); order.setAttribute("aria-hidden", "true");
+    const content = document.createElement("div"); content.className = "event-content";
     const title = document.createElement("div"); title.className = "event-title";
     const text = document.createElement("span"); text.textContent = `${segment.type_name} · #${segment.event_index}`; title.appendChild(text);
     if (segment.matched_step !== null) { const pill = document.createElement("span"); pill.className = "step-pill"; pill.textContent = `Step ${segment.matched_step}`; title.appendChild(pill); }
     const player = document.createElement("div"); player.className = "event-player"; player.textContent = segment.player_name || segment.team_name || "Source event";
     const time = document.createElement("div"); time.className = "event-time"; time.textContent = `${segment.source_timestamp || "—"}${segment.outcome_name ? " · " + segment.outcome_name : ""}`;
-    button.append(title, player, time); item.appendChild(button); list.appendChild(item);
+    content.append(title, player, time); button.append(order, content); item.appendChild(button); list.appendChild(item);
     listen(button, "click", () => { stop(); clock.seek(segment.start_ms, now()); render(); });
     return button;
   });
@@ -171,32 +179,33 @@ export default function mountReplay(component) {
     root.dataset.currentSegment = String(state.segment_index);
     root.dataset.playbackMs = state.time_ms.toFixed(3);
     const play = $("[data-play]");
-    play.textContent = clock.isPlaying() ? "Pause" : "Play";
+    play.textContent = clock.isPlaying() ? "Ⅱ Pause" : "▶ Play";
     play.setAttribute("aria-label", clock.isPlaying() ? "Pause replay" : "Play replay");
     play.setAttribute("aria-pressed", String(clock.isPlaying()));
     $("[data-seek]").value = String(Math.round(state.time_ms));
     $("[data-clock]").textContent = `${(state.time_ms / 1000).toFixed(2)} / ${((timeline.playback_duration_ms || 0) / 1000).toFixed(2)} s`;
     $("[data-source-time]").textContent = `Source event time: ${segment?.source_timestamp || "—"}`;
-    $("[data-timing]").textContent = segment ? `${segment.timing_source === "recorded" ? "Recorded action duration" : segment.timing_source === "estimated" ? "Illustrative duration — source missing" : segment.timing_source === "zero_hold" ? "Instant action + observation hold" : "Event cue"}` : "";
+    $("[data-timing]").textContent = segment ? `${segment.timing_source === "recorded" ? "Recorded duration" : segment.timing_source === "estimated" ? "Illustrative duration · source missing" : segment.timing_source === "zero_hold" ? "Instant action + reading hold" : "Event cue"}` : "";
     $("[data-current-notice]").textContent = (segment?.notices || []).join(" ");
     const paths = $("[data-paths]"); paths.replaceChildren();
     for (const path of state.paths) {
       const line = svgNode("line", { x1: path.start[0], y1: path.start[1], x2: path.end[0], y2: path.end[1],
-        stroke: path.color, "stroke-width": path.current ? 0.65 : 0.4, opacity: path.current ? 0.8 : path.matched ? 0.34 : 0.17,
+        stroke: path.current ? "#69e3c0" : path.color, "stroke-width": path.current ? 0.72 : 0.42, opacity: path.current ? 1 : path.matched ? 0.58 : 0.32,
         "stroke-linecap": "round", "data-event-index": path.event_index });
       paths.appendChild(line);
     }
     const players = $("[data-players]"); players.replaceChildren();
     for (const player of state.players) {
       const group = svgNode("g", { transform: `translate(${player.position[0]} ${player.position[1]})`,
-        opacity: player.last_known ? 0.35 : 1, "data-player-id": player.id,
+        opacity: player.last_known ? 0.72 : 1, "data-player-id": player.id,
         "data-x": player.position[0], "data-y": player.position[1], "data-last-known": String(player.last_known) });
-      group.appendChild(svgNode("circle", { r: player.active ? 2 : 1.65, fill: player.color, stroke: "#fff", "stroke-width": 0.35 }));
+      if (player.active) group.appendChild(svgNode("circle", { r: 2.65, fill: "none", stroke: "#69e3c0", "stroke-width": 0.25, opacity: 0.9 }));
+      group.appendChild(svgNode("circle", { r: player.active ? 2 : 1.65, fill: player.color, stroke: "#edf4ff", "stroke-width": 0.3 }));
       const title = svgNode("title"); title.textContent = `${player.name}${player.last_known ? " · last known position" : ""}`; group.appendChild(title);
       const anchor = player.position[0] > 95 ? "end" : player.position[0] < 20 ? "start" : "middle";
       const label = svgNode("text", { x: 0, y: player.position[1] < 6 ? 4.5 : -3.3,
-        "text-anchor": anchor, fill: "#294834", "font-size": player.active ? 2.15 : 1.8,
-        "font-weight": player.active ? 700 : 500, stroke: "#f4f7ef", "stroke-width": 0.45, "paint-order": "stroke" });
+        "text-anchor": anchor, fill: "#edf4ff", "font-size": player.active ? 3.1 : 2.9,
+        "font-weight": player.active ? 650 : 500, stroke: "#0b252c", "stroke-width": 0.65, "paint-order": "stroke" });
       label.textContent = shortName(player.name); group.appendChild(label); players.appendChild(group);
     }
     const ball = $("[data-ball]");
