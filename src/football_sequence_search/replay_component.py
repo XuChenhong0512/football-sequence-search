@@ -42,8 +42,9 @@ def replay_html(timeline: dict) -> str:
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         "<title>Football event replay</title><style>"
-        "body{margin:0;padding:24px;background:#f0f3ec;font-family:system-ui,sans-serif}"
-        "#app{max-width:1360px;margin:0 auto}"
+        "body{margin:0;padding:24px;background:#090f1b;color:#edf4ff;font-family:system-ui,sans-serif}"
+        "#app{max-width:1200px;margin:0 auto}"
+        "#app [data-replay-root]{--pitch-height:clamp(280px,calc(100vh - 240px),440px)}"
         "@media(max-width:600px){body{padding:8px}}\n"
         + _asset("replay.css")
         + "</style></head><body><main id=\"app\">"

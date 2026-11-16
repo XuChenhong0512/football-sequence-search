@@ -119,7 +119,15 @@ Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow it
 
 ## Play an animated event sequence
 
-After building the database, run `uv run streamlit run app.py`. The local page has three real examples: a five-step Argentina attack, a sequence containing French actions and incomplete passes, and a single shot. Controls include play/pause, restart, previous/next event, timeline selection, progress dragging, and 0.5×/1×/2× speed. The query and full event evidence are available below the player.
+After building the database, run `uv run streamlit run app.py`. The Touchline workspace has three real examples in its sidebar: a five-step Argentina attack, a sequence containing French actions and incomplete passes, and a single shot. A match summary shows the actual matched-action count, source-event count, and presentation duration. Controls include play/pause, restart, previous/next event, timeline selection, progress dragging, and 0.5×/1×/2× speed.
+
+Below the player, expand the evidence section for a readable event table, structured query, or complete source JSON. Download either a self-contained HTML replay or its JSON evidence directly from the page. The player uses the same pitch and timeline styling in standalone exports; compact layouts stack them vertically. This preview still selects fixed examples; the complete manual search form is a later step.
+
+The website interface, notices, evidence table labels, and standalone playback controls are all in English.
+
+The workspace uses a night-stadium backdrop with floodlights, stands, grass and pitch markings, slate panels, and mint accents. Dark overlays keep labels readable. The image is a local decorative asset, served using the project's Streamlit configuration; its [source and generation notes](static/README.md) distinguish it from match data. The pitch retains its 3:2 coordinate aspect ratio. On narrow screens the sidebar starts closed and playback controls wrap within the card.
+
+![Touchline match-review workspace](reports/ui_stadium_preview.jpg)
 
 Players keep a color determined by their source ID. Passes and shots move the ball; carries move the player and ball together. Faded players show their last observed positions. Opponent actions and unsupported geometry use explicit transitions. Positions between recorded endpoints are illustrative interpolation, not measured tracking.
 
