@@ -62,11 +62,17 @@ def main(argv: list[str] | None = None) -> int:
     benchmark_parser.add_argument("--repeats", type=int, default=7)
     benchmark_parser.add_argument("--report", type=Path, default=Path("reports/benchmark.md"))
     benchmark_parser.add_argument("--json-report", type=Path, default=Path("reports/benchmark.json"))
+    plot_parser = commands.add_parser("plot", help="Draw one matched sequence on a static pitch with JSON evidence")
+    plot_parser.add_argument("--engine", choices=("scan", "index"), default="scan")
+    plot_parser.add_argument("--query", required=True, type=Path)
+    plot_parser.add_argument("--db", required=True, type=Path)
+    plot_parser.add_argument("--result", type=int, default=1, help="1-based result number in the ordered search response")
+    plot_parser.add_argument("--output", required=True, type=Path, help="PNG path; JSON evidence is written beside it")
     args = parser.parse_args(argv)
 
     if args.command == "doctor":
         print(f"Python {platform.python_version()}")
-        print("Pinned data fetch, audit, SQLite build, query validation, and scan/index search are available.")
+        print("Pinned data fetch, audit, SQLite build, query validation, scan/index search, and static pitch plots are available.")
         return 0
 
     if args.command == "fetch":
@@ -169,6 +175,47 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(f"Verified equal event evidence for {len(result['queries'])} benchmark queries.")
         print(f"Reports: {args.report} and {args.json_report}")
+        return 0
+
+    if args.command == "plot":
+        # Import plotting only for this command; ordinary search does not need a graphics backend.
+        from football_sequence_search.pitch import PitchError, prepare_pitch, write_pitch
+
+        try:
+            if args.result < 1:
+                raise PitchError("result number must be at least 1")
+            if args.output.suffix.lower() != ".png":
+                raise PitchError("pitch output must have a .png extension")
+            outputs = (args.output.resolve(), args.output.with_suffix(".json").resolve())
+            if any(path in {args.db.resolve(), args.query.resolve()} for path in outputs):
+                raise PitchError("image and JSON evidence cannot overwrite the database or query")
+            if any(
+                path.is_relative_to(Path.cwd() / directory)
+                for path in outputs for directory in ("data/raw", "data/manifests")
+            ):
+                raise PitchError("image and JSON evidence cannot overwrite raw sources or manifests")
+            raw = json.loads(args.query.read_text(encoding="utf-8"))
+            dataset = load_dataset(args.db)
+            query = validate_query(raw, dataset.available_teams)
+            engine = SequenceIndex(dataset) if args.engine == "index" else ScanSearch(dataset)
+            response = engine.search(query)
+            if not response.results:
+                raise PitchError("no matching sequences; no diagram was written")
+            if args.result > len(response.results):
+                raise PitchError(f"result number exceeds the {len(response.results)} matching sequences")
+            hit = response.results[args.result - 1]
+            diagram = prepare_pitch(hit)
+            png, evidence = write_pitch(diagram, args.output)
+        except (OSError, UnicodeError, json.JSONDecodeError, RepositoryError, QueryValidationError, PitchError) as exc:
+            print(f"Pitch plot error: {exc}", file=sys.stderr)
+            return 2
+        print(f"Plotted result {args.result}/{len(response.results)}: match={hit.match.match_id}, "
+              f"period={hit.period}, possession={hit.possession}, team={hit.target_team_id}, "
+              f"indices={list(hit.matched_indices)}")
+        print(f"Image: {png}")
+        print(f"Evidence: {evidence}")
+        for notice in diagram.notices:
+            print(f"Note: {notice}")
         return 0
 
     parser.print_help()

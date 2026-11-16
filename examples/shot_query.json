@@ -1,0 +1,8 @@
+{
+  "team_id": 779,
+  "steps": [
+    {"action": "shot", "zone": null, "point": null}
+  ],
+  "max_duration_ms": null,
+  "same_official_possession": true
+}
