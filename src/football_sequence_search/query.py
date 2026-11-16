@@ -178,7 +178,10 @@ def load_available_teams(database: Path) -> frozenset[int]:
         with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
             row = conn.execute("SELECT schema_version FROM build_info WHERE id = 1").fetchone()
             if row is None or row[0] != SCHEMA_VERSION:
-                raise QueryCatalogError("database schema version is missing or unsupported")
+                raise QueryCatalogError(
+                    f"database schema version is missing or unsupported (expected {SCHEMA_VERSION}); "
+                    "rebuild with the build command"
+                )
             teams = frozenset(
                 team_id for (team_id,) in conn.execute(
                     "SELECT home_team_id FROM matches UNION SELECT away_team_id FROM matches"

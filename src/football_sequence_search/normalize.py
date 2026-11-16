@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 
 from football_sequence_search.domain import (
@@ -44,6 +45,21 @@ def _point(value: object, field_name: str, *, allow_height: bool = False) -> Pit
     return PitchPoint.from_statsbomb(value, field_name=field_name, allow_height=allow_height)
 
 
+def _duration_ms(value: object) -> int | None:
+    """Round source seconds to exact integer milliseconds, with half values up."""
+    if value is None:
+        return None
+    if type(value) not in {int, float}:
+        raise DataContractError("duration must be a finite nonnegative number of seconds")
+    try:
+        seconds = Decimal(str(value))
+        if not seconds.is_finite() or seconds < 0:
+            raise DataContractError("duration must be a finite nonnegative number of seconds")
+        return int((seconds * 1000).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError, OverflowError) as exc:
+        raise DataContractError("duration must be a finite nonnegative number of seconds") from exc
+
+
 def _details(raw: dict[str, Any], type_name: str) -> dict[str, Any]:
     # StatsBomb uses goalkeeper, while "Goal Keeper" normally maps to goal_keeper.
     key = SPECIAL_DETAIL_KEYS.get(type_name) or re.sub(
@@ -71,6 +87,11 @@ def normalize_event(raw: dict[str, Any], *, match_id: int, source_path: str) -> 
     )
     player_id, player_name = _identity(row.get("player"), "player", optional=True)
     details = _details(row, type_name)
+    recipient_id, recipient_name = (None, None)
+    if type_name == "Pass":
+        recipient_id, recipient_name = _identity(
+            details.get("recipient"), "pass.recipient", optional=True
+        )
     outcome_id, outcome_name = _identity(
         details.get("outcome"), f"{type_name}.outcome", optional=True
     )
@@ -102,6 +123,9 @@ def normalize_event(raw: dict[str, Any], *, match_id: int, source_path: str) -> 
         outcome_id=outcome_id,
         outcome_name=outcome_name,
         source_path=source_path,
+        duration_ms=_duration_ms(row.get("duration")),
+        recipient_id=recipient_id,
+        recipient_name=recipient_name,
     )
 
 

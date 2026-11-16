@@ -246,3 +246,105 @@ def test_cli_plot_zero_hits_leaves_no_image(built_db, tmp_path, capsys):
     ]) == 2
     assert "no matching sequences" in capsys.readouterr().err
     assert not output.exists() and not output.with_suffix(".json").exists()
+
+
+def test_cli_replay_exports_identical_scan_and_index_timelines(built_db, tmp_path, capsys):
+    query_path = tmp_path / "query.json"
+    query_path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
+    original_db = built_db.read_bytes()
+    payloads, html_files = [], []
+    for engine in ("scan", "index"):
+        output = tmp_path / "replays" / f"{engine}.html"
+        assert main([
+            "replay", "--engine", engine, "--query", str(query_path),
+            "--db", str(built_db), "--output", str(output),
+        ]) == 0
+        captured = capsys.readouterr()
+        assert "Replay result 1/1" in captured.out
+        assert "HTML:" in captured.out and "Evidence:" in captured.out
+        assert not captured.err
+        payload = json.loads(output.with_suffix(".json").read_text())
+        html = output.read_text()
+        assert "<!doctype html>" in html.lower()
+        assert 'type="module"' in html
+        assert payload["timeline_id"] in html
+        assert payload["source_result"]["matched_indices"] == [327]
+        assert payload["target_team_id"] == 771
+        assert payload["segments"][0]["source_duration_ms"] == 967
+        assert payload["segments"][0]["kind"] == "motion"
+        assert payload["segments"][0]["start"] == pytest.approx([26.4, 59.8])
+        assert payload["source_result"]["matched_steps"][0]["event"]["possession_team_id"] == 779
+        payloads.append(payload)
+        html_files.append(html)
+    assert payloads[0] == payloads[1]
+    assert html_files[0] == html_files[1]
+    assert built_db.read_bytes() == original_db
+    assert not list((tmp_path / "replays").glob(".replay-*"))
+
+
+@pytest.mark.parametrize("selection", [0, -1, 2])
+def test_cli_replay_rejects_invalid_result_without_writing(built_db, tmp_path, capsys, selection):
+    query_path = tmp_path / "query.json"
+    query_path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
+    output = tmp_path / "invalid.html"
+    assert main([
+        "replay", "--query", str(query_path), "--db", str(built_db),
+        "--result", str(selection), "--output", str(output),
+    ]) == 2
+    assert "Replay error:" in capsys.readouterr().err
+    assert not output.exists() and not output.with_suffix(".json").exists()
+
+
+def test_cli_replay_zero_hits_leaves_no_export(built_db, tmp_path, capsys):
+    query_path = tmp_path / "query.json"
+    query_path.write_text(json.dumps(pattern(("pass", "carry"), 779).to_dict()))
+    output = tmp_path / "empty.html"
+    assert main([
+        "replay", "--query", str(query_path), "--db", str(built_db), "--output", str(output),
+    ]) == 2
+    assert "no matching sequences" in capsys.readouterr().err
+    assert not output.exists() and not output.with_suffix(".json").exists()
+
+
+def test_cli_replay_sidecar_cannot_overwrite_its_query(tmp_path, capsys):
+    query_path = tmp_path / "query.json"
+    original = json.dumps(pattern(("shot",), 779).to_dict())
+    query_path.write_text(original)
+    output = query_path.with_suffix(".html")
+    assert main([
+        "replay", "--query", str(query_path), "--db", str(tmp_path / "missing.sqlite"),
+        "--output", str(output),
+    ]) == 2
+    assert "cannot overwrite" in capsys.readouterr().err
+    assert query_path.read_text() == original
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("database_suffix", [".html", ".json"])
+def test_cli_replay_neither_output_can_overwrite_database(built_db, tmp_path, capsys, database_suffix):
+    # SQLite can be read from any suffix; guard both the HTML path and its sidecar.
+    database_alias = tmp_path / f"database{database_suffix}"
+    original = built_db.read_bytes()
+    database_alias.write_bytes(original)
+    query_path = tmp_path / "query.json"
+    query_path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
+    output = tmp_path / "database.html"
+    assert main([
+        "replay", "--query", str(query_path), "--db", str(database_alias), "--output", str(output),
+    ]) == 2
+    assert "cannot overwrite" in capsys.readouterr().err
+    assert database_alias.read_bytes() == original
+    other = output.with_suffix(".json") if database_suffix == ".html" else output
+    assert not other.exists()
+
+
+def test_cli_replay_cannot_write_to_raw_source_tree(built_db, tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    query_path = tmp_path / "query.json"
+    query_path.write_text(json.dumps(pattern(("carry",), 771).to_dict()))
+    output = tmp_path / "data/raw/replay.html"
+    assert main([
+        "replay", "--query", str(query_path), "--db", str(built_db), "--output", str(output),
+    ]) == 2
+    assert "raw sources" in capsys.readouterr().err
+    assert not output.exists() and not output.with_suffix(".json").exists()

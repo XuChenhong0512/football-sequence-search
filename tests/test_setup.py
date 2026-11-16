@@ -14,4 +14,4 @@ def test_cli_doctor_runs_from_installed_package() -> None:
 
     assert result.returncode == 0, result.stderr
     assert "Python 3.12." in result.stdout
-    assert "scan/index search, and static pitch plots are available" in result.stdout
+    assert "static pitch plots, and event replay are available" in result.stdout

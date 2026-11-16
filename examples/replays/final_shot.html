@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Football event replay</title><style>body{margin:0;padding:24px;background:#f0f3ec;font-family:system-ui,sans-serif}#app{max-width:1360px;margin:0 auto}@media(max-width:600px){body{padding:8px}}
+[data-replay-root] { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color: #20372c; background: #fafbf8; border: 1px solid #dde5d9; border-radius: 18px; padding: 24px; box-sizing: border-box; }
+[data-replay-root] * { box-sizing: border-box; }
+.replay-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.eyebrow { font-size: 10px; letter-spacing: .13em; font-weight: 750; color: #70806e; margin: 0 0 7px; }
+.replay h2 { margin: 0; font-size: clamp(20px, 2.3vw, 30px); line-height: 1.2; }
+.schematic-tag { border-radius: 20px; background: #edf2e8; color: #65745f; padding: 7px 11px; font-size: 11px; white-space: nowrap; }
+.replay-meta { margin: 10px 0 24px; color: #69766a; font-size: 12px; }
+.replay-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: 26px; align-items: start; }
+.replay-main { min-width: 0; }
+.pitch-header, .pitch-footer { display: flex; justify-content: space-between; gap: 8px; color: #72816d; font-size: 9px; letter-spacing: .025em; }
+.pitch-header { margin: 0 3px 10px; }
+.pitch-footer { margin: 10px 3px 0; flex-wrap: wrap; }
+.pitch-stage { background: #e8f0e1; border: 1px solid #7e9276; position: relative; }
+[data-pitch] { width: 100%; display: block; aspect-ratio: 3 / 2; overflow: visible; }
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+.controls button, .controls select { font: inherit; font-size: 12px; color: #334e3c; border: 1px solid #cdd8c6; border-radius: 8px; background: #fff; padding: 8px 11px; min-height: 36px; cursor: pointer; }
+.controls button:hover { background: #edf3e8; }
+.controls button:focus-visible, .controls select:focus-visible, .event-button:focus-visible { outline: 3px solid #88b6ce; outline-offset: 2px; }
+.controls .primary { background: #285d46; color: white; border-color: #285d46; min-width: 72px; }
+.controls .primary:hover { background: #214c3a; }
+.speed-label { margin-left: auto; font-size: 11px; color: #73806b; display: flex; align-items: center; gap: 7px; }
+.progress-label { display: grid; grid-template-columns: 1fr auto; align-items: center; color: #5d715f; font-size: 11px; gap: 8px; margin-top: 15px; }
+.progress-label input { width: 100%; grid-column: 1 / -1; accent-color: #285d46; margin: 2px 0; cursor: pointer; }
+.progress-label output { font-variant-numeric: tabular-nums; font-weight: 650; }
+.source-line { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; font-size: 11px; color: #69766a; font-variant-numeric: tabular-nums; }
+.current-notice { min-height: 31px; margin: 12px 0 7px; padding: 9px 11px; border-radius: 8px; color: #846044; background: #f3eee4; font-size: 11px; line-height: 1.5; }
+.current-notice:empty { visibility: hidden; }
+.limits { color: #7b8776; font-size: 10px; line-height: 1.6; margin: 8px 0 0; }
+.event-panel { min-width: 0; border-left: 1px solid #e1e7dc; padding-left: 23px; }
+.event-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.event-panel h3 { font-size: 15px; margin: 0; }
+[data-event-count] { font-size: 10px; color: #7b8877; }
+.event-help { font-size: 10px; line-height: 1.5; color: #7b8877; margin: 8px 0 13px; }
+.event-list { list-style: none; margin: 0; padding: 0 5px 0 0; max-height: 425px; overflow-y: auto; scrollbar-width: thin; }
+.event-list li { margin-bottom: 7px; }
+.event-button { width: 100%; text-align: left; padding: 10px 11px; background: white; border: 1px solid #e1e7dc; border-left: 3px solid #d4ddce; border-radius: 8px; cursor: pointer; color: #405740; font: inherit; }
+.event-button.is-matched { border-left-color: #699776; }
+.event-button.is-current { background: #eaf2e7; border-color: #5b8d6b; box-shadow: 0 0 0 1px #5b8d6b inset; }
+.event-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 750; }
+.step-pill { font-size: 9px; border-radius: 12px; padding: 2px 6px; background: #d9e8d3; color: #3a684a; white-space: nowrap; }
+.event-player, .event-time { font-size: 10px; color: #687b66; margin-top: 5px; line-height: 1.4; overflow-wrap: anywhere; }
+.event-time { color: #8a9385; font-variant-numeric: tabular-nums; }
+.replay-notices { margin-top: 15px; color: #6f7d66; font-size: 10px; line-height: 1.6; }
+.replay-notices summary { cursor: pointer; font-weight: 650; }
+.replay-notices ul { padding-left: 16px; max-height: 160px; overflow: auto; }
+.replay-notices li { margin-top: 4px; }
+@media (max-width: 760px) { [data-replay-root] { padding: 17px; } .replay-layout { grid-template-columns: 1fr; gap: 24px; } .event-panel { border-left: none; border-top: 1px solid #e1e7dc; padding: 19px 0 0; } .event-list { max-height: 270px; } .schematic-tag { display: none; } .pitch-footer { font-size: 8px; } }
+</style></head><body><main id="app"><section data-replay-root class="replay" aria-label="Football event replay">
+  <header class="replay-heading">
+    <div><p class="eyebrow">FOOTBALL SEQUENCE SEARCH</p><h2 data-title>Event replay</h2></div>
+    <span class="schematic-tag">Recorded events · schematic motion</span>
+  </header>
+  <p class="replay-meta" data-meta></p>
+  <div class="replay-layout">
+    <div class="replay-main">
+      <div class="pitch-header"><span>TEAM LEFT / source y = 0</span><span>ATTACK →</span></div>
+      <div class="pitch-stage">
+        <svg data-pitch viewBox="0 0 120 80" role="img" aria-label="Animated football pitch">
+          <g data-field></g><g data-paths></g><g data-players></g>
+          <g data-ball aria-label="Football" visibility="hidden">
+            <circle r="0.98" fill="#fff" stroke="#18231e" stroke-width="0.15"></circle>
+            <polygon points="0,-0.46 0.44,-0.14 0.27,0.38 -0.27,0.38 -0.44,-0.14" fill="#18231e"></polygon>
+            <path d="M0,-.95 0,-.68 M.89,-.29 .65,-.21 M.55,.77 .4,.55 M-.55,.77 -.4,.55 M-.89,-.29 -.65,-.21" stroke="#18231e" stroke-width="0.25"></path>
+          </g>
+        </svg>
+      </div>
+      <div class="pitch-footer"><span>TEAM RIGHT / source y = 80</span><span>○ Player · black/white ball · faded = last known</span></div>
+      <div class="controls" aria-label="Playback controls">
+        <button type="button" data-play class="primary" aria-label="Play replay">Play</button>
+        <button type="button" data-restart aria-label="Restart replay">Restart</button>
+        <button type="button" data-previous aria-label="Previous event">← Previous</button>
+        <button type="button" data-next aria-label="Next event">Next →</button>
+        <label class="speed-label">Speed <select data-speed aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      </div>
+      <label class="progress-label">Playback progress <output data-clock>0.00 s</output><input data-seek type="range" min="0" max="1" value="0" step="1" aria-label="Playback progress"></label>
+      <div class="source-line"><span data-source-time>Source event time: —</span><span data-timing></span></div>
+      <p class="current-notice" data-current-notice role="status"></p>
+      <p class="limits">Motion is interpolated between recorded endpoints. Gaps use jump cuts; no paths join separate events. Source event time and playback time are different clocks.</p>
+    </div>
+    <aside class="event-panel" aria-label="Events and evidence">
+      <div class="event-panel-heading"><h3>Event timeline</h3><span data-event-count></span></div>
+      <p class="event-help">Matched query steps are marked. Other source events remain visible.</p>
+      <ol data-events class="event-list"></ol>
+      <details class="replay-notices"><summary>Data notes</summary><ul data-notices></ul></details>
+    </aside>
+  </div>
+</section>
+</main><script id="football-replay-data" type="application/json">{"data_version": {"manifest_name": "dev-world-cup-2022-argentina-france", "schema_version": 2, "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb", "source_files": [{"path": "data/competitions.json", "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa"}, {"path": "data/events/3857264.json", "sha256": "b5e2357a818badd8b294b854b2b327ea7a07cdf7a627973f20a81ebf98e494ce"}, {"path": "data/events/3857289.json", "sha256": "8c0d993f9e80602812ec0e73959a4a88a617d14414a2decd3ecfbfebdfab2e08"}, {"path": "data/events/3857300.json", "sha256": "76fa92d3cc2d235a47eed0a7a722332a7c3ec5d3386a8785102eeec69db80ee8"}, {"path": "data/events/3869151.json", "sha256": "0157c399b6ff7ec46b265024b5a98ee878d73a8a1a0d5966de3a3d1cfb56a414"}, {"path": "data/events/3869321.json", "sha256": "dd0472e758207eea4dc1726c778f506e91c1f630b3020b101cf111267c2621ed"}, {"path": "data/events/3869519.json", "sha256": "4ee7a0a1484045f49d42e74b7ca1881446ca7245087c6b6d47e536d47d58da6d"}, {"path": "data/events/3869552.json", "sha256": "a8d0c4c65503004d6e12403815b21f65c101b394b7b42bd6c84fc26357d3868e"}, {"path": "data/events/3869685.json", "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35"}, {"path": "data/matches/43/106.json", "sha256": "b9d7516dc9919a825f04c204ca85487958c8a2431e84140a48e944934661efc7"}], "source_repository": "https://github.com/hudl/open-data"}, "notices": ["Event-based schematic: intermediate positions are interpolated, not measured tracking.", "Playback time includes sequential actions and reading holds; source event times remain separate."], "playback_duration_ms": 948, "players": [{"color": "hsl(62, 63%, 40%)", "id": 27886, "name": "Alexis Mac Allister"}], "schema_version": 1, "segments": [{"end": [117.3, 38.3], "end_ms": 948, "event_index": 192, "instant": false, "kind": "motion", "matched_step": 1, "notices": [], "observed_position": null, "outcome_name": "Saved", "ownership_confirmed": false, "play_duration_ms": 948, "player_id": 27886, "player_name": "Alexis Mac Allister", "raw_event_id": "545c2c84-018f-4570-a01c-753823feaeac", "recipient_id": null, "recipient_name": null, "reset_before": false, "segment_index": 0, "source_duration_ms": 948, "source_timestamp": "00:04:40.798", "source_timestamp_ms": 280798, "start": [92.4, 30.0], "start_ms": 0, "team_id": 779, "team_name": "Argentina", "timing_source": "recorded", "type_name": "Shot"}], "source_result": {"away_team": "France", "between_step_ranges": [], "duration_ms": 0, "end_timestamp": "00:04:40.798", "home_team": "Argentina", "manifest_name": "dev-world-cup-2022-argentina-france", "match_date": "2022-12-18", "match_id": 3869685, "matched_indices": [192], "matched_steps": [{"condition": {"action": "shot", "point": null, "zone": null}, "event": {"duration_ms": 948, "end_location": [117.3, 38.3, 0.8], "index": 192, "outcome_id": 100, "outcome_name": "Saved", "period": 1, "player_id": 27886, "player_name": "Alexis Mac Allister", "possession": 14, "possession_team_id": 779, "possession_team_name": "Argentina", "raw_event_id": "545c2c84-018f-4570-a01c-753823feaeac", "recipient_id": null, "recipient_name": null, "source_path": "data/events/3869685.json", "start_location": [92.4, 30.0], "team_id": 779, "team_name": "Argentina", "timestamp": "00:04:40.798", "timestamp_ms": 280798, "type_name": "Shot"}, "reasons": ["actual team 779 equals target team 779", "Shot satisfies action shot"], "step_number": 1}], "period": 1, "possession": 14, "result_type": "ordered_actions_in_official_group", "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb", "source_files": [{"path": "data/events/3869685.json", "sha256": "a0b0036d50c10a4c8879d1ee9f24a7502ec2cfb264a61951c8d500dfc897ec35"}], "source_timestamp_delta_ms": 0, "span_events": [{"duration_ms": 948, "end_location": [117.3, 38.3, 0.8], "index": 192, "outcome_id": 100, "outcome_name": "Saved", "period": 1, "player_id": 27886, "player_name": "Alexis Mac Allister", "possession": 14, "possession_team_id": 779, "possession_team_name": "Argentina", "raw_event_id": "545c2c84-018f-4570-a01c-753823feaeac", "recipient_id": null, "recipient_name": null, "source_path": "data/events/3869685.json", "start_location": [92.4, 30.0], "team_id": 779, "team_name": "Argentina", "timestamp": "00:04:40.798", "timestamp_ms": 280798, "type_name": "Shot"}], "start_timestamp": "00:04:40.798", "target_team_id": 779, "target_team_name": "Argentina", "timestamps_monotonic": true}, "source_span_ms": 0, "target_team_id": 779, "timeline_id": "f2a43e6353dd0cd4bb3d4be640fbe598d8915818db0eba21fa2a89cb8127766a"}</script><script type="module">
+/* SVG uses source coordinates directly: y=0 is at the top of the pitch. */
+
+function clamp(value, low, high) {
+  return Math.max(low, Math.min(high, Number.isFinite(value) ? value : low));
+}
+
+function validPoint(point) {
+  return Array.isArray(point) && point.length >= 2 &&
+    Number.isFinite(point[0]) && Number.isFinite(point[1]) &&
+    point[0] >= 0 && point[0] <= 120 && point[1] >= 0 && point[1] <= 80;
+}
+
+function interpolate(start, end, alpha) {
+  return [start[0] + (end[0] - start[0]) * alpha, start[1] + (end[1] - start[1]) * alpha];
+}
+
+export function stateAt(timeline, timeMs) {
+  const segments = timeline.segments || [];
+  const duration = Math.max(0, timeline.playback_duration_ms || 0);
+  const time = clamp(timeMs, 0, duration);
+  if (!segments.length) return { time_ms: time, segment_index: -1, segment: null, alpha: 0, ball: null, players: [], paths: [] };
+  let selected = segments.findIndex(segment => time < segment.end_ms);
+  if (selected < 0) selected = segments.length - 1;
+  const identities = new Map((timeline.players || []).map(player => [player.id, player]));
+  const known = new Map();
+  const paths = [];
+  let ball = null;
+  let activePlayer = null;
+  let alpha = 0;
+  for (let index = 0; index <= selected; index += 1) {
+    const segment = segments[index];
+    if (segment.reset_before || segment.kind === "jump") {
+      known.clear();
+      ball = null;
+    }
+    const complete = index < selected || time >= duration;
+    alpha = complete ? 1 : clamp((time - segment.start_ms) / Math.max(1, segment.play_duration_ms), 0, 1);
+    if (segment.instant) alpha = 1;
+    const actor = segment.player_id;
+    activePlayer = null;
+    if (segment.kind === "motion" && segment.team_id === timeline.target_team_id &&
+        ["Pass", "Carry", "Shot"].includes(segment.type_name) && validPoint(segment.start) && validPoint(segment.end)) {
+      const position = interpolate(segment.start, segment.end, alpha);
+      const carried = segment.type_name === "Carry";
+      if (actor !== null && actor !== undefined) {
+        known.set(actor, carried ? position : segment.start.slice(0, 2));
+        if (index === selected) activePlayer = actor;
+      }
+      ball = { position, carrier_id: carried ? actor : null, last_known: false };
+      paths.push({
+        event_index: segment.event_index, start: segment.start.slice(0, 2), end: position,
+        color: identities.get(actor)?.color || "#4e775c", matched: segment.matched_step !== null,
+        current: index === selected,
+      });
+    } else if (segment.kind === "motion") {
+      known.clear();
+      ball = null;
+    } else if (segment.kind === "cue" && segment.team_id === timeline.target_team_id &&
+               validPoint(segment.observed_position)) {
+      const position = segment.observed_position.slice(0, 2);
+      const confirmedActor = segment.ownership_confirmed === true && actor !== null && actor !== undefined ? actor : null;
+      if (confirmedActor !== null) {
+        known.set(confirmedActor, position);
+        if (index === selected) activePlayer = confirmedActor;
+      }
+      ball = { position, carrier_id: confirmedActor, last_known: false };
+    } else if (segment.kind === "cue" && ball) {
+      ball = { ...ball, position: ball.position.slice(), last_known: true };
+    }
+  }
+  const players = [...known].map(([id, position]) => ({
+    id, name: identities.get(id)?.name || String(id), color: identities.get(id)?.color || "#4e775c",
+    position: position.slice(), active: id === activePlayer, last_known: id !== activePlayer,
+  })).sort((first, second) => first.id - second.id);
+  return { time_ms: time, segment_index: selected, segment: segments[selected], alpha, ball, players, paths };
+}
+
+export function createPlaybackClock(durationMs) {
+  const duration = Math.max(0, durationMs || 0);
+  let position = 0, anchor = 0, speed = 1, playing = false;
+  function value(now) { return clamp(position + (playing ? Math.max(0, now - anchor) * speed : 0), 0, duration); }
+  return {
+    getTime: value,
+    isPlaying: () => playing,
+    getSpeed: () => speed,
+    play(now) { if (value(now) >= duration) position = 0; else position = value(now); anchor = now; playing = duration > 0; },
+    pause(now) { position = value(now); anchor = now; playing = false; },
+    seek(next, now) { position = clamp(next, 0, duration); anchor = now; },
+    setSpeed(next, now) { position = value(now); anchor = now; speed = [0.5, 1, 2].includes(next) ? next : 1; },
+  };
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function svgNode(name, attributes = {}) {
+  const element = document.createElementNS(SVG_NS, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
+  return element;
+}
+
+function renderField(group) {
+  group.replaceChildren();
+  group.appendChild(svgNode("rect", { x: 0, y: 0, width: 120, height: 80, fill: "#e8f0e1" }));
+  group.appendChild(svgNode("rect", { x: 0, y: 32, width: 120, height: 16, fill: "#eef4e8" }));
+  for (const [x, y, width, height] of [[0,0,120,80],[0,18,18,44],[102,18,18,44],[0,30,6,20],[114,30,6,20]]) {
+    group.appendChild(svgNode("rect", { x, y, width, height, fill: "none", stroke: "#87967c", "stroke-width": 0.22 }));
+  }
+  group.appendChild(svgNode("line", { x1: 60, x2: 60, y1: 0, y2: 80, stroke: "#87967c", "stroke-width": 0.2 }));
+  group.appendChild(svgNode("circle", { cx: 60, cy: 40, r: 10, fill: "none", stroke: "#87967c", "stroke-width": 0.2 }));
+  for (const x of [12,60,108]) group.appendChild(svgNode("circle", { cx: x, cy: 40, r: 0.25, fill: "#87967c" }));
+  for (const x of [0,120]) group.appendChild(svgNode("line", { x1: x, x2: x, y1: 36, y2: 44, stroke: "#3d5f43", "stroke-width": 0.6 }));
+}
+
+function shortName(name) { return name.length > 25 ? name.slice(0, 23) + "…" : name; }
+
+export default function mountReplay(component) {
+  const timeline = component.data;
+  const root = component.parentElement.querySelector("[data-replay-root]");
+  if (!root || !timeline) return () => {};
+  root.__replayCleanup?.();
+  root.dataset.disposed = "false";
+  root.dataset.timelineId = timeline.timeline_id || "";
+  const $ = selector => root.querySelector(selector);
+  const abort = new AbortController();
+  const clock = createPlaybackClock(timeline.playback_duration_ms);
+  const segments = timeline.segments || [];
+  const source = timeline.source_result || {};
+  let raf = null, disposed = false, lastSelected = -1;
+  const now = () => performance.now();
+  const listen = (element, name, handler) => element.addEventListener(name, handler, { signal: abort.signal });
+  $("[data-title]").textContent = `${source.target_team_name || "Team"} · event replay`;
+  const sourceSpan = Number.isFinite(timeline.source_span_ms) ? `${(timeline.source_span_ms / 1000).toFixed(3)} s` : "unknown";
+  $("[data-meta]").textContent = `${source.home_team || ""} v ${source.away_team || ""} · Period ${source.period ?? ""} · Official group ${source.possession ?? ""} · Source event span ${sourceSpan}`;
+  $("[data-event-count]").textContent = `${segments.length} source events`;
+  $("[data-seek]").max = String(Math.max(1, timeline.playback_duration_ms || 0));
+  renderField($("[data-field]"));
+  const list = $("[data-events]");
+  list.replaceChildren();
+  const rows = segments.map((segment, index) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "event-button" + (segment.matched_step !== null ? " is-matched" : "");
+    button.dataset.eventIndex = String(segment.event_index);
+    button.setAttribute("aria-label", `Jump to event ${segment.event_index}`);
+    const title = document.createElement("div"); title.className = "event-title";
+    const text = document.createElement("span"); text.textContent = `${segment.type_name} · #${segment.event_index}`; title.appendChild(text);
+    if (segment.matched_step !== null) { const pill = document.createElement("span"); pill.className = "step-pill"; pill.textContent = `Step ${segment.matched_step}`; title.appendChild(pill); }
+    const player = document.createElement("div"); player.className = "event-player"; player.textContent = segment.player_name || segment.team_name || "Source event";
+    const time = document.createElement("div"); time.className = "event-time"; time.textContent = `${segment.source_timestamp || "—"}${segment.outcome_name ? " · " + segment.outcome_name : ""}`;
+    button.append(title, player, time); item.appendChild(button); list.appendChild(item);
+    listen(button, "click", () => { stop(); clock.seek(segment.start_ms, now()); render(); });
+    return button;
+  });
+  const noteList = $("[data-notices]");
+  noteList.replaceChildren();
+  for (const note of timeline.notices || []) { const li = document.createElement("li"); li.textContent = note; noteList.appendChild(li); }
+  if (!noteList.childElementCount) { const li = document.createElement("li"); li.textContent = "No additional data notes for this replay."; noteList.appendChild(li); }
+
+  function stop() {
+    clock.pause(now());
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+  }
+
+  function render() {
+    if (disposed) return;
+    const state = stateAt(timeline, clock.getTime(now()));
+    const segment = state.segment;
+    root.dataset.playing = String(clock.isPlaying());
+    root.dataset.currentEvent = segment ? String(segment.event_index) : "";
+    root.dataset.currentSegment = String(state.segment_index);
+    root.dataset.playbackMs = state.time_ms.toFixed(3);
+    const play = $("[data-play]");
+    play.textContent = clock.isPlaying() ? "Pause" : "Play";
+    play.setAttribute("aria-label", clock.isPlaying() ? "Pause replay" : "Play replay");
+    play.setAttribute("aria-pressed", String(clock.isPlaying()));
+    $("[data-seek]").value = String(Math.round(state.time_ms));
+    $("[data-clock]").textContent = `${(state.time_ms / 1000).toFixed(2)} / ${((timeline.playback_duration_ms || 0) / 1000).toFixed(2)} s`;
+    $("[data-source-time]").textContent = `Source event time: ${segment?.source_timestamp || "—"}`;
+    $("[data-timing]").textContent = segment ? `${segment.timing_source === "recorded" ? "Recorded action duration" : segment.timing_source === "estimated" ? "Illustrative duration — source missing" : segment.timing_source === "zero_hold" ? "Instant action + observation hold" : "Event cue"}` : "";
+    $("[data-current-notice]").textContent = (segment?.notices || []).join(" ");
+    const paths = $("[data-paths]"); paths.replaceChildren();
+    for (const path of state.paths) {
+      const line = svgNode("line", { x1: path.start[0], y1: path.start[1], x2: path.end[0], y2: path.end[1],
+        stroke: path.color, "stroke-width": path.current ? 0.65 : 0.4, opacity: path.current ? 0.8 : path.matched ? 0.34 : 0.17,
+        "stroke-linecap": "round", "data-event-index": path.event_index });
+      paths.appendChild(line);
+    }
+    const players = $("[data-players]"); players.replaceChildren();
+    for (const player of state.players) {
+      const group = svgNode("g", { transform: `translate(${player.position[0]} ${player.position[1]})`,
+        opacity: player.last_known ? 0.35 : 1, "data-player-id": player.id,
+        "data-x": player.position[0], "data-y": player.position[1], "data-last-known": String(player.last_known) });
+      group.appendChild(svgNode("circle", { r: player.active ? 2 : 1.65, fill: player.color, stroke: "#fff", "stroke-width": 0.35 }));
+      const title = svgNode("title"); title.textContent = `${player.name}${player.last_known ? " · last known position" : ""}`; group.appendChild(title);
+      const anchor = player.position[0] > 95 ? "end" : player.position[0] < 20 ? "start" : "middle";
+      const label = svgNode("text", { x: 0, y: player.position[1] < 6 ? 4.5 : -3.3,
+        "text-anchor": anchor, fill: "#294834", "font-size": player.active ? 2.15 : 1.8,
+        "font-weight": player.active ? 700 : 500, stroke: "#f4f7ef", "stroke-width": 0.45, "paint-order": "stroke" });
+      label.textContent = shortName(player.name); group.appendChild(label); players.appendChild(group);
+    }
+    const ball = $("[data-ball]");
+    root.dataset.ballVisible = String(state.ball !== null);
+    if (state.ball) {
+      const [x, y] = state.ball.position;
+      ball.setAttribute("transform", `translate(${x} ${y})`);
+      ball.setAttribute("visibility", "visible");
+      ball.setAttribute("opacity", state.ball.last_known ? "0.55" : "1");
+      root.dataset.ballX = String(x); root.dataset.ballY = String(y);
+    } else {
+      ball.setAttribute("visibility", "hidden"); delete root.dataset.ballX; delete root.dataset.ballY;
+    }
+    rows.forEach((row, index) => {
+      const current = index === state.segment_index;
+      row.classList.toggle("is-current", current);
+      if (current) row.setAttribute("aria-current", "step"); else row.removeAttribute("aria-current");
+    });
+    if (state.segment_index !== lastSelected) {
+      const row = rows[state.segment_index];
+      if (row && list.scrollHeight > list.clientHeight) {
+        // Keep the active row visible inside this list only. scrollIntoView
+        // can also move the page and dismiss an open Streamlit selector.
+        const rowBounds = row.getBoundingClientRect();
+        const listBounds = list.getBoundingClientRect();
+        if (rowBounds.top < listBounds.top) {
+          list.scrollTop += rowBounds.top - listBounds.top;
+        } else if (rowBounds.bottom > listBounds.bottom) {
+          list.scrollTop += rowBounds.bottom - listBounds.bottom;
+        }
+      }
+      lastSelected = state.segment_index;
+    }
+  }
+
+  function tick() {
+    if (disposed || !clock.isPlaying()) return;
+    if (clock.getTime(now()) >= (timeline.playback_duration_ms || 0)) clock.pause(now());
+    render();
+    if (clock.isPlaying()) raf = requestAnimationFrame(tick); else raf = null;
+  }
+
+  listen($("[data-play]"), "click", () => {
+    if (clock.isPlaying()) stop(); else { clock.play(now()); if (raf === null) raf = requestAnimationFrame(tick); }
+    render();
+  });
+  listen($("[data-restart]"), "click", () => { stop(); clock.seek(0, now()); render(); });
+  listen($("[data-previous]"), "click", () => {
+    const state = stateAt(timeline, clock.getTime(now())); stop();
+    clock.seek(segments[Math.max(0, state.segment_index - 1)]?.start_ms || 0, now()); render();
+  });
+  listen($("[data-next]"), "click", () => {
+    const state = stateAt(timeline, clock.getTime(now())); stop();
+    clock.seek(segments[state.segment_index + 1]?.start_ms ?? timeline.playback_duration_ms, now()); render();
+  });
+  listen($("[data-seek]"), "input", event => { stop(); clock.seek(Number(event.target.value), now()); render(); });
+  listen($("[data-speed]"), "change", event => { clock.setSpeed(Number(event.target.value), now()); render(); });
+
+  function cleanup() {
+    disposed = true;
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+    abort.abort();
+    root.dataset.disposed = "true";
+    if (root.__replayCleanup === cleanup) delete root.__replayCleanup;
+  }
+  root.__replayCleanup = cleanup;
+  render();
+  return cleanup;
+}
+
+const cleanup = mountReplay({data: JSON.parse(document.getElementById('football-replay-data').textContent),parentElement: document.getElementById('app')});
+window.addEventListener('pagehide', cleanup, {once:true});
+</script></body></html>

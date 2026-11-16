@@ -142,6 +142,9 @@ class Event:
     outcome_id: int | None
     outcome_name: str | None
     source_path: str
+    duration_ms: int | None = None
+    recipient_id: int | None = None
+    recipient_name: str | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -169,6 +172,17 @@ class Event:
         if self.outcome_id is not None:
             _positive_int(self.outcome_id, "outcome_id")
             _nonempty_text(self.outcome_name, "outcome_name")
+        if self.duration_ms is not None and (
+            type(self.duration_ms) is not int or self.duration_ms < 0
+        ):
+            raise DataContractError("duration_ms must be a nonnegative integer or None")
+        if (self.recipient_id is None) != (self.recipient_name is None):
+            raise DataContractError("recipient ID and name must both be present or absent")
+        if self.recipient_id is not None:
+            _positive_int(self.recipient_id, "recipient_id")
+            _nonempty_text(self.recipient_name, "recipient_name")
+            if self.type_name != "Pass":
+                raise DataContractError("recipient is only defined for Pass events")
         for name in ("start_location", "end_location"):
             point = getattr(self, name)
             if point is not None and not isinstance(point, PitchPoint):
