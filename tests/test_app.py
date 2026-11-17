@@ -1,0 +1,261 @@
+"""Portable, source-to-UI checks of the submitted manual-search workflow.
+
+The small matches below are synthetic. They deliberately include an opponent
+event inside an Argentina result so UI integration cannot accidentally discard
+the evidence that makes official possession different from continuous control.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from football_sequence_search.source import load_manifest
+from football_sequence_search.storage import build_database
+
+
+ROOT = Path(__file__).resolve().parents[1]
+COMMIT = "c" * 40
+TEAMS = {779: "Argentina", 771: "France", 789: "Poland"}
+
+
+def _event(match_id, index, action, team, *, period=1, possession=1, seconds=None):
+    seconds = index if seconds is None else seconds
+    event = {
+        "id": str(uuid5(NAMESPACE_URL, f"manual-ui-test/{match_id}/{index}")),
+        "index": index,
+        "period": period,
+        "timestamp": f"00:00:{seconds:02d}.000",
+        "type": {"id": {"Pass": 30, "Carry": 43, "Shot": 16, "Pressure": 17}[action], "name": action},
+        "team": {"id": team, "name": TEAMS[team]},
+        "player": {"id": team * 10 + index, "name": f"{TEAMS[team]} player {index}"},
+        "possession": possession,
+        "possession_team": {"id": team if possession == 3 else 779, "name": TEAMS[team if possession == 3 else 779]},
+        "duration": 1.0,
+        "location": [20.0, 60.0] if action == "Pass" else [70.0, 20.0],
+    }
+    if action in ("Pass", "Carry", "Shot"):
+        event[action.lower()] = {
+            "end_location": [120.0, 40.0] if action == "Shot" else [70.0, 20.0],
+        }
+    if action == "Shot":
+        event["shot"]["outcome"] = {"id": 100, "name": "Saved"}
+    return event
+
+
+@pytest.fixture
+def app_database(tmp_path):
+    def match(match_id, away, date):
+        return {
+            "match_id": match_id, "match_date": date,
+            "home_score": 1, "away_score": 0,
+            "competition": {"competition_id": 43},
+            "season": {"season_id": 106},
+            "competition_stage": {"name": "Synthetic integration fixture"},
+            "home_team": {"home_team_id": 779, "home_team_name": "Argentina"},
+            "away_team": {"away_team_id": away, "away_team_name": TEAMS[away]},
+        }
+
+    events = {
+        9001: [
+            _event(9001, 1, "Pass", 779),
+            _event(9001, 2, "Pressure", 771),
+            _event(9001, 3, "Carry", 779),
+            _event(9001, 4, "Shot", 779),
+            _event(9001, 5, "Pass", 779, period=2, possession=2, seconds=1),
+            _event(9001, 6, "Carry", 779, period=2, possession=2, seconds=2),
+            _event(9001, 7, "Shot", 779, period=2, possession=2, seconds=3),
+            _event(9001, 8, "Shot", 771, period=2, possession=3, seconds=10),
+        ],
+        9002: [
+            _event(9002, 1, "Shot", 779),
+            _event(9002, 2, "Carry", 789, possession=3),
+            _event(9002, 3, "Shot", 789, possession=3),
+        ],
+    }
+    payloads = {
+        "data/competitions.json": [{"competition_id": 43, "season_id": 106}],
+        "data/matches/43/106.json": [match(9001, 771, "2022-12-18"), match(9002, 789, "2022-12-17")],
+        **{f"data/events/{match_id}.json": rows for match_id, rows in events.items()},
+    }
+    files = []
+    for source_path, payload in payloads.items():
+        content = json.dumps(payload).encode()
+        path = tmp_path / "data/raw" / COMMIT / source_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        kind = "events" if "/events/" in source_path else "matches" if "/matches/" in source_path else "competitions"
+        item = {
+            "kind": kind, "path": source_path, "bytes": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+        }
+        if kind == "events":
+            item.update(match_id=int(Path(source_path).stem), event_count=len(payload))
+        files.append(item)
+    manifest = {
+        "schema_version": 1, "name": "manual-ui-test",
+        "selection": "Synthetic two-match fixture for interactive workflow tests",
+        "source": {"repository": "https://github.com/hudl/open-data", "commit": COMMIT},
+        "competition": {"competition_id": 43, "season_id": 106},
+        "matches": [{"match_id": match_id} for match_id in events], "files": files,
+    }
+    manifest_path = tmp_path / "data/manifests/test.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps(manifest))
+    database = tmp_path / "data/processed/test.sqlite"
+    build_database(load_manifest(manifest_path), database)
+    return database
+
+
+@pytest.fixture
+def app(app_database, monkeypatch):
+    monkeypatch.setenv("FOOTBALL_DATABASE", str(app_database))
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    assert not at.exception
+    return at
+
+
+def _submit(app):
+    next(button for button in app.button if button.label == "Search sequences").click().run()
+    assert not app.exception
+    return app.session_state["active_search"]
+
+
+def _downloads(app):
+    return app.get("download_button")
+
+
+def _displayed_evidence(app):
+    for element in app.json:
+        value = json.loads(element.value)
+        if isinstance(value, dict) and "result" in value:
+            return value["result"]
+    raise AssertionError("Selected result has no inspectable evidence JSON")
+
+
+def test_initial_page_waits_for_explicit_search_and_uses_english_controls(app):
+    assert app.session_state["active_search"] is None
+    assert app.selectbox(key="match_id").value is not None
+    assert not _downloads(app)
+    assert not any(element.key == "selected_result" for element in app.selectbox)
+    labels = [element.label for elements in (app.selectbox, app.checkbox, app.button, app.number_input) for element in elements]
+    assert "Search sequences" in labels
+    assert not any("\u4e00" <= character <= "\u9fff" for label in labels for character in label)
+
+
+def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(app):
+    app.selectbox(key="match_id").set_value(9001).run()
+    search = _submit(app)
+    assert search.match.match_id == 9001
+    assert search.response.searched_match_count == 1
+    assert [result.matched_indices for result in search.response.results] == [(1, 3, 4), (5, 6, 7)]
+    assert {result.match.match_id for result in search.response.results} == {9001}
+    assert search.query.max_duration_ms == 15000
+    assert all(step.zone is None and step.point is None for step in search.query.steps)
+    assert [event.index for event in search.response.results[0].span_events] == [1, 2, 3, 4]
+    assert search.response.results[0].span_events[1].team_name == "France"
+    assert len(_downloads(app)) >= 2
+
+
+def test_empty_search_replaces_previous_results_and_removes_exports(app):
+    assert _submit(app).response.results
+    app.selectbox(key="action_0").set_value("shot")
+    app.selectbox(key="action_1").set_value("shot")
+    app.selectbox(key="action_2").set_value("shot")
+    search = _submit(app)
+    assert search.response.results == ()
+    assert not any(element.key == "selected_result" for element in app.selectbox)
+    assert not _downloads(app)
+    assert not app.json or not any("\"result\":" in element.value for element in app.json)
+
+
+def test_changing_match_clears_results_and_limits_teams_to_selected_match(app):
+    _submit(app)
+    app.selectbox(key="match_id").set_value(9002).run()
+    assert not app.exception
+    assert app.session_state["active_search"] is None
+    assert not _downloads(app)
+    team_options = app.selectbox(key="team_id").options
+    assert "Argentina" in team_options and "Poland" in team_options
+    assert "France" not in team_options
+    app.selectbox(key="step_count").set_value(1).run()
+    app.selectbox(key="team_id").set_value(789)
+    app.selectbox(key="action_0").set_value("shot")
+    search = _submit(app)
+    assert search.match.match_id == 9002
+    assert [(result.match.match_id, result.target_team_id, result.matched_indices) for result in search.response.results] == [(9002, 789, (3,))]
+
+
+def test_changing_selected_result_updates_evidence(app):
+    search = _submit(app)
+    first, second = search.response.results
+    assert _displayed_evidence(app)["matched_indices"] == list(first.matched_indices)
+    app.selectbox(key="selected_result").set_value(second.key).run()
+    assert not app.exception
+    assert _displayed_evidence(app)["matched_indices"] == list(second.matched_indices)
+    assert _displayed_evidence(app)["period"] == second.period
+    assert app.session_state["active_search"].query == search.query
+
+
+def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(app):
+    search = _submit(app)
+    app.selectbox(key="action_0").set_value("shot").run()
+    assert not app.exception
+    assert app.session_state["active_search"].query == search.query
+    assert app.session_state["active_search"].response.to_dict() == search.response.to_dict()
+    assert _displayed_evidence(app)["matched_indices"] == [1, 3, 4]
+    # Forms keep unsent changes in the browser. AppTest discards a draft on
+    # its artificial server rerun, so resend it with the actual submit event.
+    app.selectbox(key="action_0").set_value("shot")
+    assert _submit(app).response.results == ()
+
+
+def test_zone_filter_uses_selected_start_or_end_coordinate(app):
+    app.selectbox(key="step_count").set_value(1).run()
+    app.selectbox(key="action_0").set_value("pass")
+    app.selectbox(key="zone_0").set_value("left_channel")
+    app.selectbox(key="point_0").set_value("end")
+    search = _submit(app)
+    assert len(search.response.results) == 2
+    assert search.query.steps[0].point == "end"
+    app.selectbox(key="point_0").set_value("start")
+    search = _submit(app)
+    assert search.query.steps[0].point == "start"
+    assert search.response.results == ()
+
+
+def test_zero_time_limit_is_not_treated_as_unlimited(app):
+    app.number_input(key="time_limit_seconds").set_value(0)
+    search = _submit(app)
+    assert search.query.max_duration_ms == 0
+    assert search.response.results == ()
+    app.checkbox(key="use_time_limit").uncheck().run()
+    assert not app.exception
+    assert app.session_state["active_search"] is None
+    search = _submit(app)
+    assert search.query.max_duration_ms is None
+    assert len(search.response.results) == 2
+
+
+def test_changing_step_count_clears_results_instead_of_reusing_old_query(app):
+    _submit(app)
+    app.selectbox(key="step_count").set_value(1).run()
+    assert not app.exception
+    assert app.session_state["active_search"] is None
+    assert not _downloads(app)
+    search = _submit(app)
+    assert len(search.query.steps) == 1
+    assert [result.matched_indices for result in search.response.results] == [(1,), (5,)]
+
+
+def test_missing_database_is_reported_without_creating_a_database(tmp_path, monkeypatch):
+    missing = tmp_path / "not-created.sqlite"
+    monkeypatch.setenv("FOOTBALL_DATABASE", str(missing))
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    assert not app.exception
+    assert app.error
+    assert not missing.exists()
+    assert not _downloads(app)
