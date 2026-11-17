@@ -71,7 +71,8 @@ mixed target teams, unsupported action types, non-increasing/reused matched
 indices, or matched events that disagree with the original span evidence.
 
 `draw_pitch(diagram)` returns a Matplotlib `Figure` using the noninteractive Agg
-canvas. A later Streamlit page can display this same figure. It does not call
+canvas. The manual Streamlit workspace displays and exports PNG bytes from this
+same figure on request. It does not call
 `show()` or require a GUI. `write_pitch(diagram, output)` stages a PNG and JSON
 before replacing either destination. Rendering/JSON-generation failures leave
 existing outputs intact; the two final replacements are individually atomic,

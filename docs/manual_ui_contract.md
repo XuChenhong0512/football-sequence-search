@@ -1,0 +1,173 @@
+# Manual search workspace contract
+
+The Streamlit application in `app.py` provides an English manual query builder,
+match-scoped sequence search, event evidence, an event-based replay, and an
+optional static pitch diagram. It uses the existing query validator, index,
+matcher, result formatter, and renderers. This page describes implemented
+behavior; natural-language interpretation is subsequent work.
+
+## Dataset and match scope
+
+The application opens `data/processed/dev.sqlite` by default. `FOOTBALL_DATABASE`
+can select another local database. Loading uses the repository's read-only,
+versioned snapshot. A loading error clears active results and displays recovery
+commands rather than presenting results from an earlier snapshot.
+
+`SearchWorkspace.matches` is a tuple ordered by match date, then match ID,
+descending. The selector defaults to the latest available match. Every search
+has exactly one selected match; the dataset's match inventory does not mean that
+all of those matches are searched together.
+
+`match_id` is a workspace scope argument, separate from the unchanged
+`PatternQuery` schema. `SearchWorkspace.search(match_id, raw_query)` validates
+the match ID, then passes the query through the shared validator using only the
+selected match's two team IDs. Unknown/nonpositive IDs, noninteger IDs including
+booleans, and teams outside that match receive English `QueryValidationError`
+messages. Choosing **Either team** submits `team_id: null`: each returned
+sequence still uses one actual executing team for all matched steps. It does
+not combine one team's pass with another team's shot.
+
+## Manual query controls
+
+The form supports an ordered sequence of one to five steps. Each step selects:
+
+- **Action:** Pass, Carry, Shot, or Pass or carry. Pass includes incomplete
+  passes; completion is not an additional filter.
+- **Zone:** Any location, Left channel, Center channel, or Right channel.
+- **Point:** Start or End, applied only when a zone is selected. Any location
+  normalizes both `zone` and `point` to `null`.
+
+Zones use the executing team's attacking coordinate view: left is
+`0 ≤ y < 32`, center is `32 ≤ y < 48`, and right is `48 ≤ y ≤ 80`.
+The point must have valid source geometry to satisfy a zone. See the shared
+[query contract](query_contract.md) for the full validation rules.
+
+The optional time limit is entered in seconds and converted to integer
+milliseconds using decimal arithmetic and round-half-up. For example,
+`1.2345` seconds becomes `1235` ms. Nonfinite or negative values are rejected.
+An enabled limit of zero remains `0`, allowing only equal event-start
+timestamps; disabling the limit submits `null`. The bound measures the time
+between the first and last matched event starts, not an action's recorded
+duration or the replay's presentation length. Every query sets
+`same_official_possession: true`, including queries without a time limit.
+
+## Matching and evidence
+
+Scoping retains the selected match's original official groups and every event
+inside them. Selecting a team never removes opponent events before matching
+or evidence construction. Searches cover periods 1–4; penalty-shootout events
+are excluded by the existing engine.
+
+The index selects candidates and the unchanged exact matcher returns one
+deterministic canonical chain per matching official group and target team.
+The UI does not enumerate every possible subsequence or apply a new ranking.
+An official `possession` group is a search boundary, not proof of uninterrupted
+team control. See the [search contract](search_contract.md) for canonical
+selection and timestamp-anomaly rules.
+
+The evidence panel distinguishes matched steps from the full source span. A
+span includes all original events between the first and last matched event
+indices, including unmatched actions, incomplete passes, and opponent actions.
+It does not include the entire official group outside those endpoints. Tables
+retain event UUIDs, source timestamps, teams, players, outcomes, geometry, and
+match reasons. Missing positions remain missing; they are not reconstructed.
+
+## Summary semantics
+
+`WorkspaceSearch` contains the selected `match`, validated `query`, search
+`response`, and immutable `summary`. The summary covers the whole submitted
+query within the selected match, not only the currently selected result.
+
+| Field | Meaning |
+| --- | --- |
+| `result_count` | Canonical group/team sequences returned. |
+| `searched_match_count` | Match coverage, retained even when no result matches. |
+| `searched_group_count` | Official groups in periods 1–4 searched within that match, before candidate filtering. |
+| `matched_step_count` | Sum of matched steps across returned sequences. |
+| `span_event_count` | Sum of full-span event appearances across returned sequences; overlaps count again. |
+| `unique_span_event_count` | Distinct `(match_id, event index)` pairs across all returned spans. |
+| `period_counts` | Canonical result counts for each period 1–4, including zero entries. |
+
+`period_counts` is an immutable tuple of pairs in Python; `summary.to_dict()`
+turns it into a dictionary. JSON serialization represents its period keys as
+strings. Zero hits is a successful search: result/event totals are zero while
+search coverage remains available. Unique span events are not a count of
+players, frames, or all events in the match.
+
+## Drafts, active results, and selection
+
+The form's team, actions, zones, points, and seconds are drafts until **Search
+sequences** is submitted. Existing results remain attached to the last
+submitted query, which is displayed explicitly. Changing a draft does not
+relabel existing results or exports.
+
+Changing the match, number of steps, or time-limit toggle immediately clears
+the active search, selected result, and static-diagram toggle. A changed
+database snapshot also clears them. Submission clears old result state before
+validation: an invalid query shows an error and leaves no earlier result active.
+Successful searches with no hits show their submitted query and summary.
+
+Results are selected by the stable key
+`(match_id, period, official possession, target team_id)`, rather than by a
+display label or event index. Labels show the position, period, first matched
+event's source clock, team, action sequence, and group. Replay component keys
+include the timeline hash, separating timelines when the selected result or
+its evidence changes. Query changes reset the result selector even if a new
+result happens to have the same group/team key.
+
+## Caching and session boundaries
+
+The workspace resource is cached by resolved database path and the identity
+`(mtime_ns, file size, inode)`. An atomic database replacement changes that
+identity and causes a new snapshot to be loaded on the next application run.
+This identity is separate from the dataset's recorded source commit and hashes.
+
+Each workspace lazily builds an index for a match on its first valid query.
+Later queries reuse that index. A lock guards index construction and cache
+access so shared Streamlit sessions do not build competing indexes. Searches
+read the existing immutable snapshot/index data; draft inputs, active results,
+and result selection belong to each session.
+
+Static PNGs are generated only when **Show static pitch diagram** is enabled.
+The data cache retains up to 32 images, keyed by the replay timeline hash that
+covers the complete evidence and dataset version. The result argument is
+excluded from Streamlit hashing; the hash is the image cache identity. Cached
+PNG bytes serve both the display and download button.
+
+## Review and exports
+
+The selected result supports the existing replay controls and source-event
+selection. The optional static plot draws recorded matched-action endpoints
+and individual action arrows, without connecting separate events. Opponent
+events remain in evidence rather than being overlaid in the target team's
+coordinate frame.
+
+- **Export replay HTML** downloads a standalone player for the selected
+  timeline, including its source result and provenance.
+- **Download evidence JSON** includes the selected match ID, submitted
+  normalized query, query-wide summary, selected full result, replay timeline,
+  and static-diagram metadata. The result retains its source commit, manifest,
+  relevant source paths/hashes, event UUIDs, and intervening source events.
+- **Download static PNG** exports the same image currently displayed. The
+  accompanying evidence JSON carries the machine-readable provenance.
+
+File names identify the match, period, official group, and target team. These
+downloads represent one selected result; the summary still describes all
+results from that submitted query. The UI also exposes all-result overview
+rows and separate tabs for matched steps, full-span events, the submitted
+query, and selected-result JSON.
+
+## Current limits
+
+This is event-based analysis, not continuous tracking, video, a reconstructed
+22-player formation, or proof of uninterrupted possession. Replay movement is
+presentation interpolation between recorded endpoints; source gaps and
+unsupported/opponent events retain the existing replay notices and transitions.
+The static plot and replay do not invent missing player positions.
+
+Searches are exact, manually structured, and confined to one official group
+within one match. There is no cross-match comparison, continuous-control
+segmentation, semantic similarity ranking, natural-language parser, model
+training, API model call, or analysis Agent in this step. A future language
+interface can generate the same structured query and pass it through the
+shared validator; it must preserve these scope and evidence guarantees.
