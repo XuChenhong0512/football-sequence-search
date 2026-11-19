@@ -57,9 +57,9 @@ def _question_changed() -> None:
         st.session_state["nl_example"] = None
 
 
-@st.cache_resource
-def _workspace(path: str, identity: tuple[int, int, int]) -> SearchWorkspace:
-    """Atomic database rebuilds change identity and create a new snapshot."""
+@st.cache_resource(max_entries=2)
+def _workspace(path: str, identity: tuple[int, int, int], runtime_types: tuple[int, int]) -> SearchWorkspace:
+    """A database replacement or module reload needs a new set of typed events and indexes."""
     return SearchWorkspace(load_dataset(Path(path)))
 
 
@@ -279,7 +279,8 @@ database = Path(os.environ.get("FOOTBALL_DATABASE", str(ROOT / "data/processed/d
 try:
     stat = database.stat()
     identity = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
-    workspace = _workspace(str(database), identity)
+    # Streamlit retains resource entries when it unloads and reimports watched modules.
+    workspace = _workspace(str(database), identity, (id(SearchWorkspace), id(PitchPoint)))
 except (OSError, RepositoryError, ValueError) as exc:
     _reset_query_scope()
     st.error(f"Unable to load the match dataset: {exc}")
@@ -339,16 +340,24 @@ with st.sidebar:
     st.html(f'''<div class="sidebar-data"><div class="sidebar-note-label">CURRENT DATASET</div><div class="data-count"><strong>{len(workspace.matches):02d}</strong><span>real matches</span></div><p>StatsBomb Open Data<br>One selected match per search</p></div>''')
 
 search_error = None
-if submitted:
-    _clear_search()
-    try:
+match = workspace.match(match_id)
+active = st.session_state.get("active_search")
+try:
+    if submitted:
+        _clear_search()
         raw_query = _draft_query(team_id, draft_steps, seconds, use_time_limit)
         st.session_state["active_search"] = workspace.search(match_id, raw_query)
-    except QueryValidationError as exc:
-        search_error = str(exc)
+    elif active is not None and active.match is not match:
+        # A restored session can hold results from the previous in-memory snapshot.
+        if active.match.match_id == match_id:
+            st.session_state["active_search"] = workspace.search(match_id, active.query.to_dict())
+        else:
+            _clear_search()
+except QueryValidationError as exc:
+    _clear_search()
+    search_error = str(exc)
 
 active = st.session_state.get("active_search")
-match = workspace.match(match_id)
 with summary_slot:
     _match_summary(match, active)
 if active is None:
@@ -369,6 +378,8 @@ if not active.response.results:
     st.stop()
 
 hits = {hit.key: hit for hit in active.response.results}
+if st.session_state.get("selected_result") not in hits:
+    st.session_state.pop("selected_result", None)
 positions = {key: number for number, key in enumerate(hits, start=1)}
 def _result_label(key: tuple[int, int, int, int]) -> str:
     hit = hits[key]

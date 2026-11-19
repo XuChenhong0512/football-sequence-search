@@ -8,6 +8,7 @@ the evidence that makes official possession different from continuous control.
 import hashlib
 import json
 from pathlib import Path
+import sys
 from uuid import NAMESPACE_URL, uuid5
 
 import httpx
@@ -329,6 +330,35 @@ def test_changing_scope_or_question_discards_confirmable_proposal(app):
     assert app.session_state["active_search"] is None
     assert not any(b.key == "nl_confirm" for b in app.button)
     assert any("Poland" in example for example in app.selectbox(key="nl_example").options)
+
+
+def test_source_reload_restores_selected_sequence_with_current_pitch_points(app, monkeypatch):
+    app.radio(key="query_mode").set_value("Natural language").run()
+    question = next(iter(offline_examples(("Argentina", "France"))))
+    _parse_example(app, question)
+    app.button(key="nl_confirm").click().run()
+    previous = app.session_state["active_search"]
+    selected = previous.response.results[1]
+    app.selectbox(key="selected_result").set_value(selected.key).run()
+    expected = previous.response.to_dict()
+
+    # Streamlit evicts watched modules while its resource cache and this session survive.
+    for name in tuple(sys.modules):
+        if name == "football_sequence_search" or name.startswith("football_sequence_search."):
+            monkeypatch.delitem(sys.modules, name)
+    app.run()
+    assert not app.exception and [error.value for error in app.error] == []
+    restored = app.session_state["active_search"]
+    assert restored is not previous and restored.response.to_dict() == expected
+    assert app.selectbox(key="selected_result").value == selected.key
+    assert _displayed_evidence(app) == selected.to_dict()
+    assert app.text_area(key="nl_question").value == question
+    assert "Export replay HTML" in {button.label for button in _downloads(app)}
+
+    app.checkbox(key="show_static").set_value(True).run()
+    assert not app.exception and not app.error
+    assert "Download static PNG" in {button.label for button in _downloads(app)}
+    assert app.session_state["active_search"] is restored
 
 
 def test_parser_failure_and_missing_credentials_leave_manual_search_available(app, monkeypatch):
