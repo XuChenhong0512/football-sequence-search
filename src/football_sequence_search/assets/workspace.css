@@ -16,6 +16,7 @@
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 16px; }
 [data-testid="stHeader"] { height: 0; background: transparent; }
 [data-testid="stToolbar"] { background: transparent; pointer-events: none; }
+[data-testid="stStatusWidget"] button { pointer-events: auto; }
 [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stDecoration"] { display: none; }
 [data-testid="stExpandSidebarButton"] { pointer-events: auto; margin: 8px 0 0 12px; background: #152238; border: 1px solid #31455d; border-radius: 8px; color: #dce9fa; }
 [data-testid="stSidebar"] { min-width: 288px; max-width: 288px; background: #0d1625; border-right: 1px solid #243348; }
