@@ -1,4 +1,4 @@
-"""Portable, source-to-UI checks of the submitted manual-search workflow.
+"""Portable, source-to-UI checks of manual and natural-language searches.
 
 The small matches below are synthetic. They deliberately include an opponent
 event inside an Argentina result so UI integration cannot accidentally discard
@@ -10,9 +10,13 @@ import json
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
+import httpx
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from football_sequence_search.ai_parser import InterpretationError
+from football_sequence_search import model_client
+from football_sequence_search.model_client import MockModelClient, OpenAIModelClient, offline_examples
 from football_sequence_search.source import load_manifest
 from football_sequence_search.storage import build_database
 
@@ -113,6 +117,7 @@ def app_database(tmp_path):
 @pytest.fixture
 def app(app_database, monkeypatch):
     monkeypatch.setenv("FOOTBALL_DATABASE", str(app_database))
+    monkeypatch.setenv("FOOTBALL_AI_MODE", "mock")
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
     assert not at.exception
     return at
@@ -259,3 +264,119 @@ def test_missing_database_is_reported_without_creating_a_database(tmp_path, monk
     assert app.error
     assert not missing.exists()
     assert not _downloads(app)
+
+
+def _parse_example(app, question):
+    app.selectbox(key="nl_example").set_value(question).run()
+    assert app.text_area(key="nl_question").value == question
+    app.button(key="nl_preview").click().run()
+    assert not app.exception
+
+
+def test_natural_preview_edits_and_confirmation_use_the_same_real_search(app, monkeypatch):
+    app.selectbox(key="step_count").set_value(2).run()
+    app.selectbox(key="action_0").set_value("pass_or_carry")
+    app.selectbox(key="zone_0").set_value("right_channel")
+    app.selectbox(key="action_1").set_value("shot")
+    manual = _submit(app)
+    assert len(manual.response.results) == 2
+    calls = []
+    original = MockModelClient.propose
+
+    def record(self, question, team_names):
+        calls.append(question)
+        return original(self, question, team_names)
+
+    monkeypatch.setattr(MockModelClient, "propose", record)
+    app.radio(key="query_mode").set_value("Natural language").run()
+    example = next(iter(offline_examples(("Argentina", "France"))))
+    _parse_example(app, example)
+    assert app.session_state["active_search"] is None and not _downloads(app)
+    assert app.session_state["nl_proposal"].query == manual.query
+    assert app.selectbox(key="nl_zone_0").value == "right_channel"
+    app.button(key="nl_confirm").click().run()
+    assert not app.exception
+    assert app.session_state["active_search"].response.to_dict() == manual.response.to_dict()
+    assert _displayed_evidence(app)["span_events"][1]["team_name"] == "France"
+    # Change the window after a successful query. Original proposal stays inspectable.
+    app.number_input(key="nl_time_limit_seconds").set_value(0.0).run()
+    assert app.session_state["active_search"] is None and not _downloads(app)
+    app.button(key="nl_confirm").click().run()
+    edited = app.session_state["active_search"]
+    assert edited.match.match_id == 9001 and edited.query.max_duration_ms == 0
+    assert not edited.response.results and not _downloads(app)
+    assert app.session_state["nl_proposal"].query.max_duration_ms == 15000
+    assert calls == [example]
+
+
+def test_changing_scope_or_question_discards_confirmable_proposal(app):
+    app.radio(key="query_mode").set_value("Natural language").run()
+    _parse_example(app, "Show shots by either team.")
+    assert app.selectbox(key="nl_team_id").value is None
+    assert app.checkbox(key="nl_use_time_limit").value is False
+    app.button(key="nl_confirm").click().run()
+    assert {hit.target_team_id for hit in app.session_state["active_search"].response.results} == {779, 771}
+    app.text_area(key="nl_question").set_value("Find dangerous attacks.").run()
+    assert app.selectbox(key="nl_example").value is None
+    assert not any(b.key == "nl_confirm" for b in app.button) and not _downloads(app)
+    app.button(key="nl_preview").click().run()
+    assert app.info and "clarify" in app.info[0].value
+    _parse_example(app, "Show how the formation of all 22 players changed.")
+    assert app.warning and not any(b.key == "nl_confirm" for b in app.button)
+    _parse_example(app, "Show shots by either team.")
+    app.selectbox(key="match_id").set_value(9002).run()
+    assert app.text_area(key="nl_question").value == ""
+    assert app.session_state["active_search"] is None
+    assert not any(b.key == "nl_confirm" for b in app.button)
+    assert any("Poland" in example for example in app.selectbox(key="nl_example").options)
+
+
+def test_parser_failure_and_missing_credentials_leave_manual_search_available(app, monkeypatch):
+    app.radio(key="query_mode").set_value("Natural language").run()
+    _parse_example(app, "Show shots by either team.")
+    app.button(key="nl_confirm").click().run()
+
+    def timeout(self, question, team_names):
+        raise InterpretationError("The model request timed out.")
+
+    monkeypatch.setattr(MockModelClient, "propose", timeout)
+    app.button(key="nl_preview").click().run()
+    assert app.error and "timed out" in app.error[0].value
+    assert not _downloads(app) and not any(b.key == "nl_confirm" for b in app.button)
+    monkeypatch.setenv("FOOTBALL_AI_MODE", "openai")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    app.run()
+    assert app.warning and "OPENAI_API_KEY" in app.warning[0].value
+    app.radio(key="query_mode").set_value("Manual").run()
+    assert len(_submit(app).response.results) == 2
+
+
+def test_live_mode_uses_mocked_http_only_on_preview(app, monkeypatch):
+    requests = []
+
+    def respond(request):
+        requests.append(json.loads(request.content))
+        proposal = {
+            "status": "ready", "team": "France", "steps": [{"action": "shot", "zone": "left_channel", "point": "start"}],
+            "max_duration_ms": None, "reason": None,
+        }
+        return httpx.Response(200, json={"status": "completed", "output": [{
+            "type": "message", "role": "assistant", "content": [{"type": "output_text", "text": json.dumps(proposal)}],
+        }]})
+
+    transport = httpx.MockTransport(respond)
+    monkeypatch.setenv("FOOTBALL_AI_MODE", "openai")
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-test-only")
+    monkeypatch.setattr(model_client, "OpenAIModelClient",
+                        lambda key, model: OpenAIModelClient(key, model, transport=transport))
+    app.radio(key="query_mode").set_value("Natural language").run()
+    question = "Find French shots starting on the left."
+    app.text_area(key="nl_question").set_value(question).run()
+    assert not requests and not any(s.key == "nl_example" for s in app.selectbox)
+    app.button(key="nl_preview").click().run()
+    assert json.loads(requests[0]["input"])["question"] == question
+    assert app.session_state["active_search"] is None
+    app.button(key="nl_confirm").click().run()
+    assert not app.exception and len(requests) == 1
+    active = app.session_state["active_search"]
+    assert active.query.team_id == 771 and [hit.matched_indices for hit in active.response.results] == [(8,)]

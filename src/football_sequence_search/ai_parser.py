@@ -1,0 +1,151 @@
+"""Translate a model's proposed conditions into the shared match query contract."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+import json
+import re
+from typing import Literal, Protocol
+from unicodedata import normalize
+
+from football_sequence_search.query import PatternQuery, QueryValidationError, validate_query
+
+
+MAX_QUESTION_CHARS = 1200
+TEAM_CODES = {
+    "Argentina": "ARG", "France": "FRA", "Poland": "POL", "Morocco": "MAR",
+    "Croatia": "CRO", "Netherlands": "NED", "Australia": "AUS",
+    "Mexico": "MEX", "Saudi Arabia": "KSA",
+}
+_NICKNAMES = {
+    "Argentina": ("Argentine", "Argentinian", "La Albiceleste", "阿根廷"),
+    "France": ("French", "Les Bleus", "法国"), "Poland": ("Polish", "波兰"),
+    "Morocco": ("Moroccan", "摩洛哥"), "Croatia": ("Croatian", "克罗地亚"),
+    "Netherlands": ("Dutch", "Holland", "荷兰"), "Australia": ("Australian", "澳大利亚"),
+    "Mexico": ("Mexican", "墨西哥"), "Saudi Arabia": ("Saudi", "沙特阿拉伯", "沙特"),
+}
+CLARIFICATIONS = {
+    "team": "Choose an acting team from this match, or specify either team.",
+    "actions": "Which passes, carries or shots should appear, and in what order?",
+    "zone": "Which channel should be checked, and at the start or end of which action?",
+    "time": "Give the time limit between the first and last event starts, or say any duration.",
+}
+UNSUPPORTED = {
+    "tracking": "Formation changes and continuous movement require player tracking.",
+    "control": "Official event groups can contain opponent actions. Continuous control is unavailable.",
+    "filter": "The available filters are acting team, ordered actions, start or end channel, and time limit.",
+}
+_RESPONSE_FIELDS = {"status", "team", "steps", "max_duration_ms", "reason"}
+
+
+class InterpretationError(ValueError):
+    """A user-displayable input, provider, or model-output error."""
+
+
+class ModelClient(Protocol):
+    def propose(self, question: str, team_names: tuple[str, ...]) -> str:
+        """Return one JSON proposal. Match data and search execution stay local."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class Interpretation:
+    status: Literal["ready", "clarify", "unsupported"]
+    query: PatternQuery | None = None
+    message: str = ""
+
+
+def team_aliases(name: str, *, is_home: bool | None = None) -> tuple[str, ...]:
+    code = TEAM_CODES.get(name)
+    aliases = ((code,) if code else ()) + _NICKNAMES.get(name, ())
+    if is_home is None:
+        return aliases
+    return aliases + (("home team", "home side", "主队") if is_home else ("away team", "away side", "客队"))
+
+
+def _fold(value: str) -> str:
+    return " ".join(normalize("NFKC", value).casefold().split())
+
+
+def _mentioned(question: str, term: str) -> bool:
+    # Word boundaries prevent a short code such as ARG matching "target".
+    if term.isascii():
+        return re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", question) is not None
+    return term in question
+
+
+def _resolve_team(spelling: str | None, question: str, teams: dict[int, str]) -> int | None:
+    question = _fold(question)
+    vocabulary = {
+        team_id: {_fold(alias) for alias in (name, *team_aliases(name, is_home=index == 0))}
+        for index, (team_id, name) in enumerate(teams.items())
+    }
+    mentioned = {
+        team_id for team_id, terms in vocabulary.items()
+        if any(_mentioned(question, term) for term in terms)
+    }
+    either = any(_mentioned(question, label) for label in ("either team", "both teams", "任一方", "双方球队"))
+    foreign_names = TEAM_CODES.keys() - set(teams.values())
+    if any(_mentioned(question, _fold(term)) for name in foreign_names for term in (name, *team_aliases(name))):
+        raise QueryValidationError("team", CLARIFICATIONS["team"])
+    if spelling is None:
+        if either or not mentioned:
+            return None
+        raise QueryValidationError("team", CLARIFICATIONS["team"])
+    matches = {team_id for team_id, terms in vocabulary.items() if spelling and _fold(spelling) in terms}
+    if either or len(matches) != 1 or not matches.intersection(mentioned):
+        raise QueryValidationError("team", CLARIFICATIONS["team"])
+    return matches.pop()
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON field")
+        result[key] = value
+    return result
+
+
+def interpret_question(question: str, teams: dict[int, str], client: ModelClient) -> Interpretation:
+    if not isinstance(question, str) or not 0 < len(question.strip()) <= MAX_QUESTION_CHARS:
+        raise InterpretationError(f"Enter a question of 1 to {MAX_QUESTION_CHARS} characters.")
+    question = question.strip()
+    reply = client.propose(question, tuple(teams.values()))
+    try:
+        if not isinstance(reply, str) or len(reply) > 16_384:
+            raise ValueError("invalid response length")
+        proposal = json.loads(reply, object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise InterpretationError("The parser returned unreadable JSON. Try again or use Manual.") from exc
+    if not isinstance(proposal, dict) or set(proposal) != _RESPONSE_FIELDS:
+        raise InterpretationError("The parser returned unexpected fields. Try again or use Manual.")
+
+    status, reason = proposal["status"], proposal["reason"]
+    team, steps, duration = proposal["team"], proposal["steps"], proposal["max_duration_ms"]
+    if status in ("clarify", "unsupported"):
+        messages = CLARIFICATIONS if status == "clarify" else UNSUPPORTED
+        if not isinstance(reason, str) or reason not in messages or (team, steps, duration) != (None, [], None):
+            raise InterpretationError("The parser returned conflicting instructions. Try rephrasing.")
+        message = messages[reason]
+        if reason == "team":
+            message += " Available teams: " + ", ".join(teams.values()) + "."
+        return Interpretation(status, message=message)
+    if status != "ready" or reason is not None or (team is not None and not isinstance(team, str)):
+        raise InterpretationError("The parser returned an invalid proposal. Try again or use Manual.")
+    try:
+        team_id = _resolve_team(team, question, teams)
+    except QueryValidationError:
+        return Interpretation("clarify", message=f"Choose {' or '.join(teams.values())}, or specify either team.")
+    try:
+        query = validate_query({
+            "team_id": team_id, "steps": steps, "max_duration_ms": duration,
+            "same_official_possession": True,
+        }, frozenset(teams))
+    except QueryValidationError as exc:
+        raise InterpretationError(f"The proposed conditions failed validation ({exc.message}). Try rephrasing.") from exc
+    # The editable seconds field travels to the browser as a JavaScript number.
+    if duration is not None and (duration > 2**53 - 1 or Decimal(str(duration / 1000)) * 1000 != duration):
+        raise InterpretationError("The proposed time limit is too large to edit precisely.")
+    return Interpretation("ready", query=query)

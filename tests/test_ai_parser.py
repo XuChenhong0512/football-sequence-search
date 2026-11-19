@@ -1,0 +1,159 @@
+"""Model proposals are untrusted; no test requires a key or contacts a provider."""
+
+import json
+
+import httpx
+import pytest
+
+from football_sequence_search.ai_parser import InterpretationError, interpret_question
+from football_sequence_search.model_client import (
+    DEFAULT_MODEL, MockModelClient, OpenAIModelClient, configured_client, offline_examples,
+)
+
+
+TEAMS = {779: "Argentina", 771: "France"}
+SHOT = {"action": "shot", "zone": None, "point": None}
+
+
+def ready(**overrides):
+    return {"status": "ready", "team": "ARG", "steps": [SHOT], "max_duration_ms": None, "reason": None, **overrides}
+
+
+class FixedReply:
+    def __init__(self, text):
+        self.text = text
+
+    def propose(self, question, team_names):
+        return self.text
+
+
+def interpret(raw, question="Show shots by Argentina."):
+    return interpret_question(question, TEAMS, FixedReply(json.dumps(raw)))
+
+
+def test_mock_either_alias_and_no_time_bound():
+    question = "Show shots by either team."
+    assert question in offline_examples(tuple(TEAMS.values()))
+    result = interpret_question(question, TEAMS, MockModelClient())
+    assert result.status == "ready"
+    assert result.query.to_dict() == {
+        "team_id": None, "steps": [SHOT], "max_duration_ms": None, "same_official_possession": True,
+    }
+    assert interpret(ready(team="Les Bleus", max_duration_ms=0), "Shots by France.").query.team_id == 771
+    assert interpret(ready(max_duration_ms=0)).query.max_duration_ms == 0
+    assert interpret(ready(team="Argentina"), "Show ARG shots.").query.team_id == 779
+    assert interpret(ready(team="France"), "Show shots by the away team.").query.team_id == 771
+    assert interpret(ready(team="home side"), "找主队的射门").query.team_id == 779
+
+
+@pytest.mark.parametrize(("team", "question"), [
+    ("Brazil", "Show shots by Brazil."), ("France", "Show Argentina carries."),
+    (None, "Show shots by ARG."), ("", "Show shots by Argentina."),
+    ("ARG", "Show shots on target."), ("France", "Show shots."),
+    (None, "Show Polish shots."), ("Argentina", "Show shots by either team, Argentina or France."),
+])
+def test_model_cannot_choose_a_foreign_or_ungrounded_team(team, question):
+    result = interpret(ready(team=team), question)
+    assert result.status == "clarify" and result.query is None
+
+
+def test_ambiguous_catalog_alias_asks_for_clarification():
+    result = interpret_question("Show ARG shots.", {1: "Argentina", 2: "ARG"}, FixedReply(json.dumps(ready())))
+    assert result.status == "clarify" and result.query is None
+
+
+@pytest.mark.parametrize("value", [
+    {"status": "ready", "results": [{"match_id": 1}]},
+    ready(team_id=779), ready(team=779), ready(match_id=3869685), ready(reason="actions"),
+    ready(steps=[]), ready(steps=[SHOT] * 6), ready(steps=[dict(SHOT, zone="penalty_box", point="start")]),
+    ready(steps=[dict(SHOT, zone="left_channel")]), ready(steps=[dict(SHOT, action="goal")]),
+    ready(max_duration_ms=-1), ready(max_duration_ms=True), ready(max_duration_ms=10**25),
+    ready(status="clarify", reason="team"), ready(status="unsupported", team=None, steps=[], reason="made up"),
+])
+def test_malformed_or_out_of_contract_proposals_never_become_queries(value):
+    with pytest.raises(InterpretationError):
+        interpret(value)
+
+
+@pytest.mark.parametrize("text", ["not JSON", "null", '{"status":"ready","status":"clarify"}', '[]'])
+def test_invalid_json_shape(text):
+    with pytest.raises(InterpretationError):
+        interpret_question("Show shots.", TEAMS, FixedReply(text))
+
+
+@pytest.mark.parametrize("question", ["   ", "A" * 1201])
+def test_invalid_question_is_rejected_before_calling_a_client(question):
+    with pytest.raises(InterpretationError, match="characters"):
+        interpret_question(question, TEAMS, None)
+
+
+def test_mock_sets_clarification_and_unsupported_apart_from_unlisted_questions(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-test-only")
+    mock = configured_client("mock")
+    assert isinstance(mock, MockModelClient)
+    for text, status in (("Find dangerous attacks.", "clarify"),
+                         ("Show how the formation of all 22 players changed.", "unsupported")):
+        outcome = interpret_question(text, TEAMS, mock)
+        assert outcome.status == status and outcome.message and outcome.query is None
+    with pytest.raises(InterpretationError, match="Offline demo"):
+        interpret_question("Something else entirely", TEAMS, mock)
+    monkeypatch.delenv("OPENAI_API_KEY")
+    with pytest.raises(InterpretationError, match="OPENAI_API_KEY"):
+        configured_client("openai")
+    with pytest.raises(InterpretationError, match="FOOTBALL_AI_MODE"):
+        configured_client("typo")
+
+
+def response_body(part):
+    return {"status": "completed", "output": [
+        {"type": "reasoning"}, {"type": "message", "role": "assistant", "content": [part]},
+    ]}
+
+
+def test_openai_request_and_response_on_mock_transport():
+    captured = []
+
+    def handler(request):
+        captured.append(request)
+        return httpx.Response(200, json=response_body({"type": "output_text", "text": json.dumps(ready())}))
+
+    client = OpenAIModelClient("offline-test-only", DEFAULT_MODEL, transport=httpx.MockTransport(handler))
+    result = interpret_question("Show Argentina shots.", TEAMS, client)
+    assert result.query.team_id == 779 and result.query.steps[0].action == "shot"
+    assert len(captured) == 1
+    request = captured[0]
+    assert str(request.url) == "https://api.openai.com/v1/responses"
+    assert request.headers["Authorization"] == "Bearer offline-test-only"
+    body = json.loads(request.content)
+    assert body["model"] == DEFAULT_MODEL and body["store"] is False
+    assert body["max_output_tokens"] > 0 and body["text"]["format"]["strict"] is True
+    scope = json.loads(body["input"])
+    assert set(scope) == {"question", "teams"} and scope["question"] == "Show Argentina shots."
+    assert [team["name"] for team in scope["teams"]] == list(TEAMS.values())
+    assert all(set(team) == {"name", "aliases"} for team in scope["teams"])
+
+
+@pytest.mark.parametrize(("status", "body", "message"), [
+    (401, {"error": "example private details"}, "access"),
+    (429, {}, "quota"),
+    (503, {}, "503"),
+    (200, {"status": "incomplete", "output": []}, "incomplete"),
+    (200, response_body({"type": "refusal", "refusal": "refused"}), "declined"),
+    (200, {"status": "completed", "output": [{"type": "tool_call"}]}, "unexpected"),
+    (200, {"status": "completed", "output": []}, "single proposal"),
+])
+def test_openai_errors_use_actionable_messages(status, body, message):
+    transport = httpx.MockTransport(lambda request: httpx.Response(status, json=body))
+    client = OpenAIModelClient("offline-test-only", DEFAULT_MODEL, transport=transport)
+    with pytest.raises(InterpretationError, match=message) as error:
+        interpret_question("Show shots.", TEAMS, client)
+    assert "private details" not in str(error.value)
+
+
+def test_openai_timeout_is_recoverable():
+    def delayed(request):
+        raise httpx.ReadTimeout("test only", request=request)
+
+    client = OpenAIModelClient("offline-test-only", DEFAULT_MODEL, transport=httpx.MockTransport(delayed))
+    with pytest.raises(InterpretationError, match="timed out"):
+        interpret_question("Show shots.", TEAMS, client)
