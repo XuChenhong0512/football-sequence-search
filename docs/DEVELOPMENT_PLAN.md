@@ -1,6 +1,6 @@
 # 足球比赛回合检索与复盘系统：从零开发计划
 
-> 状态：第 1～9 步已实现，包括命令行核心、事件动画回放和完整 Streamlit 手动查询界面。第 9 步已将手动输入接入共享校验器和检索器；下一步是第 10 步的自然语言解析与 AI 入口复用检查，目前尚未接入模型 API。回放规则与既有验证见 docs/replay_contract.md 和 reports/replay_validation.md。
+> 第 1～10 步已实现。手动输入和自然语言输入都能检索所选比赛并查看证据与回放。第 10 步已用模拟响应验证，默认离线运行。下一步是第 11 步的检索、真实模型解析质量与规模评估。[第 10 步验证记录](../reports/natural_language_validation.md)
 
 ## 1. 最终要跑通的系统
 
@@ -20,7 +20,7 @@
 
 ## 2. 技术结构与模块边界
 
-建议用 Python 3.12、uv、SQLite、pytest、Streamlit 和 Matplotlib。SQLite 保存规范化事件；检索的核心设计是全量扫描与“倒排索引筛候选 + 序列验证”的比较。模型 API 只负责把自然语言翻译成受限查询条件。供应商 SDK 等选定 API 后再加入。
+项目使用 Python 3.12、uv、SQLite、pytest、Streamlit 和 Matplotlib。SQLite 保存规范化事件，检索比较全量扫描与“倒排索引筛候选 + 序列验证”。可选的 OpenAI Responses API 通过现有 HTTP 客户端调用，负责把自然语言翻译成候选查询条件。
 
 ~~~text
 StatsBomb 固定版本 JSON
@@ -65,6 +65,7 @@ football-sequence-search/
     pitch.py
     stats.py
     ai_parser.py
+    model_client.py
   data/
     manifests/dev.json
     manifests/full.json
@@ -276,7 +277,7 @@ uv run pytest -q
 
 完成范围：无需模型 API key，用户可以从手动条件完成“搜索 → 选结果 → 看证据 → 看二维图／回放 → 看统计／导出”的闭环。自然语言输入留给第 10 步。真实数据演示应检查正常命中、0 命中、官方 possession 内双方事件混合三条路径，并保留实际事件 ID；具体测试运行和浏览器结果以相应记录为准。
 
-### 第 10 步：接入自然语言解析
+### 第 10 步：接入自然语言解析（已实现，模拟响应验证通过）
 
 1. 设计 ModelClient 接口，供应商实现只接受可用球队、动作与区域词表、JSON 格式和拒绝规则；不把全量比赛事件发送给模型。
 2. 提示词要求模型只返回候选查询或“无法表达／需要澄清”的状态。解析器先检查 JSON/schema，再调用与手动入口相同的 QueryValidator。
@@ -284,7 +285,7 @@ uv run pytest -q
 4. 为常见球队名称建立受控的 name→ID 映射；对重名、别名和未知球队给出澄清，不让模型自由猜 ID。
 5. 普通 pytest 只用模拟模型响应，覆盖合法输出、无效 JSON、幻觉球队、未知区域、超时及拒绝输入。实时调用不进入默认测试。
 
-完成条件：自然语言可到达与手动入口相同的查询和结果；模型不能通过输出伪造 SearchResult。
+实测结果：在开发样本中，阿根廷对法国的两步查询返回 10 个回合，波兰对阿根廷的五步查询返回 15 个回合。两组模拟响应产生的条件、结果顺序和完整事件证据均与手动查询一致。实际模型质量留到第 11 步验证。[离线试用与本地密钥配置](../README.md#ask-a-question-about-a-match)
 
 ### 第 11 步：分别评估检索、AI 和规模
 

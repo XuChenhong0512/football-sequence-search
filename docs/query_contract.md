@@ -1,7 +1,7 @@
 # Structured query contract
 
-The first search version accepts one JSON object. The CLI, future Streamlit
-form, and future AI parser must all call
+The search engine accepts one validated query. The CLI, Streamlit manual
+form, and natural-language parser all call
 `validate_query(raw, available_teams)` in
 [`query.py`](../src/football_sequence_search/query.py). Only the resulting
 immutable `PatternQuery` may enter a search engine. Model output is an
@@ -30,8 +30,8 @@ executing team separately. It never refers to `possession_team_id`.
 and `pass_or_carry`. The latter accepts either a Pass or Carry event.
 `pass` means that a Pass event occurred, regardless of its recorded outcome;
 it does **not** mean a completed pass. Synonyms and different capitalization
-are rejected here. A later AI adapter may translate user language to these
-exact values before validation. Successful-pass filters are outside this
+are rejected here. The natural-language adapter translates user language into these
+canonical values for validation. Successful-pass filters are outside this
 version until an outcome rule is specified and tested.
 
 `zone` is `left_channel`, `center_channel`, `right_channel`, or `null`.
@@ -77,9 +77,8 @@ The same values and wording must be shown in the UI and supplied as the AI
 parser's allowed vocabulary. A real-data check for all eight selected matches
 is in the [coordinate validation report](../reports/coordinate_validation.md).
 Event coordinates for opposing teams remain in their respective attacking
-views. A later diagram may show one team's matched actions as recorded; it
-must not overlay both teams as one physical trajectory without a verified
-coordinate conversion.
+views. The diagram draws the matched team's recorded actions. The evidence
+list identifies intervening events by either team.
 
 ## Validation and current command
 
@@ -100,7 +99,8 @@ the query only. To retrieve this result, use the `search --engine scan`
 command documented in the [search contract](search_contract.md).
 
 Requests for continuous team control or 22-player trajectories are rejected.
-The selected source is event data; it cannot prove either claim. The current
-Streamlit page explains the band convention, while its query form and AI
-adapter are scheduled for later steps. Both must call this validator rather
-than define their own acceptance rules.
+The selected source records individual events. In the natural-language input,
+the model may propose conditions, ask for clarification, or flag an unsupported
+request. The application resolves team names within the selected match, checks
+the proposal with this validator and presents the fields for review. The user
+confirms the edited query before the local search runs. [Natural-language workflow](../README.md#ask-a-question-about-a-match)

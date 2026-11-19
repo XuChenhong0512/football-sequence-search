@@ -48,6 +48,6 @@ Each mount owns its clock, animation callback and abortable event listeners. Cle
 - `replay --engine scan|index --query ... --db ... --result N --output FILE.html`: same validated search pipeline, 1-based result selection, exports self-contained HTML and same-basename JSON. No result or invalid selection fails before writing. Input query/database and project raw/manifest paths are protected from overwrite.
 - HTML and JSON are staged before individual file replacements. Each replacement is atomic; the pair is not one atomic transaction.
 - Names/notices enter the DOM through `textContent`. Embedded JSON escapes `<`, `>` and `&`; a source string cannot close the data script. No CDN, model call, or external asset is required by the exported player.
-- `app.py` uses a manual single-match query builder, result selection, statistics, and source evidence. Each selected search result uses this same replay builder and renderer. Natural-language parsing remains subsequent work. See the [manual workspace contract](manual_ui_contract.md).
+- Both the manual form and confirmed natural-language queries in `app.py` use this replay builder for a selected result. Match scope, statistics, source evidence, and renderer inputs follow the [workspace contract](manual_ui_contract.md).
 
 See [real validation and reproduction](../reports/replay_validation.md).

@@ -1,4 +1,4 @@
-"""One validated query contract for the CLI, future manual UI, and AI parser."""
+"""One validated query contract for the CLI, manual form, and natural-language parser."""
 
 from __future__ import annotations
 
@@ -166,7 +166,7 @@ class QueryValidator:
 
 
 def validate_query(raw: dict, available_teams: set[int] | frozenset[int]) -> PatternQuery:
-    """Shared entry point for manual forms, CLI JSON, and later model output."""
+    """Shared entry point for manual forms, CLI JSON, and proposed model conditions."""
     return QueryValidator(available_teams).validate(raw)
 
 

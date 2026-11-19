@@ -3,8 +3,9 @@
 The Streamlit application in `app.py` provides an English manual query builder,
 match-scoped sequence search, event evidence, an event-based replay, and an
 optional static pitch diagram. It uses the existing query validator, index,
-matcher, result formatter, and renderers. This page describes implemented
-behavior; natural-language interpretation is subsequent work.
+matcher, result formatter, and renderers. This page documents the manual input.
+The [natural-language input](../README.md#ask-a-question-about-a-match) feeds
+the same search after the user reviews and confirms its proposed conditions.
 
 ## Dataset and match scope
 
@@ -165,9 +166,7 @@ presentation interpolation between recorded endpoints; source gaps and
 unsupported/opponent events retain the existing replay notices and transitions.
 The static plot and replay do not invent missing player positions.
 
-Searches are exact, manually structured, and confined to one official group
-within one match. There is no cross-match comparison, continuous-control
-segmentation, semantic similarity ranking, natural-language parser, model
-training, API model call, or analysis Agent in this step. A future language
-interface can generate the same structured query and pass it through the
-shared validator; it must preserve these scope and evidence guarantees.
+Both inputs run an exact structured search confined to an official group
+within one match. The manual form works independently of model configuration.
+The language input can propose or request clarification about the same
+conditions. Only the local search engine supplies event evidence.
