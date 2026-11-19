@@ -118,10 +118,13 @@ result happens to have the same group/team key.
 
 ## Caching and session boundaries
 
-The workspace resource is cached by resolved database path and the identity
-`(mtime_ns, file size, inode)`. An atomic database replacement changes that
-identity and causes a new snapshot to be loaded on the next application run.
-This identity is separate from the dataset's recorded source commit and hashes.
+The workspace cache tracks the resolved database path, `(mtime_ns, file size,
+inode)`, and the in-process identities of the workspace and pitch point classes.
+Replacing the database clears the search. When Streamlit reloads the code for
+the same database, it rebuilds the typed events and indexes, then reruns the
+already submitted conditions locally. The selected sequence stays selected if
+its result key still exists. Ordinary widget interactions reuse the current
+snapshot. The database's source commit and hashes identify the underlying data.
 
 Each workspace lazily builds an index for a match on its first valid query.
 Later queries reuse that index. A lock guards index construction and cache
