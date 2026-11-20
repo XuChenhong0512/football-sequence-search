@@ -9,11 +9,11 @@ from pathlib import Path
 
 import streamlit as st
 
-from football_sequence_search.ai_parser import MAX_QUESTION_CHARS, TEAM_CODES, InterpretationError, interpret_question
+from football_sequence_search.ai_parser import MAX_QUESTION_CHARS, InterpretationError, interpret_question
 from football_sequence_search.domain import Match, PitchPoint
 from football_sequence_search.model_client import configured_client, offline_examples
 from football_sequence_search.pitch import PitchError, draw_pitch, prepare_pitch
-from football_sequence_search.query import PatternQuery, QueryValidationError, validate_query
+from football_sequence_search.query import PatternQuery, QueryValidationError
 from football_sequence_search.replay import ReplayError, build_replay
 from football_sequence_search.replay_component import render_replay, replay_html
 from football_sequence_search.repository import RepositoryError, load_dataset
@@ -36,7 +36,7 @@ def _clear_search() -> None:
 
 def _clear_interpretation() -> None:
     _clear_search()
-    for key in ("nl_proposal", "nl_error", "nl_parsed_question"):
+    for key in ("nl_feedback", "nl_error"):
         st.session_state.pop(key, None)
 
 
@@ -49,12 +49,7 @@ def _reset_query_scope() -> None:
 def _select_example() -> None:
     _clear_interpretation()
     st.session_state["nl_question"] = st.session_state.get("nl_example") or ""
-
-
-def _question_changed() -> None:
-    _clear_interpretation()
-    if st.session_state.get("nl_example") and st.session_state["nl_example"] != st.session_state["nl_question"]:
-        st.session_state["nl_example"] = None
+    st.session_state["nl_example"] = None
 
 
 @st.cache_resource(max_entries=2)
@@ -103,15 +98,8 @@ def _location(point: PitchPoint | None) -> str:
     return f"({values})" + (" [outside pitch]" if not point.in_pitch else "")
 
 
-def _match_summary(match: Match, active: WorkspaceSearch | None) -> None:
-    summary = active.summary if active is not None else None
-    counts = (
-        (str(summary.result_count) if summary else "—", "Matching sequences"),
-        (str(summary.searched_group_count) if summary else "—", "Groups searched"),
-        ("1", "Match in scope"),
-    )
-    stats = "".join(f'<div class="match-stat"><strong>{escape(value)}</strong><span>{label}</span></div>' for value, label in counts)
-    st.html(f'''<section class="match-summary" aria-label="Current match summary"><div><div class="match-title"><span class="team-code">{escape(TEAM_CODES.get(match.home_team_name, 'HOME'))}</span>{escape(match.home_team_name)}<span class="versus">vs</span>{escape(match.away_team_name)}<span class="team-code away">{escape(TEAM_CODES.get(match.away_team_name, 'AWAY'))}</span></div><div class="match-detail">{match.match_date.isoformat()} &nbsp;·&nbsp; {escape(match.stage_name)} &nbsp;·&nbsp; Match {match.match_id}</div></div><div class="match-stats">{stats}</div></section>''')
+def _match_label(match: Match) -> str:
+    return f"{match.home_team_name} vs {match.away_team_name} · {match.match_date:%d %b %Y}"
 
 
 def _criteria(query: PatternQuery, teams: dict[int, str]) -> str:
@@ -142,47 +130,40 @@ def _prefill_conditions(query: PatternQuery) -> None:
         state[f"nl_point_{index}"] = step.point or "start"
 
 
-def _question_panel(teams: dict[int, str]) -> PatternQuery | None:
-    mode = os.environ.get("FOOTBALL_AI_MODE", "mock").strip().lower()
-    st.subheader("Ask about this match")
+def _question_panel(teams: dict[int, str], mode: str) -> PatternQuery | None:
     try:
         client = configured_client(mode)
     except InterpretationError as exc:
         _clear_interpretation()
         st.warning(str(exc))
         return None
-    examples = offline_examples(tuple(teams.values()))
     if mode == "mock":
-        st.caption("Offline demo · Choose an example to try a simulated response.")
-        st.selectbox("Example question", list(examples), index=None, placeholder="Choose an example",
-                     key="nl_example", on_change=_select_example)
+        st.caption("Offline demo · Try an example or open Search options for manual filters.")
     else:
-        st.caption("Live parsing · OpenAI receives the question when you select Preview conditions.")
-    question = st.text_area("Your question", placeholder=next(iter(examples)), height=80,
-                            key="nl_question", max_chars=MAX_QUESTION_CHARS, on_change=_question_changed)
-    if st.button("Preview conditions", key="nl_preview", disabled=not question.strip()):
+        st.caption("Search sends your question to OpenAI for interpretation.")
+    with st.form("question_form", border=False):
+        question = st.text_area("Your question", placeholder="Find a pass or carry from the right followed by a shot",
+                                height=80, key="nl_question", max_chars=MAX_QUESTION_CHARS)
+        submitted = st.form_submit_button("Search", key="nl_search", type="primary")
+    if submitted:
         _clear_interpretation()
         try:
             with st.spinner("Reading the question…", show_time=False):
                 proposal = interpret_question(question, teams, client)
-            st.session_state["nl_parsed_question"] = question.strip()
-            st.session_state["nl_proposal"] = proposal
             if proposal.query is not None:
                 _prefill_conditions(proposal.query)
+                return proposal.query
+            st.session_state["nl_feedback"] = proposal
         except InterpretationError as exc:
             st.session_state["nl_error"] = str(exc)
     if error := st.session_state.get("nl_error"):
         st.error(error)
-    proposal = st.session_state.get("nl_proposal")
-    if proposal is None:
-        return None
-    if proposal.query is None:
+    if proposal := st.session_state.get("nl_feedback"):
         if proposal.status == "clarify":
             st.info("Please clarify your question. " + proposal.message)
         else:
             st.warning("This request is outside the search scope. " + proposal.message)
-        return None
-    return proposal.query
+    return None
 
 
 def _shape(prefix: str) -> tuple[int, bool]:
@@ -190,48 +171,50 @@ def _shape(prefix: str) -> tuple[int, bool]:
     count_key, limit_key = prefix + "step_count", prefix + "use_time_limit"
     state.setdefault(count_key, 3)
     state.setdefault(limit_key, True)
-    count = st.selectbox("Number of steps", [1, 2, 3, 4, 5], key=count_key, on_change=_clear_search)
-    limited = st.checkbox("Limit sequence duration", key=limit_key, on_change=_clear_search)
+    on_change = _clear_search if not prefix else None
+    count = st.selectbox("Number of steps", [1, 2, 3, 4, 5], key=count_key, on_change=on_change)
+    limited = st.checkbox("Limit sequence duration", key=limit_key, on_change=on_change)
     return count, limited
 
 
 def _condition_fields(teams: dict[int, str], count: int, limited: bool, *, prefix: str) -> tuple:
-    """Both entry points edit the same fields. The manual form batches its widget changes."""
+    """Manual searches and optional refinements use the same filter fields."""
     state = st.session_state
     team_key = prefix + "team_id"
     options = [None, *teams]
     if team_key not in state or state[team_key] not in options:
         state[team_key] = next((team for team, name in teams.items() if name == "Argentina"), next(iter(teams)))
-    on_change = _clear_search if prefix else None
-    team = st.selectbox("Team", options, key=team_key, format_func=lambda value: teams.get(value, "Either team"),
-                        on_change=on_change)
+    team = st.selectbox("Team", options, key=team_key, format_func=lambda value: teams.get(value, "Either team"))
     steps = []
     defaults = ("pass", "carry", "shot", "carry", "shot")
     for i in range(count):
         n = i + 1
-        if prefix:
-            action_col, zone_col, point_col = st.columns([1.2, 1.3, 1])
-        else:
-            action_col = st.expander(f"Step {n}", expanded=i == 0)
+        action_col, zone_col, point_col = st.columns([1.2, 1.3, 1])
         action_key = f"{prefix}action_{i}"
         state.setdefault(action_key, defaults[i])
         action = action_col.selectbox(f"Action {n}", list(ACTION_LABELS), format_func=ACTION_LABELS.get,
-                                      key=action_key, on_change=on_change)
-        if not prefix:
-            zone_col, point_col = action_col.columns([1.3, 1])
+                                      key=action_key)
         zone = zone_col.selectbox(f"Zone {n}", list(ZONE_LABELS), key=f"{prefix}zone_{i}",
-                                  format_func=ZONE_LABELS.get, on_change=on_change)
+                                  format_func=ZONE_LABELS.get)
         point = point_col.selectbox(f"Point {n}", ["start", "end"], key=f"{prefix}point_{i}", format_func=str.title,
-                                    help="Applied only when a zone is selected.", on_change=on_change)
+                                    help="Applied only when a zone is selected.")
         steps.append({"action": action, "zone": zone, "point": point if zone is not None else None})
     seconds = None
     if limited:
         seconds_key = prefix + "time_limit_seconds"
         state.setdefault(seconds_key, 15.0)
         seconds = st.number_input("Time limit (seconds)", min_value=0.0, step=1.0, format="%.3f",
-                                  key=seconds_key, on_change=on_change)
-    st.caption("The time limit runs from the first matched event start to the last.")
+                                  key=seconds_key, help="From the first matched event start to the last.")
     return team, steps, seconds
+
+
+def _filter_form(teams: dict[int, str], *, prefix: str, label: str) -> tuple | None:
+    count, limited = _shape(prefix)
+    with st.form(prefix + "filter_form", border=False):
+        team, steps, seconds = _condition_fields(teams, count, limited, prefix=prefix)
+        if st.form_submit_button(label, key=prefix + "submit_filters", type="secondary" if prefix else "primary"):
+            return team, steps, seconds, limited
+    return None
 
 
 def _draft_query(team: int | None, steps: list[dict], seconds: float | None, limited: bool) -> dict:
@@ -268,12 +251,9 @@ def _footer(workspace: SearchWorkspace) -> None:
     st.html(f'''<footer class="workspace-footer"><span>Event-based 2D replay · Not continuous tracking data</span><span>Data from <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data ↗</a> &nbsp;·&nbsp; Source version {escape(workspace.dataset.version.source_commit[:12])}</span></footer>''')
 
 
-st.set_page_config(page_title="Touchline · Sequence Search", page_icon="⚽", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="Touchline · Sequence Search", page_icon="⚽", layout="wide")
 st.html(f"<style>{(ROOT / 'src/football_sequence_search/assets/workspace.css').read_text(encoding='utf-8')}</style>")
-with st.sidebar:
-    st.html('''<div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><div class="brand-name">TOUCHLINE</div><div class="brand-sub">MATCH ANALYSIS STUDIO</div></div></div>''')
-
-st.html('''<header class="workspace-header"><div class="workspace-title"><h1>Sequence search</h1><p>Find the pattern. Follow the play.</p></div><div class="workspace-context"><span class="data-status"><i class="status-dot"></i>Recorded match data</span><span class="collection-tag">FIFA WORLD CUP 2022</span></div></header>''')
+st.html('''<header class="workspace-header"><div class="workspace-title"><span class="workspace-brand">Touchline</span><h1>Search match sequences</h1></div></header>''')
 
 database = Path(os.environ.get("FOOTBALL_DATABASE", str(ROOT / "data/processed/dev.sqlite"))).expanduser().resolve()
 try:
@@ -297,55 +277,44 @@ if st.session_state.get("match_id") not in match_ids:
     st.session_state["match_id"] = match_ids[0]
     _reset_query_scope()
 
-summary_slot = st.container()
-entry = st.radio("Query input", ["Manual", "Natural language"], horizontal=True,
-                 key="query_mode", on_change=_reset_query_scope)
-with st.sidebar:
-    st.html('<div class="library-label"><span>QUERY BUILDER</span></div>')
+mode = os.environ.get("FOOTBALL_AI_MODE", "mock").strip().lower()
+parsed, draft = None, None
+with st.container(border=True, key="search_panel"):
     match_id = st.selectbox(
         "Match", match_ids, key="match_id", on_change=_reset_query_scope,
-        format_func=lambda value: f"{workspace.match(value).home_team_name} vs {workspace.match(value).away_team_name} · {workspace.match(value).match_date:%d %b %Y}",
+        format_func=lambda value: _match_label(workspace.match(value)),
     )
+    teams = workspace.teams(match_id)
+    input_slot = st.container()
+    example_slot = st.container()
+    with st.expander("Search options"):
+        entry = st.radio("Query input", ["Natural language", "Manual"], horizontal=True,
+                         key="query_mode", on_change=_reset_query_scope)
+        if entry == "Manual":
+            st.caption("Zones use the acting team's attacking view. Pass includes incomplete passes.")
+    with input_slot:
+        if entry == "Manual":
+            draft = _filter_form(teams, prefix="", label="Search sequences")
+        else:
+            parsed = _question_panel(teams, mode)
+    if entry == "Natural language" and mode == "mock":
+        with example_slot, st.expander("Try an example"):
+            st.selectbox("Example question", list(offline_examples(tuple(teams.values()))), index=None,
+                         placeholder="Choose an example", key="nl_example", on_change=_select_example)
 
-teams = workspace.teams(match_id)
-submitted = False
-if entry == "Manual":
-    with st.sidebar:
-        step_count, use_time_limit = _shape("")
-        with st.form("search_form"):
-            team_id, draft_steps, seconds = _condition_fields(teams, step_count, use_time_limit, prefix="")
-            submitted = st.form_submit_button("Search sequences", type="primary", width="stretch")
-else:
-    with st.container(border=True, key="language_panel"):
-        parsed = _question_panel(teams)
-        if parsed is not None:
-            st.subheader("Review conditions")
-            review_line = st.empty()
-            with st.expander("Edit conditions"):
-                step_count, use_time_limit = _shape("nl_")
-                team_id, draft_steps, seconds = _condition_fields(teams, step_count, use_time_limit, prefix="nl_")
-            with st.expander("Original interpretation"):
-                st.json({"question": st.session_state["nl_parsed_question"], "query": parsed.to_dict()})
-            try:
-                draft = _draft_query(team_id, draft_steps, seconds, use_time_limit)
-                reviewed = validate_query(draft, frozenset(teams))
-                review_line.write(_criteria(reviewed, teams))
-                submitted = st.button("Confirm and search", key="nl_confirm", type="primary")
-            except QueryValidationError as exc:
-                review_line.error(f"Review the edited conditions: {exc}")
-
-with st.sidebar:
-    with st.expander("How matching works"):
-        st.caption("Pass includes incomplete passes. Zones use the executing team's attacking view: left 0≤y<32, center 32≤y<48, right 48≤y≤80. All steps share an official group; intervening events, including opponents, remain visible.")
-    st.html(f'''<div class="sidebar-data"><div class="sidebar-note-label">CURRENT DATASET</div><div class="data-count"><strong>{len(workspace.matches):02d}</strong><span>real matches</span></div><p>StatsBomb Open Data<br>One selected match per search</p></div>''')
-
-search_error = None
 match = workspace.match(match_id)
 active = st.session_state.get("active_search")
+filter_caption = None
+if entry == "Natural language" and (parsed is not None or active is not None):
+    with st.expander("Adjust filters"):
+        filter_caption = st.empty()
+        draft = _filter_form(teams, prefix="nl_", label="Apply filters")
+
+search_error = None
 try:
-    if submitted:
+    if parsed is not None or draft is not None:
         _clear_search()
-        raw_query = _draft_query(team_id, draft_steps, seconds, use_time_limit)
+        raw_query = parsed.to_dict() if parsed is not None else _draft_query(*draft)
         st.session_state["active_search"] = workspace.search(match_id, raw_query)
     elif active is not None and active.match is not match:
         # A restored session can hold results from the previous in-memory snapshot.
@@ -358,17 +327,16 @@ except QueryValidationError as exc:
     search_error = str(exc)
 
 active = st.session_state.get("active_search")
-with summary_slot:
-    _match_summary(match, active)
 if active is None:
     if search_error:
         st.error(f"Please review the query: {search_error}")
-    if entry == "Manual":
-        st.html('''<section class="query-empty"><div class="query-kicker">YOUR MATCH. YOUR PATTERN.</div><h2>Find a sequence worth reviewing.</h2><p>Choose a match, team and ordered actions in the query panel, then select <strong>Search sequences</strong>.</p><div class="query-flow"><span>01 &nbsp; Select a match</span><i>→</i><span>02 &nbsp; Define the pattern</span><i>→</i><span>03 &nbsp; Review the evidence</span></div><p class="query-hint">You can search 1–5 steps using passes, carries and shots. On narrow screens, open the query panel with the top-left arrow.</p></section>''')
     _footer(workspace)
     st.stop()
 
-st.caption(f"Submitted query: {_criteria(active.query, workspace.teams(active.match.match_id))}")
+if filter_caption is not None:
+    filter_caption.caption("Applied filters · " + _criteria(active.query, teams))
+count = active.summary.result_count
+st.subheader(f"{count} matching {'sequence' if count == 1 else 'sequences'}")
 if not active.response.results:
     st.info("No matching sequences. Try fewer steps, another zone, or a longer time limit, then search again.")
     _search_summary(active)
@@ -398,16 +366,12 @@ except (ReplayError, PitchError) as exc:
 render_replay(timeline, key=f"event-replay-{timeline['timeline_id']}")
 _search_summary(active)
 
-info, html_export, json_export = st.columns([5, 1.3, 1.3], vertical_alignment="center")
-with info:
-    st.html('<div class="evidence-heading"><h2>Sequence evidence</h2></div>')
-with html_export:
-    st.download_button("Export replay HTML", replay_html(timeline), file_name=f"replay-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.html", mime="text/html", on_click="ignore", width="stretch")
-with json_export:
+with st.expander("Evidence and exports"):
+    html_export, json_export = st.columns(2)
     evidence = {"match_id": match_id, "query": active.query.to_dict(), "summary": active.summary.to_dict(), "result": hit.to_dict(), "replay": timeline, "diagram": diagram.to_dict()}
-    st.download_button("Download evidence JSON", json.dumps(evidence, ensure_ascii=False, indent=2), file_name=f"evidence-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.json", mime="application/json", on_click="ignore", width="stretch")
+    html_export.download_button("Export replay HTML", replay_html(timeline), file_name=f"replay-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.html", mime="text/html", on_click="ignore", width="stretch")
+    json_export.download_button("Download evidence JSON", json.dumps(evidence, ensure_ascii=False, indent=2), file_name=f"evidence-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.json", mime="application/json", on_click="ignore", width="stretch")
 
-with st.expander("Event evidence and query details"):
     matched_tab, events_tab, query_tab, raw_tab = st.tabs(["Matched steps", "All source events", "Search query", "Full evidence JSON"])
     with matched_tab:
         st.dataframe([
@@ -431,12 +395,11 @@ with st.expander("Event evidence and query details"):
     with raw_tab:
         st.json({"match_id": active.match.match_id, "query": active.query.to_dict(), "result": hit.to_dict()})
 
-show_static = st.checkbox("Show static pitch diagram", key="show_static")
-if show_static:
-    try:
-        png = _static_png(timeline["timeline_id"], hit)
-        st.image(png, caption="Recorded action endpoints only; separate events are not connected.", width="stretch")
-        st.download_button("Download static PNG", png, file_name=f"pitch-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.png", mime="image/png", on_click="ignore")
-    except (OSError, PitchError, ValueError) as exc:
-        st.error(f"Unable to draw the static diagram: {exc}")
+    if st.checkbox("Show static pitch diagram", key="show_static"):
+        try:
+            png = _static_png(timeline["timeline_id"], hit)
+            st.image(png, caption="Arrows join the recorded start and end of each action.", width="stretch")
+            st.download_button("Download static PNG", png, file_name=f"pitch-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.png", mime="image/png", on_click="ignore")
+        except (OSError, PitchError, ValueError) as exc:
+            st.error(f"Unable to draw the static diagram: {exc}")
 _footer(workspace)
