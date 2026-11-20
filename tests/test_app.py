@@ -124,6 +124,11 @@ def app(app_database, monkeypatch):
     return at
 
 
+@pytest.fixture
+def manual_app(app):
+    return app.radio(key="query_mode").set_value("Manual").run()
+
+
 def _submit(app):
     next(button for button in app.button if button.label == "Search sequences").click().run()
     assert not app.exception
@@ -148,11 +153,14 @@ def test_initial_page_waits_for_explicit_search_and_uses_english_controls(app):
     assert not _downloads(app)
     assert not any(element.key == "selected_result" for element in app.selectbox)
     labels = [element.label for elements in (app.selectbox, app.checkbox, app.button, app.number_input) for element in elements]
-    assert "Search sequences" in labels
+    assert app.radio(key="query_mode").value == "Natural language"
+    assert "Search" in labels
+    assert not any("Number of steps" == label for label in labels)
     assert not any("\u4e00" <= character <= "\u9fff" for label in labels for character in label)
 
 
-def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(app):
+def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(manual_app):
+    app = manual_app
     app.selectbox(key="match_id").set_value(9001).run()
     search = _submit(app)
     assert search.match.match_id == 9001
@@ -166,7 +174,8 @@ def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(app):
     assert len(_downloads(app)) >= 2
 
 
-def test_empty_search_replaces_previous_results_and_removes_exports(app):
+def test_empty_search_replaces_previous_results_and_removes_exports(manual_app):
+    app = manual_app
     assert _submit(app).response.results
     app.selectbox(key="action_0").set_value("shot")
     app.selectbox(key="action_1").set_value("shot")
@@ -178,7 +187,8 @@ def test_empty_search_replaces_previous_results_and_removes_exports(app):
     assert not app.json or not any("\"result\":" in element.value for element in app.json)
 
 
-def test_changing_match_clears_results_and_limits_teams_to_selected_match(app):
+def test_changing_match_clears_results_and_limits_teams_to_selected_match(manual_app):
+    app = manual_app
     _submit(app)
     app.selectbox(key="match_id").set_value(9002).run()
     assert not app.exception
@@ -195,7 +205,8 @@ def test_changing_match_clears_results_and_limits_teams_to_selected_match(app):
     assert [(result.match.match_id, result.target_team_id, result.matched_indices) for result in search.response.results] == [(9002, 789, (3,))]
 
 
-def test_changing_selected_result_updates_evidence(app):
+def test_changing_selected_result_updates_evidence(manual_app):
+    app = manual_app
     search = _submit(app)
     first, second = search.response.results
     assert _displayed_evidence(app)["matched_indices"] == list(first.matched_indices)
@@ -206,7 +217,8 @@ def test_changing_selected_result_updates_evidence(app):
     assert app.session_state["active_search"].query == search.query
 
 
-def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(app):
+def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(manual_app):
+    app = manual_app
     search = _submit(app)
     app.selectbox(key="action_0").set_value("shot").run()
     assert not app.exception
@@ -219,7 +231,8 @@ def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(app):
     assert _submit(app).response.results == ()
 
 
-def test_zone_filter_uses_selected_start_or_end_coordinate(app):
+def test_zone_filter_uses_selected_start_or_end_coordinate(manual_app):
+    app = manual_app
     app.selectbox(key="step_count").set_value(1).run()
     app.selectbox(key="action_0").set_value("pass")
     app.selectbox(key="zone_0").set_value("left_channel")
@@ -233,7 +246,8 @@ def test_zone_filter_uses_selected_start_or_end_coordinate(app):
     assert search.response.results == ()
 
 
-def test_zero_time_limit_is_not_treated_as_unlimited(app):
+def test_zero_time_limit_is_not_treated_as_unlimited(manual_app):
+    app = manual_app
     app.number_input(key="time_limit_seconds").set_value(0)
     search = _submit(app)
     assert search.query.max_duration_ms == 0
@@ -246,7 +260,8 @@ def test_zero_time_limit_is_not_treated_as_unlimited(app):
     assert len(search.response.results) == 2
 
 
-def test_changing_step_count_clears_results_instead_of_reusing_old_query(app):
+def test_changing_step_count_clears_results_instead_of_reusing_old_query(manual_app):
+    app = manual_app
     _submit(app)
     app.selectbox(key="step_count").set_value(1).run()
     assert not app.exception
@@ -267,14 +282,16 @@ def test_missing_database_is_reported_without_creating_a_database(tmp_path, monk
     assert not _downloads(app)
 
 
-def _parse_example(app, question):
+def _search_example(app, question):
     app.selectbox(key="nl_example").set_value(question).run()
     assert app.text_area(key="nl_question").value == question
-    app.button(key="nl_preview").click().run()
+    assert app.session_state["active_search"] is None
+    app.button(key="nl_search").click().run()
     assert not app.exception
 
 
-def test_natural_preview_edits_and_confirmation_use_the_same_real_search(app, monkeypatch):
+def test_one_natural_search_matches_manual_and_optional_filters_search_locally(manual_app, monkeypatch):
+    app = manual_app
     app.selectbox(key="step_count").set_value(2).run()
     app.selectbox(key="action_0").set_value("pass_or_carry")
     app.selectbox(key="zone_0").set_value("right_channel")
@@ -291,52 +308,45 @@ def test_natural_preview_edits_and_confirmation_use_the_same_real_search(app, mo
     monkeypatch.setattr(MockModelClient, "propose", record)
     app.radio(key="query_mode").set_value("Natural language").run()
     example = next(iter(offline_examples(("Argentina", "France"))))
-    _parse_example(app, example)
-    assert app.session_state["active_search"] is None and not _downloads(app)
-    assert app.session_state["nl_proposal"].query == manual.query
+    _search_example(app, example)
     assert app.selectbox(key="nl_zone_0").value == "right_channel"
-    app.button(key="nl_confirm").click().run()
-    assert not app.exception
     assert app.session_state["active_search"].response.to_dict() == manual.response.to_dict()
     assert _displayed_evidence(app)["span_events"][1]["team_name"] == "France"
-    # Change the window after a successful query. Original proposal stays inspectable.
-    app.number_input(key="nl_time_limit_seconds").set_value(0.0).run()
-    assert app.session_state["active_search"] is None and not _downloads(app)
-    app.button(key="nl_confirm").click().run()
+    app.selectbox(key="nl_step_count").set_value(3).run()
+    assert app.session_state["active_search"].response.to_dict() == manual.response.to_dict()
+    app.selectbox(key="nl_step_count").set_value(2).run()
+    app.number_input(key="nl_time_limit_seconds").set_value(0.0)
+    app.button(key="nl_submit_filters").click().run()
     edited = app.session_state["active_search"]
     assert edited.match.match_id == 9001 and edited.query.max_duration_ms == 0
     assert not edited.response.results and not _downloads(app)
-    assert app.session_state["nl_proposal"].query.max_duration_ms == 15000
+    assert any(b.key == "nl_submit_filters" for b in app.button)
     assert calls == [example]
 
 
-def test_changing_scope_or_question_discards_confirmable_proposal(app):
-    app.radio(key="query_mode").set_value("Natural language").run()
-    _parse_example(app, "Show shots by either team.")
+def test_match_change_and_non_ready_questions_clear_stale_results(app):
+    _search_example(app, "Show shots by either team.")
     assert app.selectbox(key="nl_team_id").value is None
     assert app.checkbox(key="nl_use_time_limit").value is False
-    app.button(key="nl_confirm").click().run()
     assert {hit.target_team_id for hit in app.session_state["active_search"].response.results} == {779, 771}
-    app.text_area(key="nl_question").set_value("Find dangerous attacks.").run()
+    app.text_area(key="nl_question").set_value("Find dangerous attacks.")
     assert app.selectbox(key="nl_example").value is None
-    assert not any(b.key == "nl_confirm" for b in app.button) and not _downloads(app)
-    app.button(key="nl_preview").click().run()
+    app.button(key="nl_search").click().run()
+    assert app.session_state["active_search"] is None and not _downloads(app)
     assert app.info and "clarify" in app.info[0].value
-    _parse_example(app, "Show how the formation of all 22 players changed.")
-    assert app.warning and not any(b.key == "nl_confirm" for b in app.button)
-    _parse_example(app, "Show shots by either team.")
+    _search_example(app, "Show how the formation of all 22 players changed.")
+    assert app.warning and not any(b.key == "nl_submit_filters" for b in app.button)
+    _search_example(app, "Show shots by either team.")
     app.selectbox(key="match_id").set_value(9002).run()
     assert app.text_area(key="nl_question").value == ""
     assert app.session_state["active_search"] is None
-    assert not any(b.key == "nl_confirm" for b in app.button)
+    assert not any(b.key == "nl_submit_filters" for b in app.button)
     assert any("Poland" in example for example in app.selectbox(key="nl_example").options)
 
 
 def test_source_reload_restores_selected_sequence_with_current_pitch_points(app, monkeypatch):
-    app.radio(key="query_mode").set_value("Natural language").run()
     question = next(iter(offline_examples(("Argentina", "France"))))
-    _parse_example(app, question)
-    app.button(key="nl_confirm").click().run()
+    _search_example(app, question)
     previous = app.session_state["active_search"]
     selected = previous.response.results[1]
     app.selectbox(key="selected_result").set_value(selected.key).run()
@@ -362,17 +372,15 @@ def test_source_reload_restores_selected_sequence_with_current_pitch_points(app,
 
 
 def test_parser_failure_and_missing_credentials_leave_manual_search_available(app, monkeypatch):
-    app.radio(key="query_mode").set_value("Natural language").run()
-    _parse_example(app, "Show shots by either team.")
-    app.button(key="nl_confirm").click().run()
+    _search_example(app, "Show shots by either team.")
 
     def timeout(self, question, team_names):
         raise InterpretationError("The model request timed out.")
 
     monkeypatch.setattr(MockModelClient, "propose", timeout)
-    app.button(key="nl_preview").click().run()
+    app.button(key="nl_search").click().run()
     assert app.error and "timed out" in app.error[0].value
-    assert not _downloads(app) and not any(b.key == "nl_confirm" for b in app.button)
+    assert not _downloads(app) and not any(b.key == "nl_submit_filters" for b in app.button)
     monkeypatch.setenv("FOOTBALL_AI_MODE", "openai")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     app.run()
@@ -381,7 +389,7 @@ def test_parser_failure_and_missing_credentials_leave_manual_search_available(ap
     assert len(_submit(app).response.results) == 2
 
 
-def test_live_mode_uses_mocked_http_only_on_preview(app, monkeypatch):
+def test_live_mode_uses_mocked_http_only_on_question_submission(app, monkeypatch):
     requests = []
 
     def respond(request):
@@ -401,12 +409,12 @@ def test_live_mode_uses_mocked_http_only_on_preview(app, monkeypatch):
                         lambda key, model: OpenAIModelClient(key, model, transport=transport))
     app.radio(key="query_mode").set_value("Natural language").run()
     question = "Find French shots starting on the left."
-    app.text_area(key="nl_question").set_value(question).run()
+    app.text_area(key="nl_question").set_value(question)
     assert not requests and not any(s.key == "nl_example" for s in app.selectbox)
-    app.button(key="nl_preview").click().run()
+    app.button(key="nl_search").click().run()
     assert json.loads(requests[0]["input"])["question"] == question
-    assert app.session_state["active_search"] is None
-    app.button(key="nl_confirm").click().run()
     assert not app.exception and len(requests) == 1
     active = app.session_state["active_search"]
     assert active.query.team_id == 771 and [hit.matched_indices for hit in active.response.results] == [(8,)]
+    app.button(key="nl_submit_filters").click().run()
+    assert not app.exception and len(requests) == 1

@@ -1,11 +1,11 @@
-# Manual search workspace contract
+# Match search workspace contract
 
-The Streamlit application in `app.py` provides an English manual query builder,
-match-scoped sequence search, event evidence, an event-based replay, and an
-optional static pitch diagram. It uses the existing query validator, index,
-matcher, result formatter, and renderers. This page documents the manual input.
-The [natural-language input](../README.md#ask-a-question-about-a-match) feeds
-the same search after the user reviews and confirms its proposed conditions.
+The Streamlit application in `app.py` provides question-first search for a
+selected match, an event-based replay, and optional evidence and exports. The
+main panel pairs the match selector with the question input. **Search** validates
+the interpreted conditions and retrieves the real match sequences in one step.
+Manual input and filter adjustments use the same validator, index, matcher,
+result formatter, and renderers. [Natural-language setup](../README.md#ask-a-question-about-a-match)
 
 ## Dataset and match scope
 
@@ -28,15 +28,25 @@ messages. Choosing **Either team** submits `team_id: null`: each returned
 sequence still uses one actual executing team for all matched steps. It does
 not combine one team's pass with another team's shot.
 
-## Manual query controls
+## Search controls
 
-The form supports an ordered sequence of one to five steps. Each step selects:
+**Natural language** is the default under **Search options**. In offline mode,
+**Try an example** offers prewritten questions. In live mode, submitting a
+question sends it to the configured parser. The app displays its clarification
+or validation feedback when it cannot run the search.
 
-- **Action:** Pass, Carry, Shot, or Pass or carry. Pass includes incomplete
-  passes; completion is not an additional filter.
-- **Zone:** Any location, Left channel, Center channel, or Right channel.
-- **Point:** Start or End, applied only when a zone is selected. Any location
-  normalizes both `zone` and `point` to `null`.
+Choose **Manual** under **Search options** to enter conditions directly. After
+a question search, **Adjust filters** lets you revise the interpreted conditions.
+**Apply filters** validates and searches locally.
+
+The query controls support an ordered sequence of one to five steps. Each
+step has an action, zone, and point.
+
+- **Action** can be Pass, Carry, Shot, or Pass or carry. Pass includes incomplete
+  passes.
+- **Zone** can be Any location, Left channel, Center channel, or Right channel.
+- **Point** selects the Start or End of the action when a zone is selected.
+  Any location normalizes both `zone` and `point` to `null`.
 
 Zones use the executing team's attacking coordinate view: left is
 `0 ≤ y < 32`, center is `32 ≤ y < 48`, and right is `48 ≤ y ≤ 80`.
@@ -97,16 +107,17 @@ players, frames, or all events in the match.
 
 ## Drafts, active results, and selection
 
-The form's team, actions, zones, points, and seconds are drafts until **Search
-sequences** is submitted. Existing results remain attached to the last
-submitted query, which is displayed explicitly. Changing a draft does not
-relabel existing results or exports.
+Typing in the question form preserves the last submitted results and their
+applied conditions. **Search** submits the question. **Search sequences**
+submits the manual form, and **Apply filters** submits revised conditions.
+Each submission replaces the active result.
 
-Changing the match, number of steps, or time-limit toggle immediately clears
-the active search, selected result, and static-diagram toggle. A changed
-database snapshot also clears them. Submission clears old result state before
-validation: an invalid query shows an error and leaves no earlier result active.
-Successful searches with no hits show their submitted query and summary.
+Changing the selected match or input mode clears the active search, selected
+result, and static-diagram toggle. A changed database snapshot also clears
+them. In manual mode, changing the step count or time-limit toggle also clears
+the active search. Submission clears the old result state before validation. A failed
+submission displays feedback. Successful searches with zero hits show the
+applied conditions and summary.
 
 Results are selected by the stable key
 `(match_id, period, official possession, target team_id)`, rather than by a
@@ -140,8 +151,10 @@ PNG bytes serve both the display and download button.
 
 ## Review and exports
 
-The selected result supports the existing replay controls and source-event
-selection. The optional static plot draws recorded matched-action endpoints
+Each successful search displays the result count. If it finds sequences, the
+page immediately lets the user select a result and play its event timeline.
+**Evidence and exports** contains the source evidence and downloads.
+The optional static plot draws recorded matched-action endpoints
 and individual action arrows, without connecting separate events. Opponent
 events remain in evidence rather than being overlaid in the target team's
 coordinate frame.

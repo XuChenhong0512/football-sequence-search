@@ -4,7 +4,7 @@ A tool for finding ordered soccer event sequences in real match data. Enter a qu
 
 ## Status
 
-The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines return equivalent event evidence. Both inputs in the Streamlit workspace search one selected match. Natural-language input opens an editable preview before a search can run. The default demo uses offline responses. The [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), [pitch](docs/pitch_contract.md), and [replay](docs/replay_contract.md) contracts define the behavior.
+The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines return equivalent event evidence. The Streamlit workspace starts with a question and searches one selected match. You can adjust the filters after a search or switch to manual input. The default demo uses offline responses. See the [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), [pitch](docs/pitch_contract.md), and [replay](docs/replay_contract.md) contracts.
 
 ## Install and check the project
 
@@ -17,7 +17,7 @@ uv run pytest -q
 uv run streamlit run app.py
 ~~~
 
-The last command starts the workspace with manual input and the offline language demo. Build the development database using the commands below before opening the page. Rebuild older schema-1 databases to preserve recorded action durations and intended pass recipients.
+The last command starts the workspace with the offline language demo. Build the development database using the commands below before opening the page. Rebuild older schema-1 databases to preserve recorded action durations and intended pass recipients.
 
 By default, the page reads `data/processed/dev.sqlite` relative to the repository. To use another compatible database, optionally set `FOOTBALL_DATABASE` when starting the page:
 
@@ -25,15 +25,15 @@ By default, the page reads `data/processed/dev.sqlite` relative to the repositor
 FOOTBALL_DATABASE=/path/to/another.sqlite uv run streamlit run app.py
 ~~~
 
-Opening the page selects the latest available match. Choose conditions and click **Search sequences** in manual mode, or follow the natural-language workflow below. A missing database produces setup instructions.
+Opening the page selects the latest available match. A missing database produces setup instructions.
 
 ## Ask a question about a match
 
-1. Select a match and switch **Query input** to **Natural language**. The default **Offline demo** offers five questions for that match. Three produce editable patterns, one asks for more detail, and one illustrates the limits of event data. Choose a listed question to try the demo without a key.
-2. Select **Preview conditions**. Read the acting team, ordered actions, pitch channels and time limit under **Review conditions**. Expand **Edit conditions** to correct any field. **Original interpretation** keeps the original question and validated proposal available for comparison.
-3. Select **Confirm and search** to run the reviewed conditions against the local database. The workspace shows the same results, event IDs, static diagrams and replays as a manual search. Changing the question or match clears the previous proposal and results. Editing the conditions clears the previous results until you confirm again.
+1. Select a match and enter a question in the main search panel. In **Offline demo**, open **Try an example** to use one of five prewritten questions without a key.
+2. Select **Search**. The app validates the interpreted conditions and searches the local match data. Successful searches show the result count. When results are available, select a sequence to replay it.
+3. Open **Adjust filters** if you want to change the team, actions, zones, or time limit. **Apply filters** reruns the search locally. Use **Evidence and exports** for the source events, static pitch diagram, and downloads.
 
-For Argentina vs France on 18 December 2022, the first example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Changing the limit to **0 seconds** returns zero. See the [verified examples and interface preview](reports/natural_language_validation.md).
+For Argentina vs France on 18 December 2022, the first example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Setting the limit to **0 seconds** and applying the filters returns zero. See the [verified examples](reports/natural_language_validation.md).
 
 ### Enable live questions when you have an API key
 
@@ -43,7 +43,7 @@ For questions beyond the five offline examples, copy `.env.example` to `.env` if
 uv run --env-file .env streamlit run app.py
 ~~~
 
-Only **Preview conditions** calls OpenAI. The request contains the question, the selected teams and their aliases, and the allowed query format. Editing, confirming, searching, and replaying run locally. Git ignores `.env`. The adapter has been exercised with simulated HTTP responses. Live interpretation accuracy still needs evaluation with a real key. [OpenAI key setup](https://developers.openai.com/api/docs/quickstart) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+Submitting a question with **Search** calls OpenAI in live mode. The request contains the question, the selected teams and their aliases, and the allowed query format. Match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. The adapter has been exercised with simulated HTTP responses. Live interpretation accuracy still needs evaluation with a real key. [OpenAI key setup](https://developers.openai.com/api/docs/quickstart) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
 ## Reproduce the development dataset
 
@@ -147,28 +147,26 @@ Data source: [StatsBomb Open Data](https://github.com/hudl/open-data). Follow it
 
 ## Search and review in the workspace
 
-After building the database, run `uv run streamlit run app.py`. **Manual** opens the query builder in the sidebar.
+After building the database, run `uv run streamlit run app.py`. Open **Search options** and choose **Manual** to enter your own conditions.
 
-1. Select one match. The initial selection is the latest available match; every search stays within that match. The dataset card reports all imported matches, not the search scope.
-2. Select one of that match's teams, or **Either team**, and define 1–5 ordered steps. Actions are **Pass**, **Carry**, **Shot**, and **Pass or carry**. Either team searches each actual executing team separately; one sequence never combines steps from both teams.
+1. Select a match. The initial selection is the latest available match, and every search uses the events of the selected match.
+2. Select a team or **Either team**, and define 1–5 ordered steps. Actions are **Pass**, **Carry**, **Shot**, and **Pass or carry**. **Either team** searches each team's sequences separately.
 3. For each step, choose **Any location** or a left, center, or right channel and whether to test the action's **Start** or **End**. The point selector has no effect for Any location. The matching help explains the executing-team perspective and that Pass includes incomplete passes.
 4. Set an optional nonnegative time limit in seconds. Zero is a real zero-second limit; unchecking **Limit sequence duration** removes the extra time bound. The limit measures the first-to-last matched event start times, not playback duration. The initial draft is Pass → Carry → Shot within 15 seconds.
-5. Click **Search sequences**. The page shows the submitted criteria and validated JSON, matching-sequence and searched-group counts, one-match coverage, per-period counts, and a table of all returned results. No matches is an explicit zero-result state with search coverage.
-6. Select a result to review its replay, matched-step reasons, UUIDs/indices, locations, outcomes, and every source event between matched steps, including opponents. Enable **Show static pitch diagram** to view and download a PNG. Download the selected replay as standalone HTML, or JSON containing the match scope, submitted query, summary, source result, replay, and diagram evidence.
+5. Click **Search sequences** to see the result count and, when available, the sequence selector and replay. Search details include the submitted conditions, searched-group count, period counts, and a table of results.
+6. Select a sequence and open **Evidence and exports** to review matched-step reasons, UUIDs and indices, locations, outcomes, and every source event between matched steps. Enable **Show static pitch diagram** to view and download a PNG. You can also download the replay as standalone HTML or download its evidence JSON.
 
 The shared validator and indexed verifier are reused through a match-scoped workspace service. It keeps complete official groups intact and lazily reuses an index for each searched match. One canonical chain is returned per official group and target team; this does not establish uninterrupted possession.
 
-In the manual form, results remain tied to the submitted query while you edit a draft. Changing the selected match, number of steps, or time-limit toggle clears prior results. Submitting a new query replaces them. Database replacement or a changed file identity also invalidates the loaded snapshot and active result. An empty search has no old player or downloads left on screen.
+Typing a new question keeps the prior search visible until you press **Search**. Changing the selected match or input mode clears prior results. A new submission or applying revised filters replaces them. Database replacement or a changed file identity also invalidates the loaded snapshot and active result. A search with zero matches shows that outcome.
 
 Replay controls include play/pause, restart, previous/next event, timeline selection, progress dragging, and 0.5×/1×/2× speed. The player uses the same pitch and timeline styling in standalone HTML exports; compact layouts stack them vertically.
 
 The website interface, notices, evidence table labels, and standalone playback controls are all in English.
 
-The workspace uses a night-stadium backdrop with floodlights, stands, grass and pitch markings, slate panels, and mint accents. Dark overlays keep labels readable. The image is a local decorative asset, served using the project's Streamlit configuration; its [source and generation notes](static/README.md) distinguish it from match data. The pitch retains its 3:2 coordinate aspect ratio. On narrow screens the sidebar starts closed and playback controls wrap within the card.
+The workspace uses a night-stadium backdrop with floodlights, stands, grass and pitch markings, slate panels, and mint accents. Dark overlays keep labels readable. The image is a local decorative asset, served using the project's Streamlit configuration. The pitch retains its 3:2 coordinate aspect ratio, and playback controls wrap on narrow screens. [Background source and generation notes](static/README.md)
 
-![Touchline manual query and five-step sequence replay](reports/manual_query_results.jpg)
-
-The [manual workspace contract](docs/manual_ui_contract.md) and [validation report](reports/manual_ui_validation.md) describe query state, scope, exports, automated checks, and inspected browser examples.
+The [workspace contract](docs/manual_ui_contract.md) describes query state, scope, and exports. The [manual workspace validation report](reports/manual_ui_validation.md) records earlier automated checks and browser examples.
 
 Players keep a color determined by their source ID. Passes and shots move the ball; carries move the player and ball together. Faded players show their last observed positions. Opponent actions and unsupported geometry use explicit transitions. Positions between recorded endpoints are illustrative interpolation, not measured tracking.
 
