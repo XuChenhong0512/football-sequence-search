@@ -20,7 +20,7 @@
 
 ## 2. 技术结构与模块边界
 
-项目使用 Python 3.12、uv、SQLite、pytest、Streamlit 和 Matplotlib。SQLite 保存规范化事件，检索比较全量扫描与“倒排索引筛候选 + 序列验证”。可选的 OpenAI Responses API 通过现有 HTTP 客户端调用，负责把自然语言翻译成候选查询条件。
+项目使用 Python 3.12、uv、SQLite、pytest、Streamlit 和 Matplotlib。SQLite 保存规范化事件，检索比较全量扫描与“倒排索引筛候选 + 序列验证”。OpenRouter 和 OpenAI 都可作为模型供应商，负责把自然语言翻译成候选查询条件。
 
 ~~~text
 StatsBomb 固定版本 JSON

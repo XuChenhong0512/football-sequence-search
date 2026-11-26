@@ -1,4 +1,4 @@
-"""Offline example responses and the opt-in OpenAI Responses API adapter."""
+"""Offline example responses and opt-in live model adapters."""
 
 from __future__ import annotations
 
@@ -15,13 +15,16 @@ from football_sequence_search.zones import ZONE_NAMES
 
 
 DEFAULT_MODEL = "gpt-5.4-mini-2026-03-17"
+DEFAULT_OPENROUTER_MODEL = "openai/gpt-4.1-mini"
 _INSTRUCTIONS = """Translate one football question into proposed search conditions for the selected match.
 Use the supplied team names and aliases. Copy the acting team's name or alias. Use null for an
 unspecified or either team. If a named team is unknown or the actor is ambiguous, request clarification.
 Return one to five ordered steps for one executing team within one official event group. Pass includes
 incomplete passes. A zone applies to the start or end of that particular action from the acting team's
-attacking view. Leave both zone and point null for an unconstrained action. 'From' means start, 'into'
-means end. Ask for clarification when a zone cannot be assigned. Preserve repetitions and action order.
+attacking view. An action without a spatial restriction has both zone and point null. For spatial
+wording, movement from a channel checks the start and movement to or into a channel checks the end.
+Event starts or ends mentioned only to define a time limit do not set a spatial point. Ask for
+clarification when a zone cannot be assigned. Preserve repetitions and action order.
 Convert an explicit first-to-last event-start limit to integer milliseconds (15 seconds is 15000).
 Use null for no stated limit. Zero is a limit. Never insert a time bound, action, or zone to fill a gap.
 For 'ready', return team, steps and max_duration_ms with reason null. For 'clarify' or 'unsupported',
@@ -35,17 +38,31 @@ def _object_schema(properties: dict) -> dict:
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
 
+_ACTION_SCHEMA = {"type": "string", "enum": list(ACTION_NAMES)}
+
 _SCHEMA = _object_schema({
     "status": {"type": "string", "enum": ["ready", "clarify", "unsupported"]},
     "team": {"type": ["string", "null"]},
-    "steps": {"type": "array", "maxItems": 5, "items": _object_schema({
-        "action": {"type": "string", "enum": list(ACTION_NAMES)},
-        "zone": {"type": ["string", "null"], "enum": [*ZONE_NAMES, None]},
-        "point": {"type": ["string", "null"], "enum": [*POINT_NAMES, None]},
-    })},
+    "steps": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {"anyOf": [
+            _object_schema({
+                "action": _ACTION_SCHEMA,
+                "zone": {"type": "null"},
+                "point": {"type": "null"},
+            }),
+            _object_schema({
+                "action": _ACTION_SCHEMA,
+                "zone": {"type": "string", "enum": list(ZONE_NAMES)},
+                "point": {"type": "string", "enum": list(POINT_NAMES)},
+            }),
+        ]},
+    },
     "max_duration_ms": {"type": ["integer", "null"]},
     "reason": {"type": ["string", "null"], "enum": [*CLARIFICATIONS, *UNSUPPORTED, None]},
 })
+_STRUCTURED_QUERY = {"name": "football_query", "strict": True, "schema": _SCHEMA}
 
 
 def _step(action: str, zone: str | None = None, point: str | None = None) -> dict:
@@ -87,6 +104,40 @@ class MockModelClient:
         raise InterpretationError("Offline demo uses the listed example questions. Choose an example or use Manual.")
 
 
+def _question_input(question: str, team_names: tuple[str, ...]) -> str:
+    return json.dumps({
+        "teams": [
+            {"name": name, "aliases": team_aliases(name, is_home=index == 0)}
+            for index, name in enumerate(team_names)
+        ],
+        "question": question,
+    }, ensure_ascii=False)
+
+
+def _post_json(
+    endpoint: str, api_key: str, payload: dict, transport: httpx.BaseTransport | None, *, service: str,
+) -> object:
+    try:
+        with httpx.Client(transport=transport, timeout=httpx.Timeout(20, connect=5)) as http:
+            response = http.post(endpoint, json=payload, headers={"Authorization": f"Bearer {api_key}"})
+    except httpx.TimeoutException as exc:
+        raise InterpretationError("The model request timed out. Try again or use Manual.") from exc
+    except httpx.RequestError as exc:
+        raise InterpretationError("The model service could not be reached. Try again or use Manual.") from exc
+    if response.status_code in (401, 403):
+        raise InterpretationError(f"{service} denied access. Check the server API key, permissions, and key limit.")
+    if response.status_code == 402:
+        raise InterpretationError(f"{service} reported a credit issue. Check available credits and the key limit.")
+    if response.status_code == 429:
+        raise InterpretationError(f"{service} reported a rate or quota limit. Try later or use Manual.")
+    if not response.is_success:
+        raise InterpretationError(f"The model service returned HTTP {response.status_code}. Use Manual or check the server configuration.")
+    try:
+        return response.json()
+    except (ValueError, RecursionError) as exc:
+        raise InterpretationError("The model service returned an unreadable response.") from exc
+
+
 class OpenAIModelClient:
     def __init__(self, api_key: str, model: str, *, transport: httpx.BaseTransport | None = None):
         self._api_key = api_key
@@ -97,36 +148,33 @@ class OpenAIModelClient:
         payload = {
             "model": self.model, "store": False, "max_output_tokens": 800,
             "instructions": _INSTRUCTIONS,
-            "input": json.dumps({
-                "teams": [
-                    {"name": name, "aliases": team_aliases(name, is_home=index == 0)}
-                    for index, name in enumerate(team_names)
-                ],
-                "question": question,
-            }, ensure_ascii=False),
-            "text": {"format": {"type": "json_schema", "name": "football_query", "strict": True, "schema": _SCHEMA}},
+            "input": _question_input(question, team_names),
+            "text": {"format": {"type": "json_schema", **_STRUCTURED_QUERY}},
         }
-        try:
-            with httpx.Client(transport=self._transport, timeout=httpx.Timeout(20, connect=5)) as http:
-                response = http.post(
-                    "https://api.openai.com/v1/responses", json=payload,
-                    headers={"Authorization": f"Bearer {self._api_key}"},
-                )
-        except httpx.TimeoutException as exc:
-            raise InterpretationError("The model request timed out. Try again or use Manual.") from exc
-        except httpx.RequestError as exc:
-            raise InterpretationError("The model service could not be reached. Try again or use Manual.") from exc
-        if response.status_code in (401, 403):
-            raise InterpretationError("OpenAI denied access. Check the server API key and model permissions.")
-        if response.status_code == 429:
-            raise InterpretationError("OpenAI reported a rate or quota limit. Try later or use Manual.")
-        if not response.is_success:
-            raise InterpretationError(f"The model service returned HTTP {response.status_code}. Use Manual or check the server configuration.")
-        try:
-            body = response.json()
-        except (ValueError, RecursionError) as exc:
-            raise InterpretationError("The model service returned an unreadable response.") from exc
+        body = _post_json("https://api.openai.com/v1/responses", self._api_key, payload, self._transport, service="OpenAI")
         return _response_text(body)
+
+
+class OpenRouterModelClient:
+    def __init__(self, api_key: str, model: str, *, transport: httpx.BaseTransport | None = None):
+        self._api_key = api_key
+        self.model = model
+        self._transport = transport
+
+    def propose(self, question: str, team_names: tuple[str, ...]) -> str:
+        payload = {
+            "model": self.model, "max_tokens": 800,
+            "messages": [
+                {"role": "system", "content": _INSTRUCTIONS},
+                {"role": "user", "content": _question_input(question, team_names)},
+            ],
+            "provider": {"require_parameters": True},
+            "response_format": {"type": "json_schema", "json_schema": _STRUCTURED_QUERY},
+        }
+        body = _post_json(
+            "https://openrouter.ai/api/v1/chat/completions", self._api_key, payload, self._transport, service="OpenRouter",
+        )
+        return _chat_response_text(body)
 
 
 def _response_text(body: object) -> str:
@@ -155,13 +203,37 @@ def _response_text(body: object) -> str:
     return texts[0]
 
 
+def _chat_response_text(body: object) -> str:
+    if not isinstance(body, dict) or body.get("error") is not None:
+        raise InterpretationError("OpenRouter could not complete the request. Try again or use Manual.")
+    choices = body.get("choices")
+    if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
+        raise InterpretationError("OpenRouter did not return a single proposal.")
+    choice = choices[0]
+    message = choice.get("message")
+    if not isinstance(message, dict) or message.get("role") != "assistant":
+        raise InterpretationError("OpenRouter returned an unexpected message.")
+    if message.get("refusal") or choice.get("finish_reason") == "content_filter":
+        raise InterpretationError("The model declined this question. Rephrase it or use Manual.")
+    if choice.get("finish_reason") != "stop":
+        raise InterpretationError("The model response was incomplete. Try rephrasing or use Manual.")
+    content = message.get("content")
+    if not isinstance(content, str) or not content.strip() or message.get("tool_calls"):
+        raise InterpretationError("OpenRouter returned no readable proposal.")
+    return content
+
+
 def configured_client(mode: str) -> ModelClient:
     if mode == "mock":
         return MockModelClient()
-    if mode != "openai":
-        raise InterpretationError("Set FOOTBALL_AI_MODE to mock or openai on the server, or use Manual.")
-    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if mode == "openai":
+        key_name, default_model, client_type = "OPENAI_API_KEY", DEFAULT_MODEL, OpenAIModelClient
+    elif mode == "openrouter":
+        key_name, default_model, client_type = "OPENROUTER_API_KEY", DEFAULT_OPENROUTER_MODEL, OpenRouterModelClient
+    else:
+        raise InterpretationError("Set FOOTBALL_AI_MODE to mock, openai, or openrouter on the server, or use Manual.")
+    api_key = os.environ.get(key_name, "").strip()
     if not api_key:
-        raise InterpretationError("Live parsing needs OPENAI_API_KEY on the server. Use mock mode for examples or choose Manual.")
-    model = os.environ.get("FOOTBALL_AI_MODEL", "").strip() or DEFAULT_MODEL
-    return OpenAIModelClient(api_key, model)
+        raise InterpretationError(f"Live parsing needs {key_name} on the server. Use mock mode for examples or choose Manual.")
+    model = os.environ.get("FOOTBALL_AI_MODEL", "").strip() or default_model
+    return client_type(api_key, model)
