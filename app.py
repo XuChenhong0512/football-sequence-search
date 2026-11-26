@@ -140,7 +140,8 @@ def _question_panel(teams: dict[int, str], mode: str) -> PatternQuery | None:
     if mode == "mock":
         st.caption("Offline demo · Try an example or open Search options for manual filters.")
     else:
-        st.caption("Search sends your question to OpenAI for interpretation.")
+        service = "OpenRouter" if mode == "openrouter" else "OpenAI"
+        st.caption(f"Search sends your question to {service} for interpretation.")
     with st.form("question_form", border=False):
         question = st.text_area("Your question", placeholder="Find a pass or carry from the right followed by a shot",
                                 height=80, key="nl_question", max_chars=MAX_QUESTION_CHARS)

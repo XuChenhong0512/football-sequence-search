@@ -37,13 +37,17 @@ For Argentina vs France on 18 December 2022, the first example asks for an Argen
 
 ### Enable live questions when you have an API key
 
-For questions beyond the five offline examples, copy `.env.example` to `.env` if you do not already have a local configuration. Set `FOOTBALL_AI_MODE=openai` and put your key in `OPENAI_API_KEY` in that local file. The optional `FOOTBALL_AI_MODEL` setting selects a Responses-compatible model with Structured Outputs support. Then restart Streamlit from the repository root.
+For questions beyond the five offline examples, copy `.env.example` to `.env` if you do not already have a local configuration. In OpenRouter, create a key under **API Keys**. Set `FOOTBALL_AI_MODE=openrouter` and enter the key as `OPENROUTER_API_KEY` in your local `.env`. OpenRouter defaults to `openai/gpt-4.1-mini`. You can set `FOOTBALL_AI_MODEL` to another OpenRouter model that supports Structured Outputs. [OpenRouter API Keys](https://openrouter.ai/settings/keys) · [Structured Outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
+
+To use the OpenAI Responses API directly, use `FOOTBALL_AI_MODE=openai` with `OPENAI_API_KEY` and leave `FOOTBALL_AI_MODEL` empty to use that provider's default.
+
+Restart Streamlit from the repository root.
 
 ~~~bash
-uv run --env-file .env streamlit run app.py
+uv run --env-file .env streamlit run app.py --server.address 127.0.0.1
 ~~~
 
-Submitting a question with **Search** calls OpenAI in live mode. The request contains the question, the selected teams and their aliases, and the allowed query format. Match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. The adapter has been exercised with simulated HTTP responses. Live interpretation accuracy still needs evaluation with a real key. [OpenAI key setup](https://developers.openai.com/api/docs/quickstart) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+In live mode, clicking **Search** sends the question, the selected teams and their aliases, and the query format to the selected provider. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses. Live interpretation accuracy still needs evaluation with a real key.
 
 ## Reproduce the development dataset
 

@@ -17,7 +17,7 @@ from streamlit.testing.v1 import AppTest
 
 from football_sequence_search.ai_parser import InterpretationError
 from football_sequence_search import model_client
-from football_sequence_search.model_client import MockModelClient, OpenAIModelClient, offline_examples
+from football_sequence_search.model_client import MockModelClient, OpenAIModelClient, OpenRouterModelClient, offline_examples
 from football_sequence_search.source import load_manifest
 from football_sequence_search.storage import build_database
 
@@ -389,32 +389,45 @@ def test_parser_failure_and_missing_credentials_leave_manual_search_available(ap
     assert len(_submit(app).response.results) == 2
 
 
-def test_live_mode_uses_mocked_http_only_on_question_submission(app, monkeypatch):
+@pytest.mark.parametrize(("mode", "key_name", "client_type"), [
+    ("openai", "OPENAI_API_KEY", OpenAIModelClient),
+    ("openrouter", "OPENROUTER_API_KEY", OpenRouterModelClient),
+])
+def test_live_mode_uses_mocked_http_only_on_question_submission(app, monkeypatch, mode, key_name, client_type):
     requests = []
 
     def respond(request):
-        requests.append(json.loads(request.content))
+        body = json.loads(request.content)
+        question_payload = body["input"] if mode == "openai" else body["messages"][1]["content"]
+        requests.append(json.loads(question_payload))
         proposal = {
-            "status": "ready", "team": "France", "steps": [{"action": "shot", "zone": "left_channel", "point": "start"}],
+            "status": "ready", "team": "法国", "steps": [{"action": "shot", "zone": "left_channel", "point": "start"}],
             "max_duration_ms": None, "reason": None,
         }
+        content = json.dumps(proposal)
+        if mode == "openrouter":
+            return httpx.Response(200, json={"choices": [{
+                "finish_reason": "stop", "message": {"role": "assistant", "content": content},
+            }]})
         return httpx.Response(200, json={"status": "completed", "output": [{
-            "type": "message", "role": "assistant", "content": [{"type": "output_text", "text": json.dumps(proposal)}],
+            "type": "message", "role": "assistant", "content": [{"type": "output_text", "text": content}],
         }]})
 
     transport = httpx.MockTransport(respond)
-    monkeypatch.setenv("FOOTBALL_AI_MODE", "openai")
-    monkeypatch.setenv("OPENAI_API_KEY", "offline-test-only")
-    monkeypatch.setattr(model_client, "OpenAIModelClient",
-                        lambda key, model: OpenAIModelClient(key, model, transport=transport))
+    monkeypatch.setenv("FOOTBALL_AI_MODE", mode)
+    monkeypatch.setenv(key_name, "offline-test-only")
+    monkeypatch.setattr(model_client, client_type.__name__,
+                        lambda key, model: client_type(key, model, transport=transport))
     app.radio(key="query_mode").set_value("Natural language").run()
-    question = "Find French shots starting on the left."
+    question = "找法国从左路起脚的射门。"
     app.text_area(key="nl_question").set_value(question)
     assert not requests and not any(s.key == "nl_example" for s in app.selectbox)
     app.button(key="nl_search").click().run()
-    assert json.loads(requests[0]["input"])["question"] == question
     assert not app.exception and len(requests) == 1
+    assert requests[0]["question"] == question
     active = app.session_state["active_search"]
     assert active.query.team_id == 771 and [hit.matched_indices for hit in active.response.results] == [(8,)]
+    app.selectbox(key="nl_zone_0").set_value("right_channel")
     app.button(key="nl_submit_filters").click().run()
     assert not app.exception and len(requests) == 1
+    assert app.session_state["active_search"].response.results == ()

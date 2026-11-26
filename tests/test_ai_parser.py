@@ -7,7 +7,8 @@ import pytest
 
 from football_sequence_search.ai_parser import InterpretationError, interpret_question
 from football_sequence_search.model_client import (
-    DEFAULT_MODEL, MockModelClient, OpenAIModelClient, configured_client, offline_examples,
+    DEFAULT_MODEL, DEFAULT_OPENROUTER_MODEL, MockModelClient, OpenAIModelClient,
+    OpenRouterModelClient, configured_client, offline_examples,
 )
 
 
@@ -75,6 +76,16 @@ def test_malformed_or_out_of_contract_proposals_never_become_queries(value):
         interpret(value)
 
 
+def test_shot_without_zone_rejects_a_point_after_a_zoned_pass():
+    steps = [
+        {"action": "pass", "zone": "left_channel", "point": "end"},
+        dict(SHOT, point="start"),
+    ]
+    proposal = ready(team="France", steps=steps, max_duration_ms=8000)
+    with pytest.raises(InterpretationError, match="must be null when zone is null"):
+        interpret(proposal, "Find passes by France into the left channel followed by a shot within 8 seconds.")
+
+
 @pytest.mark.parametrize("text", ["not JSON", "null", '{"status":"ready","status":"clarify"}', '[]'])
 def test_invalid_json_shape(text):
     with pytest.raises(InterpretationError):
@@ -102,6 +113,23 @@ def test_mock_sets_clarification_and_unsupported_apart_from_unlisted_questions(m
         configured_client("openai")
     with pytest.raises(InterpretationError, match="FOOTBALL_AI_MODE"):
         configured_client("typo")
+
+
+def test_openrouter_requires_its_own_key_and_selects_its_model(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-openai")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("FOOTBALL_AI_MODEL", raising=False)
+    with pytest.raises(InterpretationError, match="OPENROUTER_API_KEY"):
+        configured_client("openrouter")
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "offline-openrouter")
+    monkeypatch.delenv("OPENAI_API_KEY")
+    with pytest.raises(InterpretationError, match="OPENAI_API_KEY"):
+        configured_client("openai")
+    client = configured_client("openrouter")
+    assert isinstance(client, OpenRouterModelClient) and client.model == DEFAULT_OPENROUTER_MODEL
+    monkeypatch.setenv("FOOTBALL_AI_MODEL", "test/alternate-model")
+    assert configured_client("openrouter").model == "test/alternate-model"
 
 
 def response_body(part):
@@ -157,3 +185,72 @@ def test_openai_timeout_is_recoverable():
     client = OpenAIModelClient("offline-test-only", DEFAULT_MODEL, transport=httpx.MockTransport(delayed))
     with pytest.raises(InterpretationError, match="timed out"):
         interpret_question("Show shots.", TEAMS, client)
+
+
+def _chat_body(proposal, *, finish_reason="stop"):
+    return {"choices": [{
+        "finish_reason": finish_reason,
+        "message": {"role": "assistant", "content": json.dumps(proposal)},
+    }]}
+
+
+def test_openrouter_request_schema_and_chinese_query_on_mock_transport():
+    question = "找法国把球传到左路后射门的回合，从传球开始到射门开始最多 8 秒。"
+    steps = [{"action": "pass", "zone": "left_channel", "point": "end"}, SHOT]
+    proposal = ready(team="法国", steps=steps, max_duration_ms=8000)
+
+    def handler(request):
+        assert str(request.url) == "https://openrouter.ai/api/v1/chat/completions"
+        assert request.headers["Authorization"] == "Bearer offline-openrouter"
+        body = json.loads(request.content)
+        assert body["model"] == DEFAULT_OPENROUTER_MODEL
+        assert body["provider"]["require_parameters"] is True
+        response_format = body["response_format"]
+        assert response_format["type"] == "json_schema"
+        schema = response_format["json_schema"]
+        assert schema["strict"] is True
+        assert schema["schema"]["additionalProperties"] is False
+        assert set(schema["schema"]["required"]) == set(proposal)
+
+        step_schemas = schema["schema"]["properties"]["steps"]["items"]["anyOf"]
+        assert len(step_schemas) == 2
+        for step_schema in step_schemas:
+            assert step_schema["type"] == "object" and step_schema["additionalProperties"] is False
+            assert set(step_schema["required"]) == {"action", "zone", "point"}
+        fields = {step["properties"]["zone"]["type"]: step["properties"] for step in step_schemas}
+        assert set(fields) == {"null", "string"}
+        assert fields["null"]["zone"] == fields["null"]["point"] == {"type": "null"}
+        assert fields["string"]["zone"] == {
+            "type": "string", "enum": ["left_channel", "center_channel", "right_channel"],
+        }
+        assert fields["string"]["point"] == {"type": "string", "enum": ["start", "end"]}
+        assert fields["null"]["action"] == fields["string"]["action"]
+
+        instructions, input_message = body["messages"]
+        assert instructions["role"] == "system" and input_message["role"] == "user"
+        scope = json.loads(input_message["content"])
+        assert set(scope) == {"question", "teams"} and scope["question"] == question
+        assert [team["name"] for team in scope["teams"]] == list(TEAMS.values())
+        assert "法国" in scope["teams"][1]["aliases"]
+        return httpx.Response(200, json=_chat_body(proposal))
+
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(handler))
+    result = interpret_question(question, TEAMS, client)
+    assert result.status == "ready"
+    assert result.query.to_dict() == {
+        "team_id": 771, "steps": steps, "max_duration_ms": 8000, "same_official_possession": True,
+    }
+
+
+@pytest.mark.parametrize(("status", "body", "message"), [
+    (402, {"error": {"message": "private provider details"}}, "credit"),
+    (200, {**_chat_body(ready()), "error": {"message": "private provider details"}}, "could not complete"),
+    (200, _chat_body(ready(team="private provider details"), finish_reason="length"), "incomplete"),
+])
+def test_openrouter_rejects_failed_or_truncated_proposals_without_echo(status, body, message):
+    transport = httpx.MockTransport(lambda request: httpx.Response(status, json=body))
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL, transport=transport)
+    with pytest.raises(InterpretationError, match=message) as error:
+        interpret_question("Show shots by Argentina.", TEAMS, client)
+    assert "private provider details" not in str(error.value)
