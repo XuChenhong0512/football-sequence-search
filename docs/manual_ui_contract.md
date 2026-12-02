@@ -105,6 +105,25 @@ strings. Zero hits is a successful search: result/event totals are zero while
 search coverage remains available. Unique span events are not a count of
 players, frames, or all events in the match.
 
+The visible results table is the all-result listing. **Search summary** keeps
+the query-wide period counts, search coverage, and distinct source-event count.
+
+## Selectable results table
+
+A successful search with matches displays a selectable results table above the
+replay. The first row is selected by default. Selecting another row updates
+the replay, source details, and exports locally. Rows initially follow the
+search engine's canonical result order.
+
+| Column | Display meaning |
+| --- | --- |
+| **Sequence** | One-based position in the submitted query's ordered results. |
+| **Match time** | Nominal period start plus the first matched event's recorded elapsed time, accompanied by the period label. Nominal starts are 0, 45, 90, and 105 minutes for periods 1–4. |
+| **Players** | Source names of matched-action actors, deduplicated in first-appearance order. |
+| **Shot outcome** | Recorded outcomes of matched shots in sequence order. **No shot** denotes a sequence without a matched shot. **Not recorded** indicates a missing source outcome for a matched shot. |
+| **Team** | The actual target team that performed the matched actions. |
+| **Actions** | The matched source action types in sequence order. |
+
 ## Drafts, active results, and selection
 
 Typing in the question form preserves the last submitted results and their
@@ -119,13 +138,10 @@ the active search. Submission clears the old result state before validation. A f
 submission displays feedback. Successful searches with zero hits show the
 applied conditions and summary.
 
-Results are selected by the stable key
-`(match_id, period, official possession, target team_id)`, rather than by a
-display label or event index. Labels show the position, period, first matched
-event's source clock, team, action sequence, and group. Replay component keys
-include the timeline hash, separating timelines when the selected result or
-its evidence changes. Query changes reset the result selector even if a new
-result happens to have the same group/team key.
+Table selection maps the chosen row to the stable result key
+`(match_id, period, official possession, target team_id)`. Replay component
+keys include the timeline hash, separating timelines when the selected
+result or its evidence changes. A new query resets selection to its first row.
 
 ## Caching and session boundaries
 
@@ -152,7 +168,8 @@ PNG bytes serve both the display and download button.
 ## Review and exports
 
 Each successful search displays the result count. If it finds sequences, the
-page immediately lets the user select a result and play its event timeline.
+page displays the selectable results table and the first result's event
+timeline. Selecting a row changes which result is reviewed.
 **Evidence and exports** contains the source evidence and downloads.
 The optional static plot draws recorded matched-action endpoints
 and individual action arrows, without connecting separate events. Opponent
@@ -171,8 +188,8 @@ coordinate frame.
 File names identify the match, period, official group, and target team. These
 downloads represent one selected result; the summary still describes all
 results from that submitted query. The UI also exposes all-result overview
-rows and separate tabs for matched steps, full-span events, the submitted
-query, and selected-result JSON.
+rows in the visible results table and separate tabs for matched steps,
+full-span events, the submitted query, and selected-result JSON.
 
 ## Current limits
 

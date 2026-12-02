@@ -30,7 +30,7 @@ Opening the page selects the latest available match. A missing database produces
 ## Ask a question about a match
 
 1. Select a match and enter a question in the main search panel. In **Offline demo**, open **Try an example** to use one of five prewritten questions without a key.
-2. Select **Search**. The app validates the interpreted conditions and searches the local match data. Successful searches show the result count. When results are available, select a sequence to replay it.
+2. Select **Search**. The app validates the interpreted conditions and searches the local match data. Successful searches show the result count and a selectable results table. The first row is selected automatically. Select another row to update its replay and details locally.
 3. Open **Adjust filters** if you want to change the team, actions, zones, or time limit. **Apply filters** reruns the search locally. Use **Evidence and exports** for the source events, static pitch diagram, and downloads.
 
 For Argentina vs France on 18 December 2022, the first example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Setting the limit to **0 seconds** and applying the filters returns zero. See the [verified examples](reports/natural_language_validation.md).
@@ -157,12 +157,16 @@ After building the database, run `uv run streamlit run app.py`. Open **Search op
 2. Select a team or **Either team**, and define 1–5 ordered steps. Actions are **Pass**, **Carry**, **Shot**, and **Pass or carry**. **Either team** searches each team's sequences separately.
 3. For each step, choose **Any location** or a left, center, or right channel and whether to test the action's **Start** or **End**. The point selector has no effect for Any location. The matching help explains the executing-team perspective and that Pass includes incomplete passes.
 4. Set an optional nonnegative time limit in seconds. Zero is a real zero-second limit; unchecking **Limit sequence duration** removes the extra time bound. The limit measures the first-to-last matched event start times, not playback duration. The initial draft is Pass → Carry → Shot within 15 seconds.
-5. Click **Search sequences** to see the result count and, when available, the sequence selector and replay. Search details include the submitted conditions, searched-group count, period counts, and a table of results.
-6. Select a sequence and open **Evidence and exports** to review matched-step reasons, UUIDs and indices, locations, outcomes, and every source event between matched steps. Enable **Show static pitch diagram** to view and download a PNG. You can also download the replay as standalone HTML or download its evidence JSON.
+5. Click **Search sequences** to see the result count, selectable results table, and the first result's replay. Each row shows **Sequence**, **Match time**, **Players**, **Shot outcome**, **Team**, and **Actions**. **Search summary** retains the query's period counts and search coverage.
+6. Select a result row and open **Evidence and exports** to review matched-step reasons, UUIDs and indices, locations, outcomes, and every source event between matched steps. Row selection updates the replay and details locally without another model request. Enable **Show static pitch diagram** to view and download a PNG. You can also download the replay as standalone HTML or download its evidence JSON.
+
+**Match time** adds the nominal period start to the recorded elapsed time and includes the period label. **Players** lists the matched actors once each, in first-appearance order. **Shot outcome** lists the outcomes of matched shots in order. **No shot** denotes a sequence without a matched shot. **Not recorded** indicates a missing source outcome for a matched shot.
 
 The shared validator and indexed verifier are reused through a match-scoped workspace service. It keeps complete official groups intact and lazily reuses an index for each searched match. One canonical chain is returned per official group and target team; this does not establish uninterrupted possession.
 
 Typing a new question keeps the prior search visible until you press **Search**. Changing the selected match or input mode clears prior results. A new submission or applying revised filters replaces them. Database replacement or a changed file identity also invalidates the loaded snapshot and active result. A search with zero matches shows that outcome.
+
+Each new submitted query selects its first result. A source-code reload for the same database restores the selected sequence by its stable result key when that result still exists.
 
 Replay controls include play/pause, restart, previous/next event, timeline selection, progress dragging, and 0.5×/1×/2× speed. The player uses the same pitch and timeline styling in standalone HTML exports; compact layouts stack them vertically.
 

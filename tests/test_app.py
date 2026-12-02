@@ -139,6 +139,18 @@ def _downloads(app):
     return app.get("download_button")
 
 
+def _result_rows(app):
+    frame = next(frame for frame in app.dataframe if frame.key == "sequence_results")
+    assert any(sibling is frame for sibling in app.main.children.values())
+    return frame.value.to_dict("records")
+
+
+def _select_result_row(app, row):
+    app.session_state["sequence_results"] = {"selection": {"rows": [row]}}
+    app.run()
+    assert not app.exception
+
+
 def _displayed_evidence(app):
     for element in app.json:
         value = json.loads(element.value)
@@ -163,7 +175,7 @@ def test_initial_page_waits_for_explicit_search_and_uses_english_controls(app):
     assert app.session_state["active_search"] is None
     assert app.selectbox(key="match_id").value is not None
     assert not _downloads(app)
-    assert not any(element.key == "selected_result" for element in app.selectbox)
+    assert not any(frame.key == "sequence_results" for frame in app.dataframe)
     labels = [element.label for elements in (app.selectbox, app.checkbox, app.button, app.number_input) for element in elements]
     assert app.radio(key="query_mode").value == "Natural language"
     assert "Search" in labels
@@ -185,6 +197,16 @@ def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(manual_app)
     assert search.response.results[0].span_events[1].team_name == "France"
     assert len(_downloads(app)) >= 2
     _assert_applied_filters(app, 2, "Argentina · Pass → Carry → Shot · Any location · Within 15 s between event starts")
+    assert not any(element.key == "selected_result" for element in app.selectbox)
+    assert app.session_state["selected_result"] == search.response.results[0].key
+    assert _result_rows(app) == [
+        {"Sequence": 1, "Match time": "00:01 · First half",
+         "Players": "Argentina player 1, Argentina player 3, Argentina player 4",
+         "Shot outcome": "Saved", "Team": "Argentina", "Actions": "Pass → Carry → Shot"},
+        {"Sequence": 2, "Match time": "45:01 · Second half",
+         "Players": "Argentina player 5, Argentina player 6, Argentina player 7",
+         "Shot outcome": "Saved", "Team": "Argentina", "Actions": "Pass → Carry → Shot"},
+    ]
 
 
 def test_empty_search_replaces_previous_results_and_removes_exports(manual_app):
@@ -195,7 +217,8 @@ def test_empty_search_replaces_previous_results_and_removes_exports(manual_app):
     app.selectbox(key="action_2").set_value("shot")
     search = _submit(app)
     assert search.response.results == ()
-    assert not any(element.key == "selected_result" for element in app.selectbox)
+    assert not any(frame.key == "sequence_results" for frame in app.dataframe)
+    assert "selected_result" not in app.session_state
     assert not _downloads(app)
     assert not app.json or not any("\"result\":" in element.value for element in app.json)
     _assert_applied_filters(app, 0, "Argentina · Shot → Shot → Shot · Any location · Within 15 s between event starts")
@@ -224,11 +247,14 @@ def test_changing_selected_result_updates_evidence(manual_app):
     search = _submit(app)
     first, second = search.response.results
     assert _displayed_evidence(app)["matched_indices"] == list(first.matched_indices)
-    app.selectbox(key="selected_result").set_value(second.key).run()
-    assert not app.exception
+    _select_result_row(app, 1)
+    assert app.session_state["selected_result"] == second.key
     assert _displayed_evidence(app)["matched_indices"] == list(second.matched_indices)
     assert _displayed_evidence(app)["period"] == second.period
     assert app.session_state["active_search"].query == search.query
+    _submit(app)
+    assert app.session_state["selected_result"] == first.key
+    assert _displayed_evidence(app)["matched_indices"] == list(first.matched_indices)
 
 
 def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(manual_app):
@@ -256,6 +282,7 @@ def test_zone_filter_uses_selected_start_or_end_coordinate(manual_app):
     search = _submit(app)
     assert len(search.response.results) == 2
     assert search.query.steps[0].point == "end"
+    assert [row["Shot outcome"] for row in _result_rows(app)] == ["No shot", "No shot"]
     _assert_applied_filters(app, 2, "Argentina · Pass (end: left channel) · Within 15 s between event starts")
     app.selectbox(key="point_0").set_value("start")
     search = _submit(app)
@@ -372,7 +399,7 @@ def test_source_reload_restores_selected_sequence_with_current_pitch_points(app,
     _search_example(app, question)
     previous = app.session_state["active_search"]
     selected = previous.response.results[1]
-    app.selectbox(key="selected_result").set_value(selected.key).run()
+    _select_result_row(app, 1)
     expected = previous.response.to_dict()
 
     # Streamlit evicts watched modules while its resource cache and this session survive.
@@ -383,7 +410,7 @@ def test_source_reload_restores_selected_sequence_with_current_pitch_points(app,
     assert not app.exception and [error.value for error in app.error] == []
     restored = app.session_state["active_search"]
     assert restored is not previous and restored.response.to_dict() == expected
-    assert app.selectbox(key="selected_result").value == selected.key
+    assert app.session_state["selected_result"] == selected.key
     assert _displayed_evidence(app) == selected.to_dict()
     assert app.text_area(key="nl_question").value == question
     assert "Export replay HTML" in {button.label for button in _downloads(app)}
