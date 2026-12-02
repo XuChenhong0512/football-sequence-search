@@ -109,9 +109,16 @@ def _criteria(query: PatternQuery, teams: dict[int, str]) -> str:
         if step.zone is not None:
             text += f" ({step.point}: {ZONE_LABELS[step.zone].lower()})"
         steps.append(text)
-    limit = query.max_duration_ms
-    timing = "No time limit" if limit is None else f"Within {limit / 1000:g} s between event starts"
-    return f"{teams.get(query.team_id, 'Either team')} · {' → '.join(steps)} · {timing}"
+    parts = [teams.get(query.team_id, "Either team"), " → ".join(steps)]
+    if all(step.zone is None for step in query.steps):
+        parts.append(ZONE_LABELS[None])
+    timing = "No time limit"
+    if query.max_duration_ms is not None:
+        seconds, milliseconds = divmod(query.max_duration_ms, 1000)
+        duration = f"{seconds}.{milliseconds:03d}".rstrip("0").rstrip(".")
+        timing = f"Within {duration} s between event starts"
+    parts.append(timing)
+    return " · ".join(parts)
 
 
 def _prefill_conditions(query: PatternQuery) -> None:
@@ -305,10 +312,8 @@ with st.container(border=True, key="search_panel"):
 
 match = workspace.match(match_id)
 active = st.session_state.get("active_search")
-filter_caption = None
 if entry == "Natural language" and (parsed is not None or active is not None):
     with st.expander("Adjust filters"):
-        filter_caption = st.empty()
         draft = _filter_form(teams, prefix="nl_", label="Apply filters")
 
 search_error = None
@@ -334,10 +339,9 @@ if active is None:
     _footer(workspace)
     st.stop()
 
-if filter_caption is not None:
-    filter_caption.caption("Applied filters · " + _criteria(active.query, teams))
 count = active.summary.result_count
 st.subheader(f"{count} matching {'sequence' if count == 1 else 'sequences'}")
+st.caption("Applied filters · " + _criteria(active.query, teams))
 if not active.response.results:
     st.info("No matching sequences. Try fewer steps, another zone, or a longer time limit, then search again.")
     _search_summary(active)
