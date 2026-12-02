@@ -25,11 +25,14 @@ ROOT = Path(__file__).resolve().parent
 ACTION_LABELS = {"pass": "Pass", "carry": "Carry", "shot": "Shot", "pass_or_carry": "Pass or carry"}
 ZONE_LABELS = {None: "Any location", "left_channel": "Left channel", "center_channel": "Center channel", "right_channel": "Right channel"}
 PERIOD_NAMES = {1: "First half", 2: "Second half", 3: "Extra time, first half", 4: "Extra time, second half"}
+PERIOD_START_MINUTES = {1: 0, 2: 45, 3: 90, 4: 105}
+SHOT_OUTCOME_LABELS = {"Off T": "Off target", "Saved Off T": "Saved off target"}
 
 
 def _clear_search() -> None:
     """Discard result-dependent state before rebuilding any result widgets."""
     st.session_state["active_search"] = None
+    st.session_state.pop("sequence_results", None)
     st.session_state.pop("selected_result", None)
     st.session_state.pop("show_static", None)
 
@@ -84,9 +87,9 @@ def _period(period: int) -> str:
     return PERIOD_NAMES.get(period, f"Period {period}")
 
 
-def _clock(milliseconds: int) -> str:
-    seconds = milliseconds // 1000
-    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+def _match_time(period: int, milliseconds: int) -> str:
+    seconds = PERIOD_START_MINUTES[period] * 60 + milliseconds // 1000
+    return f"{seconds // 60:02d}:{seconds % 60:02d} · {_period(period)}"
 
 
 def _location(point: PitchPoint | None) -> str:
@@ -230,8 +233,47 @@ def _draft_query(team: int | None, steps: list[dict], seconds: float | None, lim
             "same_official_possession": True}
 
 
+def _select_sequence(results: tuple[SearchResult, ...]) -> SearchResult:
+    rows = []
+    for number, hit in enumerate(results, start=1):
+        events = [step.event for step in hit.matched_steps]
+        players = dict.fromkeys(event.player_name or "Not recorded" for event in events)
+        outcomes = [
+            SHOT_OUTCOME_LABELS.get(event.outcome_name, event.outcome_name) or "Not recorded"
+            for event in events if event.type_name == "Shot"
+        ]
+        rows.append({
+            "Sequence": number,
+            "Match time": _match_time(hit.period, events[0].timestamp.milliseconds),
+            "Players": ", ".join(players),
+            "Shot outcome": " → ".join(outcomes) or "No shot",
+            "Team": events[0].team_name,
+            "Actions": " → ".join(event.type_name for event in events),
+        })
+
+    state = st.session_state
+    if "sequence_results" not in state:
+        selected_key = state.get("selected_result")
+        index = next((i for i, hit in enumerate(results) if hit.key == selected_key), 0)
+        state["sequence_results"] = {"selection": {"rows": [index]}}
+
+    st.caption("Select a row to review its replay.")
+    selection = st.dataframe(
+        rows, key="sequence_results", hide_index=True, width="stretch",
+        on_select="rerun", selection_mode="single-row-required",
+        column_config={
+            "Match time": st.column_config.TextColumn(help="Start of the first matched action."),
+            "Players": st.column_config.TextColumn(help="Recorded players in the matched actions."),
+            "Shot outcome": st.column_config.TextColumn(help="Recorded outcomes of matched shots, in order."),
+        },
+    ).selection
+    hit = results[selection.rows[0]]
+    state["selected_result"] = hit.key
+    return hit
+
+
 def _search_summary(active: WorkspaceSearch) -> None:
-    with st.expander("Search summary and all results"):
+    with st.expander("Search summary"):
         st.caption(
             f"Searched {active.summary.searched_match_count} match and {active.summary.searched_group_count} official groups. "
             "One canonical sequence is returned per official group and target team. "
@@ -241,17 +283,6 @@ def _search_summary(active: WorkspaceSearch) -> None:
             {"Period": _period(period), "Matching sequences": count}
             for period, count in active.summary.period_counts
         ], hide_index=True, width="stretch")
-        if active.response.results:
-            rows = []
-            for number, hit in enumerate(active.response.results, start=1):
-                duration = hit.to_dict()["duration_ms"]
-                rows.append({"Sequence": number, "Match": f"{hit.match.home_team_name} vs {hit.match.away_team_name}",
-                 "Period": _period(hit.period), "Start": _clock(hit.matched_steps[0].event.timestamp.milliseconds),
-                 "Team": hit.matched_steps[0].event.team_name,
-                 "Actions": " → ".join(step.event.type_name for step in hit.matched_steps),
-                 "Source span (s)": duration / 1000 if duration is not None else None,
-                 "Official group": hit.possession, "Event indices": ", ".join(map(str, hit.matched_indices))})
-            st.dataframe(rows, hide_index=True, width="stretch")
         st.caption(f"{active.summary.unique_span_event_count} distinct source events occur in the returned spans. Counts cover this submitted query only.")
 
 
@@ -326,6 +357,7 @@ try:
         # A restored session can hold results from the previous in-memory snapshot.
         if active.match.match_id == match_id:
             st.session_state["active_search"] = workspace.search(match_id, active.query.to_dict())
+            st.session_state.pop("sequence_results", None)
         else:
             _clear_search()
 except QueryValidationError as exc:
@@ -350,16 +382,7 @@ if not active.response.results:
     _footer(workspace)
     st.stop()
 
-hits = {hit.key: hit for hit in active.response.results}
-if st.session_state.get("selected_result") not in hits:
-    st.session_state.pop("selected_result", None)
-positions = {key: number for number, key in enumerate(hits, start=1)}
-def _result_label(key: tuple[int, int, int, int]) -> str:
-    hit = hits[key]
-    return f"{positions[key]:02d} · {_period(hit.period)} {_clock(hit.matched_steps[0].event.timestamp.milliseconds)} · {hit.matched_steps[0].event.team_name} · {' → '.join(step.event.type_name for step in hit.matched_steps)} · Group {hit.possession}"
-
-selected = st.selectbox("Select a matching sequence", list(hits), format_func=_result_label, key="selected_result")
-hit = hits[selected]
+hit = _select_sequence(active.response.results)
 try:
     timeline = build_replay(hit).to_dict()
     diagram = prepare_pitch(hit)
