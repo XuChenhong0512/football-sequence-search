@@ -147,6 +147,18 @@ def _displayed_evidence(app):
     raise AssertionError("Selected result has no inspectable evidence JSON")
 
 
+def _assert_applied_filters(app, count, criteria):
+    """The submitted criteria must be visible beside results, outside editors."""
+    matching = [caption for caption in app.caption if caption.value.startswith("Applied filters · ")]
+    assert len(matching) == 1
+    siblings = list(app.main.children.values())
+    title = f"{count} matching {'sequence' if count == 1 else 'sequences'}"
+    position = next(index for index, element in enumerate(siblings)
+                    if element.type == "subheader" and element.value == title)
+    assert siblings[position + 1].type == "caption"
+    assert siblings[position + 1].value == "Applied filters · " + criteria
+
+
 def test_initial_page_waits_for_explicit_search_and_uses_english_controls(app):
     assert app.session_state["active_search"] is None
     assert app.selectbox(key="match_id").value is not None
@@ -172,6 +184,7 @@ def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(manual_app)
     assert [event.index for event in search.response.results[0].span_events] == [1, 2, 3, 4]
     assert search.response.results[0].span_events[1].team_name == "France"
     assert len(_downloads(app)) >= 2
+    _assert_applied_filters(app, 2, "Argentina · Pass → Carry → Shot · Any location · Within 15 s between event starts")
 
 
 def test_empty_search_replaces_previous_results_and_removes_exports(manual_app):
@@ -185,6 +198,7 @@ def test_empty_search_replaces_previous_results_and_removes_exports(manual_app):
     assert not any(element.key == "selected_result" for element in app.selectbox)
     assert not _downloads(app)
     assert not app.json or not any("\"result\":" in element.value for element in app.json)
+    _assert_applied_filters(app, 0, "Argentina · Shot → Shot → Shot · Any location · Within 15 s between event starts")
 
 
 def test_changing_match_clears_results_and_limits_teams_to_selected_match(manual_app):
@@ -225,10 +239,12 @@ def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(manual_app):
     assert app.session_state["active_search"].query == search.query
     assert app.session_state["active_search"].response.to_dict() == search.response.to_dict()
     assert _displayed_evidence(app)["matched_indices"] == [1, 3, 4]
+    _assert_applied_filters(app, 2, "Argentina · Pass → Carry → Shot · Any location · Within 15 s between event starts")
     # Forms keep unsent changes in the browser. AppTest discards a draft on
     # its artificial server rerun, so resend it with the actual submit event.
     app.selectbox(key="action_0").set_value("shot")
     assert _submit(app).response.results == ()
+    _assert_applied_filters(app, 0, "Argentina · Shot → Carry → Shot · Any location · Within 15 s between event starts")
 
 
 def test_zone_filter_uses_selected_start_or_end_coordinate(manual_app):
@@ -240,10 +256,12 @@ def test_zone_filter_uses_selected_start_or_end_coordinate(manual_app):
     search = _submit(app)
     assert len(search.response.results) == 2
     assert search.query.steps[0].point == "end"
+    _assert_applied_filters(app, 2, "Argentina · Pass (end: left channel) · Within 15 s between event starts")
     app.selectbox(key="point_0").set_value("start")
     search = _submit(app)
     assert search.query.steps[0].point == "start"
     assert search.response.results == ()
+    _assert_applied_filters(app, 0, "Argentina · Pass (start: left channel) · Within 15 s between event starts")
 
 
 def test_zero_time_limit_is_not_treated_as_unlimited(manual_app):
@@ -258,6 +276,7 @@ def test_zero_time_limit_is_not_treated_as_unlimited(manual_app):
     search = _submit(app)
     assert search.query.max_duration_ms is None
     assert len(search.response.results) == 2
+    _assert_applied_filters(app, 2, "Argentina · Pass → Carry → Shot · Any location · No time limit")
 
 
 def test_changing_step_count_clears_results_instead_of_reusing_old_query(manual_app):
@@ -312,8 +331,11 @@ def test_one_natural_search_matches_manual_and_optional_filters_search_locally(m
     assert app.selectbox(key="nl_zone_0").value == "right_channel"
     assert app.session_state["active_search"].response.to_dict() == manual.response.to_dict()
     assert _displayed_evidence(app)["span_events"][1]["team_name"] == "France"
+    criteria = "Argentina · Pass or carry (start: right channel) → Shot · Within 15 s between event starts"
+    _assert_applied_filters(app, 2, criteria)
     app.selectbox(key="nl_step_count").set_value(3).run()
     assert app.session_state["active_search"].response.to_dict() == manual.response.to_dict()
+    _assert_applied_filters(app, 2, criteria)
     app.selectbox(key="nl_step_count").set_value(2).run()
     app.number_input(key="nl_time_limit_seconds").set_value(0.0)
     app.button(key="nl_submit_filters").click().run()
@@ -322,6 +344,7 @@ def test_one_natural_search_matches_manual_and_optional_filters_search_locally(m
     assert not edited.response.results and not _downloads(app)
     assert any(b.key == "nl_submit_filters" for b in app.button)
     assert calls == [example]
+    _assert_applied_filters(app, 0, "Argentina · Pass or carry (start: right channel) → Shot · Within 0 s between event starts")
 
 
 def test_match_change_and_non_ready_questions_clear_stale_results(app):
