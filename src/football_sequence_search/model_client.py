@@ -24,7 +24,8 @@ unspecified or either team. If a named team is unknown or the actor is ambiguous
 Return one to five ordered steps for one executing team within one official event group. Pass includes
 incomplete passes. For each step, copy the player_id of an explicitly named acting player from the
 supplied players, or use null. Match the supplied full name or recorded aliases. A short name can omit
-middle names from the full name. If the name is ambiguous or absent, clarify player.
+middle names from the full name. Each player_selections entry already resolves its reference to the
+chosen player_id. Use that ID for actions by that player. Clarify unresolved or missing names.
 A shot's acting player is its shooter.
 A pass to someone names a receiver and cannot filter the acting player. A player's goals mean one shot step with that
 player and shot_outcome "Goal". Other supported outcomes use their exact schema value (off target is
@@ -109,7 +110,10 @@ def offline_examples(teams: tuple[str, ...]) -> dict[str, dict]:
 
 
 class MockModelClient:
-    def propose(self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = ()) -> str:
+    def propose(
+        self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = (),
+        player_selections: tuple[tuple[str, int], ...] = (),
+    ) -> str:
         def normalized(text: str) -> str:
             return " ".join(text.casefold().split()).rstrip(".?!")
 
@@ -119,7 +123,10 @@ class MockModelClient:
         raise InterpretationError("Offline demo uses the listed example questions. Choose an example or use Manual.")
 
 
-def _question_input(question: str, team_names: tuple[str, ...], players: tuple[MatchPlayer, ...]) -> str:
+def _question_input(
+    question: str, team_names: tuple[str, ...], players: tuple[MatchPlayer, ...],
+    player_selections: tuple[tuple[str, int], ...] = (),
+) -> str:
     context = {
         "teams": [
             {"name": name, "aliases": team_aliases(name, is_home=index == 0)}
@@ -135,6 +142,10 @@ def _question_input(question: str, team_names: tuple[str, ...], players: tuple[M
                 row["aliases"] = list(aliases)
             roster.append(row)
         context["players"] = roster
+    if player_selections:
+        context["player_selections"] = [
+            {"reference": reference, "player_id": player_id} for reference, player_id in player_selections
+        ]
     return json.dumps(context, ensure_ascii=False)
 
 
@@ -168,11 +179,14 @@ class OpenAIModelClient:
         self.model = model
         self._transport = transport
 
-    def propose(self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = ()) -> str:
+    def propose(
+        self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = (),
+        player_selections: tuple[tuple[str, int], ...] = (),
+    ) -> str:
         payload = {
             "model": self.model, "store": False, "max_output_tokens": 800,
             "instructions": _INSTRUCTIONS,
-            "input": _question_input(question, team_names, players),
+            "input": _question_input(question, team_names, players, player_selections),
             "text": {"format": {"type": "json_schema", **_STRUCTURED_QUERY}},
         }
         body = _post_json("https://api.openai.com/v1/responses", self._api_key, payload, self._transport, service="OpenAI")
@@ -185,12 +199,15 @@ class OpenRouterModelClient:
         self.model = model
         self._transport = transport
 
-    def propose(self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = ()) -> str:
+    def propose(
+        self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = (),
+        player_selections: tuple[tuple[str, int], ...] = (),
+    ) -> str:
         payload = {
             "model": self.model, "max_tokens": 800,
             "messages": [
                 {"role": "system", "content": _INSTRUCTIONS},
-                {"role": "user", "content": _question_input(question, team_names, players)},
+                {"role": "user", "content": _question_input(question, team_names, players, player_selections)},
             ],
             "provider": {"require_parameters": True},
             "response_format": {"type": "json_schema", "json_schema": _STRUCTURED_QUERY},

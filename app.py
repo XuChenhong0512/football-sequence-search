@@ -15,6 +15,7 @@ from football_sequence_search.catalog import CatalogWorkspace, load_catalog
 from football_sequence_search.domain import Match, MatchPlayer, PitchPoint
 from football_sequence_search.model_client import configured_client, offline_examples
 from football_sequence_search.pitch import PitchError, draw_pitch, prepare_pitch
+from football_sequence_search.player_names import recorded_aliases
 from football_sequence_search.query import PatternQuery, QueryStep, QueryValidationError, SHOT_OUTCOMES
 from football_sequence_search.replay import ReplayError, build_replay
 from football_sequence_search.replay_component import render_replay, replay_html
@@ -47,7 +48,7 @@ def _clear_search() -> None:
 
 def _clear_interpretation() -> None:
     _clear_search()
-    for key in ("nl_feedback", "nl_error"):
+    for key in ("nl_feedback", "nl_error", "nl_pending", "nl_player_pick"):
         st.session_state.pop(key, None)
 
 
@@ -71,6 +72,25 @@ def _select_example() -> None:
     _clear_interpretation()
     st.session_state["nl_question"] = st.session_state.get("nl_example") or ""
     st.session_state["nl_example"] = None
+
+
+def _select_player(reference: str, player_id: int) -> None:
+    st.session_state["nl_player_pick"] = reference, player_id
+
+
+def _player_choice_buttons(reference: str, players: tuple[MatchPlayer, ...], teams: dict[int, str]) -> None:
+    labels = {}
+    for player in players:
+        common_name = (recorded_aliases(player.player_id) or (player.name,))[0]
+        labels[player.player_id] = f"{common_name} · {teams[player.team_id]}"
+    label_counts = Counter(labels.values())
+    with st.container(horizontal=True):
+        for player in sorted(players, key=lambda player: labels[player.player_id]):
+            label = labels[player.player_id]
+            if label_counts[label] > 1:
+                label += f" ({player.name}, #{player.player_id})"
+            st.button(label, key=f"nl_choose_{reference}_{player.player_id}",
+                      on_click=_select_player, args=(reference, player.player_id))
 
 
 @st.cache_resource(max_entries=2)
@@ -240,23 +260,41 @@ def _question_panel(
         question = st.text_area("Your question", placeholder="Find a pass or carry from the right followed by a shot",
                                 height=80, key="nl_question", max_chars=MAX_QUESTION_CHARS)
         submitted = st.form_submit_button("Search", key="nl_search", type="primary")
+
+    state = st.session_state
+    choice = state.pop("nl_player_pick", None)
+    pending = state.get("nl_pending")
+    search_question, selections = None, {}
     if submitted:
+        search_question = question
+    elif choice is not None and pending is not None and pending[0] == match_id:
+        _, search_question, previous_selections = pending
+        reference, player_id = choice
+        selections = {**previous_selections, reference: player_id}
+    if search_question is not None:
         _clear_interpretation()
         try:
             with st.spinner("Reading the question…", show_time=False):
-                proposal = interpret_question(question, teams, client, players=workspace.players(match_id))
+                proposal = interpret_question(
+                    search_question, teams, client, players=workspace.players(match_id), player_selections=selections,
+                )
             if proposal.query is not None:
                 _prefill_conditions(proposal.query)
                 return proposal.query
-            st.session_state["nl_feedback"] = proposal
+            state["nl_feedback"] = proposal
+            if proposal.player_options:
+                state["nl_pending"] = match_id, search_question, selections
         except InterpretationError as exc:
-            st.session_state["nl_error"] = str(exc)
+            state["nl_error"] = str(exc)
         except RepositoryError as exc:
-            st.session_state["nl_error"] = f"Unable to read players for the selected match: {exc}"
-    if error := st.session_state.get("nl_error"):
+            state["nl_error"] = f"Unable to read players for the selected match: {exc}"
+    if error := state.get("nl_error"):
         st.error(error)
-    if proposal := st.session_state.get("nl_feedback"):
-        if proposal.status == "clarify":
+    if proposal := state.get("nl_feedback"):
+        if state.get("nl_pending") is not None and proposal.player_reference is not None:
+            st.info(proposal.message)
+            _player_choice_buttons(proposal.player_reference, proposal.player_options, teams)
+        elif proposal.status == "clarify":
             st.info("Please clarify your question. " + proposal.message)
         else:
             st.warning("This request is outside the search scope. " + proposal.message)

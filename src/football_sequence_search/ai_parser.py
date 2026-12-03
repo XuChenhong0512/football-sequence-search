@@ -63,7 +63,10 @@ class InterpretationError(ValueError):
 
 
 class ModelClient(Protocol):
-    def propose(self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = ()) -> str:
+    def propose(
+        self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = (),
+        player_selections: tuple[tuple[str, int], ...] = (),
+    ) -> str:
         """Return one JSON proposal. Match data and search execution stay local."""
         ...
 
@@ -73,6 +76,8 @@ class Interpretation:
     status: Literal["ready", "clarify", "unsupported"]
     query: PatternQuery | None = None
     message: str = ""
+    player_reference: str | None = None
+    player_options: tuple[MatchPlayer, ...] = ()
 
 
 def team_aliases(name: str, *, is_home: bool | None = None) -> tuple[str, ...]:
@@ -127,7 +132,7 @@ def _resolve_team(
 
 def _mentioned_players(
     question: str, players: dict[int, MatchPlayer], team_names: tuple[str, ...],
-) -> tuple[frozenset[int], ...]:
+) -> dict[str, frozenset[int]]:
     """Resolve the longest mention and give recorded names priority over derived forms."""
     team_terms = {
         name_tokens(term) for index, name in enumerate(team_names)
@@ -145,7 +150,7 @@ def _mentioned_players(
 
     words = name_tokens(question)
     remaining = 0
-    mentions = []
+    mentions = {}
     max_length = max(map(len, aliases), default=0)
     for start in range(len(words)):
         if start < remaining:
@@ -159,19 +164,17 @@ def _mentioned_players(
             ):
                 continue
             if ids := aliases.get(fragment):
-                mentions.append(frozenset(ids))
+                mentions[" ".join(fragment)] = frozenset(ids)
                 remaining = end
                 break
-    return tuple(mentions)
+    return mentions
 
 
 def _resolve_players(
-    steps: tuple[QueryStep, ...], question: str, players: dict[int, MatchPlayer], team_names: tuple[str, ...],
+    steps: tuple[QueryStep, ...], mentioned_ids: frozenset[int], players: dict[int, MatchPlayer],
 ) -> int | None:
     proposed = {step.player_id for step in steps if step.player_id is not None}
-    mentions = _mentioned_players(question, players, team_names)
-    if (proposed - players.keys() or any(not proposed.intersection(mention) for mention in mentions)
-            or any(frozenset({player_id}) not in mentions for player_id in proposed)):
+    if proposed != mentioned_ids:
         raise QueryValidationError("player", CLARIFICATIONS["player"])
     teams = {players[player_id].team_id for player_id in proposed}
     if len(teams) > 1:
@@ -190,14 +193,37 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
 
 def interpret_question(
     question: str, teams: dict[int, str], client: ModelClient, *, players: dict[int, MatchPlayer] | None = None,
+    player_selections: dict[str, int] | None = None,
 ) -> Interpretation:
     if not isinstance(question, str) or not 0 < len(question.strip()) <= MAX_QUESTION_CHARS:
         raise InterpretationError(f"Enter a question of 1 to {MAX_QUESTION_CHARS} characters.")
     question = question.strip()
     team_names = tuple(teams.values())
-    reply = client.propose(question, team_names, players=tuple(players.values())) if players else client.propose(
-        question, team_names,
-    )
+    players = players or {}
+    mentions = _mentioned_players(question, players, team_names) if players else {}
+    ambiguities = {reference: ids for reference, ids in mentions.items() if len(ids) > 1}
+    selections = player_selections or {}
+    if any(type(player_id) is not int or player_id not in ambiguities.get(reference, ())
+           for reference, player_id in selections.items()):
+        raise InterpretationError("That player choice does not match the submitted question and selected match.")
+    for reference, ids in ambiguities.items():
+        if reference not in selections:
+            options = tuple(sorted((players[player_id] for player_id in ids), key=lambda player: (
+                player.name.casefold(), player.player_id,
+            )))
+            return Interpretation(
+                "clarify", message=f"Which player did you mean by “{reference.title()}”? Choose one to continue.",
+                player_reference=reference, player_options=options,
+            )
+    mentioned_ids = frozenset(selections[reference] if reference in selections else next(iter(ids))
+                              for reference, ids in mentions.items())
+    if selections:
+        reply = client.propose(question, team_names, players=tuple(players.values()),
+                               player_selections=tuple(selections.items()))
+    elif players:
+        reply = client.propose(question, team_names, players=tuple(players.values()))
+    else:
+        reply = client.propose(question, team_names)
     try:
         if not isinstance(reply, str) or len(reply) > 16_384:
             raise ValueError("invalid response length")
@@ -227,7 +253,7 @@ def interpret_question(
     except QueryValidationError as exc:
         raise InterpretationError(f"The proposed conditions failed validation ({exc.message}). Try rephrasing.") from exc
     try:
-        player_team = _resolve_players(query.steps, question, players or {}, team_names)
+        player_team = _resolve_players(query.steps, mentioned_ids, players)
         team_id = _resolve_team(team, question, teams, player_team)
     except QueryValidationError as exc:
         if exc.field == "team":

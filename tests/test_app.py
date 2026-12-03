@@ -720,6 +720,105 @@ def test_player_and_outcome_filters_reach_search_evidence_and_local_refinement(a
     assert calls == [question]
 
 
+@pytest.fixture
+def ambiguous_names_app(tmp_path, monkeypatch):
+    def match(match_id, away, date):
+        return {
+            "match_id": match_id, "match_date": date, "home_score": 2, "away_score": 0,
+            "competition": {"competition_id": 43}, "season": {"season_id": 106},
+            "competition_stage": {"name": "Synthetic player choice fixture"},
+            "home_team": {"home_team_id": 779, "home_team_name": "Argentina"},
+            "away_team": {"away_team_id": away, "away_team_name": TEAMS[away]},
+        }
+
+    home_scorer = _event(9011, 1, "Shot", 779)
+    home_scorer["player"] = {"id": 910001, "name": "Mateo Silva"}
+    home_scorer["shot"]["outcome"] = {"id": 97, "name": "Goal"}
+    away_shooter = _event(9011, 2, "Shot", 771, possession=3)
+    away_shooter["player"] = {"id": 910002, "name": "Louis Silva"}
+    other_scorer = _event(9011, 3, "Shot", 779, possession=4)
+    other_scorer["player"] = {"id": 910003, "name": "Javier Pérez"}
+    other_scorer["shot"]["outcome"] = {"id": 97, "name": "Goal"}
+    database = _build_fixture_database(tmp_path, {
+        "data/competitions.json": [{"competition_id": 43, "season_id": 106}],
+        "data/matches/43/106.json": [match(9011, 771, "2022-12-18"), match(9012, 789, "2022-12-17")],
+        "data/events/9011.json": [home_scorer, away_shooter, other_scorer],
+        "data/events/9012.json": [_event(9012, 1, "Shot", 779)],
+    })
+    monkeypatch.setenv("FOOTBALL_DATABASE", str(database))
+    monkeypatch.setenv("FOOTBALL_AI_MODE", "mock")
+    return AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+
+
+_AMBIGUOUS_QUESTION = "Show me all of Silva’s goals in this match"
+_PLAYER_CHOICE_LABELS = {"Mateo Silva · Argentina", "Louis Silva · France"}
+
+
+def _show_player_choices(app):
+    app.text_area(key="nl_question").set_value(_AMBIGUOUS_QUESTION)
+    app.button(key="nl_search").click().run()
+    assert not app.exception and not app.error
+    assert _PLAYER_CHOICE_LABELS <= {button.label for button in app.button}
+    assert app.session_state["active_search"] is None
+    assert not any(frame.key == "sequence_results" for frame in app.dataframe)
+    assert not _downloads(app)
+
+
+@pytest.mark.parametrize(("label", "player_id", "team_id", "result_count"), [
+    ("Mateo Silva · Argentina", 910001, 779, 1),
+    ("Louis Silva · France", 910002, 771, 0),
+])
+def test_surname_choice_searches_original_question_for_only_selected_player(
+    ambiguous_names_app, monkeypatch, label, player_id, team_id, result_count,
+):
+    app = ambiguous_names_app
+    calls = []
+
+    def propose(self, question, team_names, *, players, player_selections=()):
+        calls.append((question, player_selections))
+        assert {910001, 910002} <= {player.player_id for player in players}
+        assert team_names == ("Argentina", "France")
+        return json.dumps({
+            "status": "ready", "team": None,
+            "steps": [{"action": "shot", "zone": None, "point": None,
+                       "player_id": player_id, "shot_outcome": "Goal"}],
+            "max_duration_ms": None, "reason": None,
+        })
+
+    monkeypatch.setattr(MockModelClient, "propose", propose)
+    _show_player_choices(app)
+    assert calls == []
+    next(button for button in app.button if button.label == label).click().run()
+    assert not app.exception and not app.error
+    assert calls == [(_AMBIGUOUS_QUESTION, (("silva", player_id),))]
+    assert app.text_area(key="nl_question").value == _AMBIGUOUS_QUESTION
+    assert not (_PLAYER_CHOICE_LABELS & {button.label for button in app.button})
+
+    active = app.session_state["active_search"]
+    assert active.query.team_id == team_id and active.query.steps[0].player_id == player_id
+    assert len(active.response.results) == result_count
+    if result_count:
+        assert _displayed_evidence(app)["matched_steps"][0]["event"]["player_id"] == player_id
+        assert [(row["Players"], row["Shot outcome"]) for row in _result_rows(app)] == [("Mateo Silva", "Goal")]
+
+
+def test_surname_choices_are_discarded_by_match_change_or_new_submission(ambiguous_names_app):
+    app = ambiguous_names_app
+    _show_player_choices(app)
+    app.selectbox(key="match_id").set_value(9012).run()
+    assert not app.exception and not app.error
+    assert app.text_area(key="nl_question").value == ""
+    assert not (_PLAYER_CHOICE_LABELS & {button.label for button in app.button})
+
+    app.selectbox(key="match_id").set_value(9011).run()
+    _show_player_choices(app)
+    app.text_area(key="nl_question").set_value("Show shots by either team.")
+    app.button(key="nl_search").click().run()
+    assert not app.exception and not app.error
+    assert not (_PLAYER_CHOICE_LABELS & {button.label for button in app.button})
+    assert len(app.session_state["active_search"].response.results) == 3
+
+
 def test_parser_failure_and_missing_credentials_leave_manual_search_available(app, monkeypatch):
     _search_example(app, "Show shots by either team.")
 

@@ -58,7 +58,7 @@ startup and loads one match's events when its players or search results are requ
 
 Select **Portugal vs Spain · 15 Jun 2018**, then ask “Show me all of Cristiano Ronaldo’s goals in this match”. The resulting **Shot** step filters on Ronaldo as the actor and **Goal** as the recorded outcome, returning his three goals. The same filters are available in **Manual**.
 
-Player queries also recognize the names recorded in StatsBomb's lineups. For the same match, “Show me all of Diego Costa’s goals in this match” matches Diego da Silva Costa's two goals. The parser checks names against the selected match and asks for a fuller name when a fragment, such as “Costa,” matches multiple players. Name matching supports accents and the omission of middle names.
+Player queries also recognize the names recorded in StatsBomb's lineups. For the same match, “Show me all of Diego Costa’s goals in this match” matches Diego da Silva Costa's two goals. If you enter “Show me all of Costa’s goals in this match”, choose **Diego Costa · Spain** or **João Mário · Portugal** to continue with your original question. Name matching supports accents and the omission of middle names.
 
 After changing the match catalog, run `uv run python -m scripts.build_player_aliases` to refresh the packaged names from the pinned lineups. Searches use the packaged names locally.
 
@@ -76,7 +76,7 @@ Restart Streamlit from the repository root.
 uv run --env-file .env streamlit run app.py --server.address 127.0.0.1
 ~~~
 
-In live mode, clicking **Search** sends the question, the selected teams and their aliases, the selected match's player names, IDs and recorded aliases, and the query format to the selected provider. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses.
+In live mode, the app sends the question, selected teams, match player names and aliases, any confirmed player choices, and the query format to the selected provider. It waits for a player choice when a name is ambiguous in the selected match. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses.
 
 ## Reproduce the development dataset
 
