@@ -39,8 +39,10 @@ not combine one team's pass with another team's shot.
 
 ## Search controls
 
-**Natural language** is the default under **Search options**. In offline mode,
-**Try an example** offers prewritten questions. In live mode, submitting a
+**Natural language** is the default under **Search options**. Three example
+questions below the input use the current match's teams. Clicking a question
+fills the input for editing. In offline mode, **More offline examples** offers
+additional prewritten questions. In live mode, submitting a
 question sends it to the configured parser. The app displays its clarification
 or validation feedback when it cannot run the search.
 
