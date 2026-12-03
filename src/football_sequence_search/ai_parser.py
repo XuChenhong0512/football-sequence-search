@@ -11,7 +11,7 @@ from typing import Literal, Protocol
 from unicodedata import normalize
 
 from football_sequence_search.domain import MatchPlayer
-from football_sequence_search.player_names import inferred_aliases, name_tokens, recorded_aliases
+from football_sequence_search.player_names import inferred_aliases, name_token_spans, name_tokens, recorded_aliases
 from football_sequence_search.query import PatternQuery, QueryStep, QueryValidationError, validate_query
 
 
@@ -80,6 +80,14 @@ class Interpretation:
     player_options: tuple[MatchPlayer, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class _PlayerMention:
+    reference: str
+    player_ids: frozenset[int]
+    start: int
+    end: int
+
+
 def team_aliases(name: str, *, is_home: bool | None = None) -> tuple[str, ...]:
     code = TEAM_CODES.get(name)
     aliases = ((code,) if code else ()) + _NICKNAMES.get(name, ())
@@ -132,7 +140,7 @@ def _resolve_team(
 
 def _mentioned_players(
     question: str, players: dict[int, MatchPlayer], team_names: tuple[str, ...],
-) -> dict[str, frozenset[int]]:
+) -> tuple[_PlayerMention, ...]:
     """Resolve the longest mention and give recorded names priority over derived forms."""
     team_terms = {
         name_tokens(term) for index, name in enumerate(team_names)
@@ -148,9 +156,10 @@ def _mentioned_players(
             inferred[parts].add(player.player_id)
     aliases = inferred | recorded
 
-    words = name_tokens(question)
+    spans = name_token_spans(question)
+    words = tuple(word for word, _, _ in spans)
     remaining = 0
-    mentions = {}
+    mentions = []
     max_length = max(map(len, aliases), default=0)
     for start in range(len(words)):
         if start < remaining:
@@ -164,10 +173,10 @@ def _mentioned_players(
             ):
                 continue
             if ids := aliases.get(fragment):
-                mentions[" ".join(fragment)] = frozenset(ids)
+                mentions.append(_PlayerMention(" ".join(fragment), frozenset(ids), spans[start][1], spans[end - 1][2]))
                 remaining = end
                 break
-    return mentions
+    return tuple(mentions)
 
 
 def _resolve_players(
@@ -200,8 +209,8 @@ def interpret_question(
     question = question.strip()
     team_names = tuple(teams.values())
     players = players or {}
-    mentions = _mentioned_players(question, players, team_names) if players else {}
-    ambiguities = {reference: ids for reference, ids in mentions.items() if len(ids) > 1}
+    mentions = _mentioned_players(question, players, team_names) if players else ()
+    ambiguities = {mention.reference: mention.player_ids for mention in mentions if len(mention.player_ids) > 1}
     selections = player_selections or {}
     if any(type(player_id) is not int or player_id not in ambiguities.get(reference, ())
            for reference, player_id in selections.items()):
@@ -215,10 +224,19 @@ def interpret_question(
                 "clarify", message=f"Which player did you mean by “{reference.title()}”? Choose one to continue.",
                 player_reference=reference, player_options=options,
             )
-    mentioned_ids = frozenset(selections[reference] if reference in selections else next(iter(ids))
-                              for reference, ids in mentions.items())
+    mentioned_ids = frozenset(
+        selections[mention.reference] if mention.reference in selections else next(iter(mention.player_ids))
+        for mention in mentions
+    )
     if selections:
-        reply = client.propose(question, team_names, players=tuple(players.values()),
+        # Work backwards so names of different lengths cannot shift a later span.
+        provider_question = question
+        for mention in reversed(mentions):
+            if player_id := selections.get(mention.reference):
+                provider_question = (
+                    provider_question[:mention.start] + players[player_id].name + provider_question[mention.end:]
+                )
+        reply = client.propose(provider_question, team_names, players=tuple(players.values()),
                                player_selections=tuple(selections.items()))
     elif players:
         reply = client.propose(question, team_names, players=tuple(players.values()))

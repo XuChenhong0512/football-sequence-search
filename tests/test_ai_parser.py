@@ -325,7 +325,7 @@ def test_costa_clarification_resumes_the_original_question_for_the_selected_play
         messages = json.loads(request.content)["messages"]
         context = json.loads(messages[1]["content"])
         calls.append(context)
-        assert context["question"] == COSTA_SURNAME_QUESTION
+        assert context["question"] == f"Show me all of {selected_player.name}’s goals in this match"
         assert context["player_selections"] == [{"reference": "costa", "player_id": selected_player.player_id}]
         return httpx.Response(200, json=_chat_body(ready(team=None, steps=[step])))
 
@@ -392,7 +392,10 @@ def test_distinct_ambiguous_names_can_be_resolved_in_sequence():
 
     def handler(request):
         context = json.loads(json.loads(request.content)["messages"][1]["content"])
-        assert context["question"] == question
+        assert context["question"] == (
+            f"Show a pass by {COSTA.name} followed by a carry by {COSTA.name} "
+            f"and a shot by {other_silva.name} within 8 seconds."
+        )
         assert context["player_selections"] == [
             {"reference": "costa", "player_id": COSTA.player_id},
             {"reference": "silva", "player_id": other_silva.player_id},
@@ -407,6 +410,26 @@ def test_distinct_ambiguous_names_can_be_resolved_in_sequence():
     assert result.query.to_dict() == {
         "team_id": 772, "steps": steps, "max_duration_ms": 8000, "same_official_possession": True,
     }
+
+
+def test_selected_name_rewrites_only_the_ambiguous_span_with_a_decomposed_accent():
+    question = "Find a pass by Diego Costa, then Costa\u0301’s goal within 8 seconds."
+    players = {player.player_id: player for player in (COSTA, JOAO_MARIO)}
+    steps = [dict(SHOT, action="pass", player_id=COSTA.player_id),
+             dict(SHOT, player_id=COSTA.player_id, shot_outcome="Goal")]
+
+    def handler(request):
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        assert context["question"] == "Find a pass by Diego Costa, then Diego da Silva Costa’s goal within 8 seconds."
+        assert context["player_selections"] == [{"reference": "costa", "player_id": COSTA.player_id}]
+        return httpx.Response(200, json=_chat_body(ready(team=None, steps=steps, max_duration_ms=8000)))
+
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(handler))
+    result = interpret_question(question, PORTUGAL_SPAIN, client, players=players,
+                                player_selections={"costa": COSTA.player_id})
+    assert result.status == "ready"
+    assert result.query.to_dict()["steps"] == steps
 
 
 @pytest.mark.parametrize(("name", "query_name"), [
