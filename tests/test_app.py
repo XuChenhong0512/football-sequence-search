@@ -252,7 +252,7 @@ def test_catalog_filters_cascade_and_do_not_change_the_action_team(catalog_app):
     assert app.selectbox(key="catalog_competition").value == "UEFA European Championship"
     assert app.selectbox(key="catalog_year").value == 2024
     assert app.selectbox(key="match_id").value == 9004
-    assert next(expander for expander in app.expander if expander.label == "Browse matches").proto.expanded
+    assert not next(expander for expander in app.expander if expander.label == "Browse matches").proto.expanded
     assert any(caption.value == "4 matches in the collection" for caption in app.caption)
     app.selectbox(key="catalog_competition").set_value("FIFA World Cup").run()
     assert not app.exception
@@ -285,6 +285,48 @@ def test_catalog_filters_cascade_and_do_not_change_the_action_team(catalog_app):
     assert app.selectbox(key="catalog_year").value == 2024
     assert app.selectbox(key="catalog_team_id").value == 771
     assert app.selectbox(key="match_id").value == 9004
+
+
+@pytest.mark.parametrize(("picked_match", "expected_year", "expected_team"), [
+    (9003, 2018, 771),
+    (9002, 2022, 0),
+])
+def test_global_match_choice_updates_browse_filters_and_search_scope(
+    catalog_app, monkeypatch, picked_match, expected_year, expected_team,
+):
+    from football_sequence_search import match_search_component
+
+    rendered_selections = []
+
+    def render_picker(workspace, match_id, *, on_select, key="global_match"):
+        assert {match.match_id for match in workspace.matches} == {9001, 9002, 9003, 9004}
+        rendered_selections.append(match_id)
+        st.button("Choose match", key=f"{key}_test_choice", on_click=on_select, args=(picked_match,))
+
+    monkeypatch.setattr(match_search_component, "render_match_search", render_picker)
+    app = catalog_app
+    app.selectbox(key="catalog_team_id").set_value(771).run()
+    assert app.selectbox(key="match_id").value == 9004
+    assert rendered_selections[-1] == 9004
+    _search_example(app, "Show shots by either team.")
+    assert app.session_state["active_search"].match.match_id == 9004
+    assert _downloads(app)
+
+    next(button for button in app.button if button.label == "Choose match").click().run()
+
+    assert not app.exception and not app.error
+    assert app.selectbox(key="catalog_competition").value == "FIFA World Cup"
+    assert app.selectbox(key="catalog_year").value == expected_year
+    assert app.selectbox(key="catalog_team_id").value == expected_team
+    assert app.selectbox(key="match_id").value == picked_match
+    assert rendered_selections[-1] == picked_match
+    assert app.text_area(key="nl_question").value == ""
+    assert app.session_state["active_search"] is None and not _downloads(app)
+
+    app.radio(key="query_mode").set_value("Manual").run()
+    search = _submit(app)
+    assert search.match.match_id == picked_match
+    assert [result.match.match_id for result in search.response.results] == [picked_match]
 
 
 @pytest.mark.parametrize(("filter_key", "value", "expected_match"), [

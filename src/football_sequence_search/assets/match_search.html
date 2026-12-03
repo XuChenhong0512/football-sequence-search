@@ -1,0 +1,16 @@
+<div class="match-picker" data-match-picker>
+  <label for="match-search-input">Match</label>
+  <div class="match-field">
+    <input id="match-search-input" type="text" role="combobox" aria-autocomplete="list"
+      aria-controls="match-search-list" aria-expanded="false" aria-describedby="match-search-selected"
+      placeholder="Search all matches by team, year or stage" autocomplete="off" spellcheck="false">
+    <button type="button" data-match-toggle aria-label="Show matches" tabindex="-1">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <p id="match-search-selected" data-match-selected></p>
+  <div class="match-menu" data-match-menu hidden>
+    <ul id="match-search-list" role="listbox" aria-label="Matches"></ul>
+    <p data-match-count role="status"></p>
+  </div>
+</div>
