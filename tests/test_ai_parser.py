@@ -19,7 +19,12 @@ SHOT = {"action": "shot", "zone": None, "point": None}
 PORTUGAL_SPAIN = {780: "Portugal", 772: "Spain"}
 RONALDO = MatchPlayer(5207, "Cristiano Ronaldo dos Santos Aveiro", 780)
 RAMOS = MatchPlayer(5201, "Sergio Ramos García", 772)
+COSTA = MatchPlayer(5198, "Diego da Silva Costa", 772)
+JOAO_MARIO = MatchPlayer(4272, "João Mário Naval da Costa Eduardo", 780)
+NACHO = MatchPlayer(5202, "José Ignacio Fernández Iglesias", 772)
+MONREAL = MatchPlayer(3498, "Ignacio Monreal Eraso", 772)
 RONALDO_QUESTION = "Show me all of Cristiano Ronaldo’s goals in this match"
+COSTA_QUESTION = "Show me all of Diego Costa’s goals in this match"
 
 
 def ready(**overrides):
@@ -261,9 +266,11 @@ def test_openrouter_resolves_ronaldo_goals_using_the_selected_match_players(mode
         context = json.loads(json.loads(request.content)["messages"][1]["content"])
         assert set(context) == {"question", "teams", "players"}
         assert context["question"] == RONALDO_QUESTION
-        assert context["players"] == [
-            {"player_id": player.player_id, "name": player.name} for player in (RONALDO, RAMOS)
+        assert [(entry["player_id"], entry["name"]) for entry in context["players"]] == [
+            (player.player_id, player.name) for player in (RONALDO, RAMOS)
         ]
+        assert "Cristiano Ronaldo" in context["players"][0]["aliases"]
+        assert "Sergio Ramos" in context["players"][1]["aliases"]
         return httpx.Response(200, json=_chat_body(proposal))
 
     client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
@@ -274,6 +281,76 @@ def test_openrouter_resolves_ronaldo_goals_using_the_selected_match_players(mode
     assert result.query.to_dict() == {
         "team_id": 780, "steps": [step], "max_duration_ms": None, "same_official_possession": True,
     }
+
+
+def test_openrouter_resolves_diego_costa_without_using_the_shared_surname():
+    step = dict(SHOT, player_id=COSTA.player_id, shot_outcome="Goal")
+
+    def handler(request):
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        roster = {entry["player_id"]: entry for entry in context["players"]}
+        assert context["question"] == COSTA_QUESTION
+        assert roster[COSTA.player_id]["name"] == "Diego da Silva Costa"
+        assert "Diego Costa" in roster[COSTA.player_id]["aliases"]
+        assert "Diego Costa" not in roster[JOAO_MARIO.player_id].get("aliases", ())
+        return httpx.Response(200, json=_chat_body(ready(team=None, steps=[step])))
+
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(handler))
+    players = {player.player_id: player for player in (COSTA, JOAO_MARIO, NACHO)}
+    result = interpret_question(COSTA_QUESTION, PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "ready"
+    assert result.query.to_dict() == {
+        "team_id": 772, "steps": [step], "max_duration_ms": None, "same_official_possession": True,
+    }
+
+
+@pytest.mark.parametrize(("question", "proposed_player"), [
+    ("Show me all of Costa’s goals in this match", COSTA),
+    (COSTA_QUESTION, JOAO_MARIO),
+])
+def test_costa_alias_rejects_shared_surname_and_wrong_model_id(question, proposed_player):
+    proposal = ready(team=None, steps=[dict(SHOT, player_id=proposed_player.player_id, shot_outcome="Goal")])
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(lambda _: httpx.Response(200, json=_chat_body(proposal))))
+    players = {player.player_id: player for player in (COSTA, JOAO_MARIO, NACHO)}
+    result = interpret_question(question, PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "clarify" and result.query is None
+
+
+@pytest.mark.parametrize(("name", "query_name"), [
+    ("Lionel Andrés Messi Cuccittini", "Lionel Messi"),
+    ("Ángel Fabián Di María Hernández", "Angel Di Maria"),
+])
+def test_short_names_can_omit_middle_names_without_source_aliases(name, query_name):
+    player = MatchPlayer(900001, name, 779)
+    step = dict(SHOT, player_id=player.player_id, shot_outcome="Goal")
+    proposal = ready(team=None, steps=[step])
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(lambda _: httpx.Response(200, json=_chat_body(proposal))))
+    question = f"Show me all of {query_name}’s goals in this match"
+    result = interpret_question(question, TEAMS, client, players={player.player_id: player})
+    assert result.status == "ready" and result.query.team_id == 779
+    assert result.query.to_dict()["steps"] == [step]
+
+
+def test_official_nacho_alias_does_not_match_nacho_monreal():
+    question = "Show me all of Nacho’s goals in this match"
+    step = dict(SHOT, player_id=NACHO.player_id, shot_outcome="Goal")
+
+    def handler(request):
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        roster = {entry["player_id"]: entry for entry in context["players"]}
+        assert "Nacho" in roster[NACHO.player_id]["aliases"]
+        assert "Nacho Monreal" in roster[MONREAL.player_id]["aliases"]
+        return httpx.Response(200, json=_chat_body(ready(team=None, steps=[step])))
+
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(handler))
+    players = {player.player_id: player for player in (MONREAL, NACHO)}
+    result = interpret_question(question, PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "ready" and result.query.team_id == 772
+    assert result.query.to_dict()["steps"] == [step]
 
 
 @pytest.mark.parametrize(("player_id", "outcome", "team", "message"), [

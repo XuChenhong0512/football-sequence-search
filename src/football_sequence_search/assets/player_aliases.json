@@ -1,0 +1,2471 @@
+{
+  "source_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+  "match_count": 249,
+  "aliases": {
+    "2995": [
+      "Ángel Di María"
+    ],
+    "3009": [
+      "Kylian Mbappé"
+    ],
+    "3024": [
+      "François Moubandje"
+    ],
+    "3027": [
+      "Zanka"
+    ],
+    "3037": [
+      "Mousa Dembélé"
+    ],
+    "3042": [
+      "Mikel Merino"
+    ],
+    "3043": [
+      "Christian Eriksen"
+    ],
+    "3054": [
+      "Fernandinho"
+    ],
+    "3063": [
+      "Danilo"
+    ],
+    "3064": [
+      "David Silva"
+    ],
+    "3067": [
+      "Ederson Moraes"
+    ],
+    "3076": [
+      "Ayoze Pérez"
+    ],
+    "3083": [
+      "Son Heung-Min"
+    ],
+    "3090": [
+      "Nicolás Otamendi"
+    ],
+    "3094": [
+      "Dele Alli"
+    ],
+    "3135": [
+      "Kwon Chang-Hoon"
+    ],
+    "3139": [
+      "Chidozie Awaziem"
+    ],
+    "3141": [
+      "André Zambo Anguissa"
+    ],
+    "3145": [
+      "Keita Baldé"
+    ],
+    "3168": [
+      "João Moutinho"
+    ],
+    "3193": [
+      "Bernardo Silva"
+    ],
+    "3202": [
+      "Gabriel Jesus"
+    ],
+    "3237": [
+      "Sergio Agüero"
+    ],
+    "3240": [
+      "Mat Ryan"
+    ],
+    "3247": [
+      "Fabinho"
+    ],
+    "3265": [
+      "Joselu"
+    ],
+    "3279": [
+      "José Izquierdo"
+    ],
+    "3280": [
+      "Richarlison"
+    ],
+    "3289": [
+      "Romelu Lukaku"
+    ],
+    "3295": [
+      "Thiago Silva"
+    ],
+    "3296": [
+      "Marouane Fellaini"
+    ],
+    "3329": [
+      "Cédric Soares"
+    ],
+    "3333": [
+      "David de Gea"
+    ],
+    "3338": [
+      "Wilfred Ndidi"
+    ],
+    "3347": [
+      "André Ayew"
+    ],
+    "3378": [
+      "Iván Balliu"
+    ],
+    "3380": [
+      "Christian Benteke"
+    ],
+    "3410": [
+      "Lukas Lerager"
+    ],
+    "3436": [
+      "Idrissa Gueye"
+    ],
+    "3445": [
+      "Falcao"
+    ],
+    "3456": [
+      "Kurt Zouma"
+    ],
+    "3457": [
+      "Michy Batshuayi"
+    ],
+    "3472": [
+      "Willian"
+    ],
+    "3477": [
+      "Álvaro Morata"
+    ],
+    "3494": [
+      "Davinson Sánchez"
+    ],
+    "3498": [
+      "Nacho Monreal"
+    ],
+    "3499": [
+      "Eric Maxim Choupo-Moting"
+    ],
+    "3501": [
+      "Philippe Coutinho"
+    ],
+    "3532": [
+      "Jordan Henderson"
+    ],
+    "3535": [
+      "Roberto Firmino"
+    ],
+    "3536": [
+      "Ramadan Sobhi"
+    ],
+    "3551": [
+      "Karl Toko Ekambi"
+    ],
+    "3555": [
+      "Moussa Konaté"
+    ],
+    "3568": [
+      "Mohamed Elneny"
+    ],
+    "3569": [
+      "Danny Welbeck"
+    ],
+    "3593": [
+      "Renato Sanches"
+    ],
+    "3602": [
+      "Marcos Rojo"
+    ],
+    "3603": [
+      "Mame Diouf"
+    ],
+    "3605": [
+      "Ki Sung-Yeung"
+    ],
+    "3632": [
+      "André Carrillo"
+    ],
+    "3639": [
+      "Georges-Kevin N'Koudou"
+    ],
+    "3659": [
+      "Willy Caballero"
+    ],
+    "3702": [
+      "Victor Lindelöf"
+    ],
+    "3707": [
+      "Adrien Silva"
+    ],
+    "3708": [
+      "Kelechi Iheanacho"
+    ],
+    "3720": [
+      "Johann Gudmundsson"
+    ],
+    "3822": [
+      "Ezri Konsa"
+    ],
+    "3853": [
+      "Kieffer Moore"
+    ],
+    "3878": [
+      "Samy Morsy"
+    ],
+    "3944": [
+      "Gylfi Sigurðsson"
+    ],
+    "3957": [
+      "César Azpilicueta"
+    ],
+    "3960": [
+      "José Fonte"
+    ],
+    "3961": [
+      "N'Golo Kanté"
+    ],
+    "4063": [
+      "Ahmed Hegazy"
+    ],
+    "4127": [
+      "David Raya"
+    ],
+    "4272": [
+      "João Mário"
+    ],
+    "4276": [
+      "David Ospina"
+    ],
+    "4277": [
+      "Badou Ndiaye"
+    ],
+    "4319": [
+      "Edinson Cavani"
+    ],
+    "4320": [
+      "Neymar"
+    ],
+    "4324": [
+      "Dani Alves"
+    ],
+    "4355": [
+      "Emerson"
+    ],
+    "4367": [
+      "Gonçalo Guedes"
+    ],
+    "4372": [
+      "Marquinhos"
+    ],
+    "4447": [
+      "Martin Braithwaite"
+    ],
+    "4926": [
+      "Isco"
+    ],
+    "5170": [
+      "Mário Fernandes"
+    ],
+    "5173": [
+      "Abdullah Otayf"
+    ],
+    "5176": [
+      "Mohanad Aseri"
+    ],
+    "5178": [
+      "Salman Al Faraj"
+    ],
+    "5183": [
+      "Yasir Al Shahrani"
+    ],
+    "5184": [
+      "Osama Hawsawi"
+    ],
+    "5185": [
+      "Taisir Al Jassim"
+    ],
+    "5187": [
+      "Salem Al Dawsari"
+    ],
+    "5189": [
+      "Abdullah Al Maiouf"
+    ],
+    "5190": [
+      "Fahad Al Muwallad"
+    ],
+    "5192": [
+      "Yehya Al Shehri"
+    ],
+    "5196": [
+      "Mohammad Al Sahlawi"
+    ],
+    "5197": [
+      "Omar Hawsawi"
+    ],
+    "5198": [
+      "Diego Costa"
+    ],
+    "5199": [
+      "Koke"
+    ],
+    "5200": [
+      "Lucas Vázquez"
+    ],
+    "5201": [
+      "Sergio Ramos"
+    ],
+    "5202": [
+      "Nacho"
+    ],
+    "5203": [
+      "Sergio Busquets"
+    ],
+    "5204": [
+      "Bruno Fernandes"
+    ],
+    "5205": [
+      "Rui Patrício"
+    ],
+    "5206": [
+      "Rúben Dias"
+    ],
+    "5207": [
+      "Cristiano Ronaldo"
+    ],
+    "5208": [
+      "Thiago Alcântara"
+    ],
+    "5209": [
+      "Raphaël Guerreiro"
+    ],
+    "5211": [
+      "Jordi Alba"
+    ],
+    "5213": [
+      "Gerard Piqué"
+    ],
+    "5214": [
+      "William Carvalho"
+    ],
+    "5215": [
+      "Ricardo Quaresma"
+    ],
+    "5216": [
+      "Andrés Iniesta"
+    ],
+    "5217": [
+      "Iago Aspas"
+    ],
+    "5218": [
+      "André Silva"
+    ],
+    "5221": [
+      "Manuel da Costa"
+    ],
+    "5227": [
+      "Alireza Beiranvand"
+    ],
+    "5228": [
+      "Majid Hosseini"
+    ],
+    "5233": [
+      "Munir"
+    ],
+    "5236": [
+      "Karim El Ahmadi"
+    ],
+    "5238": [
+      "Masoud Shojaei"
+    ],
+    "5244": [
+      "Medhi Benatia"
+    ],
+    "5245": [
+      "Achraf Hakimi"
+    ],
+    "5246": [
+      "Luis Suárez"
+    ],
+    "5247": [
+      "Nahitan Nández"
+    ],
+    "5248": [
+      "Martín Cáceres"
+    ],
+    "5249": [
+      "Diego Godín"
+    ],
+    "5250": [
+      "Ahmed Fathy"
+    ],
+    "5251": [
+      "Abdalla El Said"
+    ],
+    "5253": [
+      "Amr Warda"
+    ],
+    "5255": [
+      "Matías Vecino"
+    ],
+    "5256": [
+      "Cristian Rodríguez"
+    ],
+    "5257": [
+      "Kahraba"
+    ],
+    "5258": [
+      "Giorgian De Arrascaeta"
+    ],
+    "5259": [
+      "José Giménez"
+    ],
+    "5260": [
+      "Rodrigo Bentancur"
+    ],
+    "5261": [
+      "Trézéguet"
+    ],
+    "5263": [
+      "Mohamed Abdul Shafy"
+    ],
+    "5264": [
+      "Guillermo Varela"
+    ],
+    "5265": [
+      "Mohamed El Shenawy"
+    ],
+    "5266": [
+      "Lucas Torreira"
+    ],
+    "5267": [
+      "Fernando Muslera"
+    ],
+    "5268": [
+      "Carlos Sánchez"
+    ],
+    "5454": [
+      "Francis Uzoho"
+    ],
+    "5458": [
+      "Odion Ighalo"
+    ],
+    "5462": [
+      "Brian Idowu"
+    ],
+    "5464": [
+      "Simy"
+    ],
+    "5466": [
+      "Peter Etebo"
+    ],
+    "5475": [
+      "John Obi Mikel"
+    ],
+    "5479": [
+      "Aziz Behich"
+    ],
+    "5484": [
+      "Lucas Hernandez"
+    ],
+    "5492": [
+      "Samuel Umtiti"
+    ],
+    "5496": [
+      "Cristian Pavón"
+    ],
+    "5497": [
+      "Gonzalo Higuaín"
+    ],
+    "5498": [
+      "Hannes Thór Halldórsson"
+    ],
+    "5499": [
+      "Maximiliano Meza"
+    ],
+    "5500": [
+      "Björn Sigurdarson"
+    ],
+    "5501": [
+      "Hördur Magnússon"
+    ],
+    "5503": [
+      "Lionel Messi"
+    ],
+    "5504": [
+      "Éver Banega"
+    ],
+    "5506": [
+      "Javier Mascherano"
+    ],
+    "5507": [
+      "Nicolás Tagliafico"
+    ],
+    "5508": [
+      "Birkir Már Saevarsson"
+    ],
+    "5510": [
+      "Lucas Biglia"
+    ],
+    "5511": [
+      "Ragnar Sigurdsson"
+    ],
+    "5512": [
+      "Emil Hallfredsson"
+    ],
+    "5513": [
+      "Eduardo Salvio"
+    ],
+    "5514": [
+      "Alfred Finnbogason"
+    ],
+    "5516": [
+      "Pione Sisto"
+    ],
+    "5517": [
+      "William Kvist"
+    ],
+    "5518": [
+      "Miguel Trauco"
+    ],
+    "5519": [
+      "Christian Cueva"
+    ],
+    "5521": [
+      "Luis Advíncula"
+    ],
+    "5523": [
+      "Renato Tapia"
+    ],
+    "5525": [
+      "Edison Flores"
+    ],
+    "5526": [
+      "Pedro Aquino"
+    ],
+    "5528": [
+      "Pedro Gallese"
+    ],
+    "5529": [
+      "Yoshimar Yotún"
+    ],
+    "5530": [
+      "Christian Ramos"
+    ],
+    "5531": [
+      "Jefferson Farfán"
+    ],
+    "5532": [
+      "Alberto Rodríguez"
+    ],
+    "5533": [
+      "Raúl Ruidíaz"
+    ],
+    "5534": [
+      "Simon Kjær"
+    ],
+    "5535": [
+      "Paolo Guerrero"
+    ],
+    "5536": [
+      "Yussuf Poulsen"
+    ],
+    "5537": [
+      "Fabian Schär"
+    ],
+    "5538": [
+      "Denis Zakaria"
+    ],
+    "5539": [
+      "Casemiro"
+    ],
+    "5542": [
+      "Paulinho"
+    ],
+    "5544": [
+      "Ricardo Rodríguez"
+    ],
+    "5545": [
+      "Breel Embolo"
+    ],
+    "5547": [
+      "Alisson"
+    ],
+    "5549": [
+      "Manuel Akanji"
+    ],
+    "5552": [
+      "Marcelo"
+    ],
+    "5553": [
+      "Renato Augusto"
+    ],
+    "5556": [
+      "Miguel Layún"
+    ],
+    "5558": [
+      "Rafael Márquez"
+    ],
+    "5560": [
+      "Carlos Vela"
+    ],
+    "5561": [
+      "Hugo Ayala"
+    ],
+    "5563": [
+      "Andrés Guardado"
+    ],
+    "5564": [
+      "Carlos Salcedo"
+    ],
+    "5565": [
+      "Mario Gómez"
+    ],
+    "5567": [
+      "Edson Álvarez"
+    ],
+    "5568": [
+      "Raúl Jiménez"
+    ],
+    "5571": [
+      "Hirving Lozano"
+    ],
+    "5573": [
+      "Héctor Moreno"
+    ],
+    "5575": [
+      "Héctor Herrera"
+    ],
+    "5576": [
+      "Jesús Gallardo"
+    ],
+    "5577": [
+      "Guillermo Ochoa"
+    ],
+    "5581": [
+      "Joel Campbell"
+    ],
+    "5582": [
+      "Celso Borges"
+    ],
+    "5584": [
+      "Giancarlo González"
+    ],
+    "5585": [
+      "Daniel Colindres"
+    ],
+    "5586": [
+      "Marcos Ureña"
+    ],
+    "5590": [
+      "Johnny Acosta"
+    ],
+    "5592": [
+      "Bryan Ruiz"
+    ],
+    "5593": [
+      "Christian Bolaños"
+    ],
+    "5595": [
+      "Johan Venegas"
+    ],
+    "5597": [
+      "Keylor Navas"
+    ],
+    "5598": [
+      "Óscar Duarte"
+    ],
+    "5599": [
+      "David Guzmán"
+    ],
+    "5600": [
+      "Francisco Calvo"
+    ],
+    "5602": [
+      "Cristian Gamboa"
+    ],
+    "5604": [
+      "Kim Young-Gwon"
+    ],
+    "5606": [
+      "Jang Hyun-Soo"
+    ],
+    "5608": [
+      "Lee Yong"
+    ],
+    "5609": [
+      "Park Joo-Ho"
+    ],
+    "5610": [
+      "Kim Min-Woo"
+    ],
+    "5616": [
+      "Lee Seung-Woo"
+    ],
+    "5618": [
+      "Jung Woo-Young"
+    ],
+    "5620": [
+      "Hwang Hee-Chan"
+    ],
+    "5623": [
+      "Lee Jae-Sung"
+    ],
+    "5626": [
+      "Kim Shin-Wook"
+    ],
+    "5627": [
+      "Koo Ja-Cheol"
+    ],
+    "5628": [
+      "José Rodríguez"
+    ],
+    "5629": [
+      "Gabriel Torres"
+    ],
+    "5631": [
+      "Blas Pérez"
+    ],
+    "5633": [
+      "Yannick Carrasco"
+    ],
+    "5634": [
+      "Erick Davis"
+    ],
+    "5635": [
+      "Román Torres"
+    ],
+    "5636": [
+      "Jaime Penedo"
+    ],
+    "5637": [
+      "Édgar Yoel Bárcenas"
+    ],
+    "5638": [
+      "Fidel Escobar"
+    ],
+    "5639": [
+      "Dedryck Boyata"
+    ],
+    "5640": [
+      "Gabriel Gómez"
+    ],
+    "5641": [
+      "Michael Murillo"
+    ],
+    "5643": [
+      "Luis Tejada"
+    ],
+    "5644": [
+      "Ismael Díaz"
+    ],
+    "5645": [
+      "Armando Cooper"
+    ],
+    "5646": [
+      "Aníbal Godoy"
+    ],
+    "5661": [
+      "M'Baye Niang"
+    ],
+    "5662": [
+      "Thiago Cionek"
+    ],
+    "5671": [
+      "Alfred N'Diaye"
+    ],
+    "5678": [
+      "Jefferson Lerma"
+    ],
+    "5680": [
+      "Óscar Murillo"
+    ],
+    "5685": [
+      "Carlos Sánchez"
+    ],
+    "5686": [
+      "Wílmar Barrios"
+    ],
+    "5688": [
+      "Carlos Bacca"
+    ],
+    "5689": [
+      "Juan Cuadrado"
+    ],
+    "5691": [
+      "Johan Mojica"
+    ],
+    "5692": [
+      "Juan Fernando Quintero"
+    ],
+    "5695": [
+      "James Rodríguez"
+    ],
+    "5696": [
+      "Santiago Arias"
+    ],
+    "5714": [
+      "Mohammed Al Owais"
+    ],
+    "5717": [
+      "Diego Laxalt"
+    ],
+    "5718": [
+      "Rodrigo"
+    ],
+    "5721": [
+      "Daniel Carvajal"
+    ],
+    "5722": [
+      "Saeid Ezatolahi"
+    ],
+    "5723": [
+      "Gelson Martins"
+    ],
+    "5732": [
+      "Andreas Cornelius"
+    ],
+    "5737": [
+      "Steven Nzonzi"
+    ],
+    "5738": [
+      "Anderson Santamaría"
+    ],
+    "5741": [
+      "Enzo Pérez"
+    ],
+    "5742": [
+      "Gabriel Mercado"
+    ],
+    "5743": [
+      "Paulo Dybala"
+    ],
+    "5829": [
+      "Jón Dadi Bödvarsson"
+    ],
+    "5830": [
+      "Kenneth Omeruo"
+    ],
+    "5837": [
+      "Douglas Costa"
+    ],
+    "5838": [
+      "Fágner"
+    ],
+    "5839": [
+      "Yeltsin Tejeda"
+    ],
+    "5986": [
+      "Hong Chul"
+    ],
+    "5987": [
+      "Giovani dos Santos"
+    ],
+    "5988": [
+      "Ju Se-Jong"
+    ],
+    "5989": [
+      "Moon Seon-Min"
+    ],
+    "6138": [
+      "Ricardo Ávila"
+    ],
+    "6139": [
+      "Felipe Baloy"
+    ],
+    "6140": [
+      "Abdiel Arroyo"
+    ],
+    "6192": [
+      "Abel Aguilar"
+    ],
+    "6193": [
+      "Mateus Uribe"
+    ],
+    "6196": [
+      "Yerry Mina"
+    ],
+    "6290": [
+      "Motaz Hawsawi"
+    ],
+    "6291": [
+      "Yasser Al Mosailem"
+    ],
+    "6292": [
+      "Essam El Hadary"
+    ],
+    "6297": [
+      "Maxi Gómez"
+    ],
+    "6300": [
+      "Sebastián Coates"
+    ],
+    "6313": [
+      "Wilder Cartagena"
+    ],
+    "6315": [
+      "Paolo Hurtado"
+    ],
+    "6316": [
+      "Oribe Peralta"
+    ],
+    "6317": [
+      "Marco Fabián"
+    ],
+    "6320": [
+      "Filipe Luis"
+    ],
+    "6323": [
+      "Yun Young-Sun"
+    ],
+    "6325": [
+      "Go Yo-Han"
+    ],
+    "6327": [
+      "Randall Azofeifa"
+    ],
+    "6328": [
+      "Kendall Waston"
+    ],
+    "6329": [
+      "Ian Smith"
+    ],
+    "6333": [
+      "Miguel Borja"
+    ],
+    "6334": [
+      "Luis Muriel"
+    ],
+    "6342": [
+      "Balbouli"
+    ],
+    "6343": [
+      "Harold Cummings"
+    ],
+    "6344": [
+      "Luis Ovalle"
+    ],
+    "6346": [
+      "Adolfo Machado"
+    ],
+    "6349": [
+      "Federico Fazio"
+    ],
+    "6350": [
+      "Manuel Fernandes"
+    ],
+    "6351": [
+      "Cristhian Stuani"
+    ],
+    "6352": [
+      "Ricardo Pereira"
+    ],
+    "6357": [
+      "Jonathan dos Santos"
+    ],
+    "6359": [
+      "Johan Djourou"
+    ],
+    "6360": [
+      "Cristián Zapata"
+    ],
+    "6374": [
+      "Nélson Semedo"
+    ],
+    "6377": [
+      "Ángel Correa"
+    ],
+    "6381": [
+      "Saúl Ñíguez"
+    ],
+    "6383": [
+      "Thomas Partey"
+    ],
+    "6393": [
+      "Iñaki Williams"
+    ],
+    "6395": [
+      "Kepa"
+    ],
+    "6399": [
+      "Gareth Bale"
+    ],
+    "6426": [
+      "Jonathan Urretaviscaya"
+    ],
+    "6583": [
+      "Carlos Soler"
+    ],
+    "6596": [
+      "José Gayá"
+    ],
+    "6655": [
+      "Fabián Ruiz"
+    ],
+    "6685": [
+      "Mikel Oyarzabal"
+    ],
+    "6689": [
+      "Álvaro Odriozola"
+    ],
+    "6694": [
+      "Gero Rulli"
+    ],
+    "6704": [
+      "Theo Hernández"
+    ],
+    "6713": [
+      "Diego Llorente"
+    ],
+    "6720": [
+      "Pablo Sarabia"
+    ],
+    "6748": [
+      "Ferrán Torres"
+    ],
+    "6765": [
+      "Rodri"
+    ],
+    "6766": [
+      "Gerard Moreno"
+    ],
+    "6773": [
+      "Federico Valverde"
+    ],
+    "6806": [
+      "Shaq Moore"
+    ],
+    "6821": [
+      "Jesús Navas"
+    ],
+    "6840": [
+      "Marcos Llorente"
+    ],
+    "6892": [
+      "Pau Torres"
+    ],
+    "6909": [
+      "Emiliano Martínez"
+    ],
+    "6945": [
+      "Alex Sandro"
+    ],
+    "7005": [
+      "João Cancelo"
+    ],
+    "7006": [
+      "Papu Gómez"
+    ],
+    "7024": [
+      "Jorginho"
+    ],
+    "7028": [
+      "Pepe Reina"
+    ],
+    "7087": [
+      "Saba Lobjanidze"
+    ],
+    "7104": [
+      "Mathías Olivera"
+    ],
+    "7117": [
+      "Filip Djuricic"
+    ],
+    "7151": [
+      "Mário Rui"
+    ],
+    "7161": [
+      "Germán Pezzella"
+    ],
+    "7345": [
+      "Mattéo Guendouzi"
+    ],
+    "7464": [
+      "Cristian Ansaldi"
+    ],
+    "7470": [
+      "Joel Obi"
+    ],
+    "7472": [
+      "Nicolas N'Koulou"
+    ],
+    "7797": [
+      "Rodrigo De Paul"
+    ],
+    "8120": [
+      "Reza Ghoochannejhad"
+    ],
+    "8220": [
+      "David Alaba"
+    ],
+    "8591": [
+      "Samuel Gouet"
+    ],
+    "8660": [
+      "George Puscas"
+    ],
+    "8672": [
+      "Gelson Fernandes"
+    ],
+    "8870": [
+      "Alfred Gomis"
+    ],
+    "8976": [
+      "Vernon De Marco"
+    ],
+    "9048": [
+      "Stephen O'Donnell"
+    ],
+    "9622": [
+      "Mateusz Klich"
+    ],
+    "9631": [
+      "Ahmed El Mohamady"
+    ],
+    "9843": [
+      "Robert Sanchez"
+    ],
+    "9904": [
+      "Fred"
+    ],
+    "9922": [
+      "Junior Hoilett"
+    ],
+    "9927": [
+      "Rúben Neves"
+    ],
+    "9929": [
+      "Diogo Jota"
+    ],
+    "10327": [
+      "Rafa Silva"
+    ],
+    "10336": [
+      "Álex Grimaldo"
+    ],
+    "10349": [
+      "Zeki Celik"
+    ],
+    "10481": [
+      "Aurélien Tchouaméni"
+    ],
+    "10530": [
+      "Olivier Ntcham"
+    ],
+    "10595": [
+      "Raphinha"
+    ],
+    "10603": [
+      "Mamadou N'Diaye"
+    ],
+    "10868": [
+      "Ricardo Horta"
+    ],
+    "10916": [
+      "Nicolae Stanciu"
+    ],
+    "11173": [
+      "Sérgio Oliveira"
+    ],
+    "11174": [
+      "Vincent Aboubakar"
+    ],
+    "11177": [
+      "Maxi Pereira"
+    ],
+    "11183": [
+      "Alex Telles"
+    ],
+    "11184": [
+      "Otavinho"
+    ],
+    "11333": [
+      "Adama Traoré"
+    ],
+    "11388": [
+      "Néstor Araujo"
+    ],
+    "11416": [
+      "Jon Gorenc-Stankovic"
+    ],
+    "11456": [
+      "Lautaro Martínez"
+    ],
+    "11467": [
+      "Yvon Mvogo"
+    ],
+    "11493": [
+      "Bremer"
+    ],
+    "11495": [
+      "Bruno Alves"
+    ],
+    "11748": [
+      "Unai Simón"
+    ],
+    "11846": [
+      "Steven Vitória"
+    ],
+    "12014": [
+      "Mark Harris"
+    ],
+    "12041": [
+      "João Félix"
+    ],
+    "12169": [
+      "João Palhinha"
+    ],
+    "12325": [
+      "Baba Rahman"
+    ],
+    "12352": [
+      "Matt Turner"
+    ],
+    "12583": [
+      "Carlos Gruezo"
+    ],
+    "12623": [
+      "Pierre Kunde"
+    ],
+    "12803": [
+      "Romario Ibarra"
+    ],
+    "13314": [
+      "Famara Diédhiou"
+    ],
+    "13360": [
+      "Quincy Promes"
+    ],
+    "13435": [
+      "Andy Polo"
+    ],
+    "13620": [
+      "Éder Militão"
+    ],
+    "13621": [
+      "Danilo Pereira"
+    ],
+    "15326": [
+      "Devis Epassy"
+    ],
+    "15452": [
+      "Uriel Antuna"
+    ],
+    "15477": [
+      "Ronald Matarrita"
+    ],
+    "15486": [
+      "Diego Palacios"
+    ],
+    "15872": [
+      "Erick Gutiérrez"
+    ],
+    "16005": [
+      "Saba Kverkvelia"
+    ],
+    "16015": [
+      "Moumi Ngamaleu"
+    ],
+    "16028": [
+      "Diogo Dalot"
+    ],
+    "16190": [
+      "Rasmus Kristensen"
+    ],
+    "16275": [
+      "Loïs Openda"
+    ],
+    "16301": [
+      "Nicolai Boilesen"
+    ],
+    "16308": [
+      "Leandro Paredes"
+    ],
+    "16344": [
+      "Răzvan Marin"
+    ],
+    "16346": [
+      "Collins Fai"
+    ],
+    "16514": [
+      "Sergiy Sydorchuk"
+    ],
+    "16532": [
+      "Daniel Olmo"
+    ],
+    "16554": [
+      "Joakim Maehle"
+    ],
+    "16629": [
+      "Ivan Trickovski"
+    ],
+    "16810": [
+      "Taison"
+    ],
+    "16811": [
+      "Marlos"
+    ],
+    "17456": [
+      "Seny Dieng"
+    ],
+    "17620": [
+      "Marc Cucurella"
+    ],
+    "18240": [
+      "Kara Mbodji"
+    ],
+    "18360": [
+      "Rafael Leão"
+    ],
+    "18395": [
+      "Vinícius Júnior"
+    ],
+    "18617": [
+      "Mykola Matvienko"
+    ],
+    "18618": [
+      "Sergiy Kryvtsov"
+    ],
+    "18866": [
+      "José Sá"
+    ],
+    "19597": [
+      "Marcos Acuña"
+    ],
+    "20016": [
+      "Pepe"
+    ],
+    "20572": [
+      "Cristian Romero"
+    ],
+    "20750": [
+      "Cody Gakpo"
+    ],
+    "20770": [
+      "Ozan Kabak"
+    ],
+    "21081": [
+      "Juan Foyth"
+    ],
+    "21261": [
+      "Jonas Wind"
+    ],
+    "21446": [
+      "Matthew Smith"
+    ],
+    "21456": [
+      "Olivier Mbaizo"
+    ],
+    "21567": [
+      "Halil Dervişoğlu"
+    ],
+    "21809": [
+      "Jurriën Timber"
+    ],
+    "21881": [
+      "Sergiño Dest"
+    ],
+    "22067": [
+      "Jeong Woo-Yeong"
+    ],
+    "22097": [
+      "Randal Kolo"
+    ],
+    "22128": [
+      "Robin Le Normand"
+    ],
+    "22168": [
+      "Josh Sargent"
+    ],
+    "22242": [
+      "Georgiy Tsitaishvili"
+    ],
+    "22600": [
+      "Lucas Paquetá"
+    ],
+    "22740": [
+      "Lee Kang-In"
+    ],
+    "23256": [
+      "Pedro Neto"
+    ],
+    "23264": [
+      "Paik Seung-Ho"
+    ],
+    "23650": [
+      "Jérémy Doku"
+    ],
+    "23763": [
+      "Hwang In-Beom"
+    ],
+    "23830": [
+      "Jhegson Méndez"
+    ],
+    "24085": [
+      "Pervis Estupiñán"
+    ],
+    "24140": [
+      "Rui Silva"
+    ],
+    "24547": [
+      "Alexander Bah"
+    ],
+    "24861": [
+      "Andrei Ratiu"
+    ],
+    "24921": [
+      "Martín Zubimendi"
+    ],
+    "25083": [
+      "Xavier Arreaga"
+    ],
+    "25101": [
+      "Wéverton"
+    ],
+    "25104": [
+      "Rodrygo"
+    ],
+    "25142": [
+      "Bruno Guimarães"
+    ],
+    "25154": [
+      "Éverton Ribeiro"
+    ],
+    "25261": [
+      "Pedro Geromel"
+    ],
+    "25305": [
+      "Pedro"
+    ],
+    "25346": [
+      "Cássio"
+    ],
+    "25352": [
+      "Robert Arboleda"
+    ],
+    "25363": [
+      "Antony"
+    ],
+    "26063": [
+      "Jens Cajuste"
+    ],
+    "26280": [
+      "Orbelín Pineda"
+    ],
+    "26297": [
+      "Carlos Alberto Rodríguez"
+    ],
+    "26301": [
+      "Alexis Vega"
+    ],
+    "26318": [
+      "Rogelio Funes Mori"
+    ],
+    "26323": [
+      "Sebastián Sosa"
+    ],
+    "26336": [
+      "Johan Vásquez"
+    ],
+    "26348": [
+      "Lucas Cavallini"
+    ],
+    "26368": [
+      "César Montes"
+    ],
+    "26375": [
+      "Roberto Alvarado"
+    ],
+    "26386": [
+      "Luis Romo"
+    ],
+    "26388": [
+      "José Corona"
+    ],
+    "26389": [
+      "Alfredo Talavera"
+    ],
+    "26400": [
+      "Henry Martín"
+    ],
+    "26406": [
+      "Jorge Sánchez"
+    ],
+    "26875": [
+      "Marcus Danielson"
+    ],
+    "27111": [
+      "Beto"
+    ],
+    "27153": [
+      "Javier Aquino"
+    ],
+    "27163": [
+      "Juan Pablo Vargas"
+    ],
+    "27225": [
+      "Camilo Vargas"
+    ],
+    "27417": [
+      "Farid Díaz"
+    ],
+    "27470": [
+      "José Cuadrado"
+    ],
+    "27886": [
+      "Alexis MacAllister"
+    ],
+    "27896": [
+      "Gerardo Arteaga"
+    ],
+    "28242": [
+      "Florin Nita"
+    ],
+    "28263": [
+      "Gonzalo Montiel"
+    ],
+    "28268": [
+      "Exequiel Palacios"
+    ],
+    "28285": [
+      "Martín Campaña"
+    ],
+    "28289": [
+      "Gastón Silva"
+    ],
+    "28511": [
+      "Ángel Mena"
+    ],
+    "28522": [
+      "Rodolfo Cota"
+    ],
+    "28559": [
+      "Enner Valencia"
+    ],
+    "28561": [
+      "Nahuel Guzmán"
+    ],
+    "28637": [
+      "Thiago Almada"
+    ],
+    "28729": [
+      "Nicolás De La Cruz"
+    ],
+    "28825": [
+      "Luis Chávez"
+    ],
+    "29012": [
+      "Eray Cömert"
+    ],
+    "29201": [
+      "Nahuel Molina"
+    ],
+    "29531": [
+      "Taulant Seferi"
+    ],
+    "29855": [
+      "Samúel Fridjónsson"
+    ],
+    "29966": [
+      "Hwang Ui-jo"
+    ],
+    "29976": [
+      "Gabriel Martinelli"
+    ],
+    "30083": [
+      "Pedro Gonçalves"
+    ],
+    "30111": [
+      "Félix Torres"
+    ],
+    "30310": [
+      "Mert Günok"
+    ],
+    "30438": [
+      "Ferdi Kadioglu"
+    ],
+    "30486": [
+      "Pedri"
+    ],
+    "30500": [
+      "Kevin Álvarez"
+    ],
+    "30756": [
+      "Ansu Fati"
+    ],
+    "30839": [
+      "Vasile Mogos"
+    ],
+    "30913": [
+      "Marius Marin"
+    ],
+    "31042": [
+      "Umut Meras"
+    ],
+    "31152": [
+      "Gonzalo Plata"
+    ],
+    "31193": [
+      "Denis Dragus"
+    ],
+    "31890": [
+      "Dávid Sigér"
+    ],
+    "31953": [
+      "Eric García"
+    ],
+    "32185": [
+      "Álex Remiro"
+    ],
+    "32478": [
+      "Darwin Núñez"
+    ],
+    "32677": [
+      "Alexander Domínguez"
+    ],
+    "32975": [
+      "Diogo Costa"
+    ],
+    "33099": [
+      "José Luis Rodríguez"
+    ],
+    "33121": [
+      "Ben Cabango"
+    ],
+    "33176": [
+      "Miguel Araujo"
+    ],
+    "33311": [
+      "Ogenyi Onazi"
+    ],
+    "33492": [
+      "Mitchell Duke"
+    ],
+    "33813": [
+      "Jerome Mbekeli"
+    ],
+    "34194": [
+      "Ayrton Preciado"
+    ],
+    "34396": [
+      "Michael Estrada"
+    ],
+    "34476": [
+      "Matías Viña"
+    ],
+    "34599": [
+      "Florinel Coman"
+    ],
+    "34600": [
+      "Nicusor Bancu"
+    ],
+    "34639": [
+      "Vitinha"
+    ],
+    "35004": [
+      "José Carvallo"
+    ],
+    "35009": [
+      "Aldo Corzo"
+    ],
+    "35195": [
+      "Nilson Loyola"
+    ],
+    "35592": [
+      "Anis Slimane"
+    ],
+    "35641": [
+      "Hugo Guillamón"
+    ],
+    "36148": [
+      "José Cifuentes"
+    ],
+    "36288": [
+      "Facundo Pellistri"
+    ],
+    "36659": [
+      "Manuel Ugarte"
+    ],
+    "36666": [
+      "Agustín Canobbio"
+    ],
+    "36710": [
+      "Sergio Rochet"
+    ],
+    "36794": [
+      "Dayne St. Clair"
+    ],
+    "36830": [
+      "Joe Scally"
+    ],
+    "36911": [
+      "Maksym Taloverov"
+    ],
+    "37012": [
+      "Frederik Schram"
+    ],
+    "37077": [
+      "Patrick Pemberton"
+    ],
+    "37330": [
+      "Anatoliy Trubin"
+    ],
+    "37522": [
+      "Hernán Galíndez"
+    ],
+    "37641": [
+      "Kim Seung-Gyu"
+    ],
+    "37702": [
+      "José Calderón"
+    ],
+    "37726": [
+      "Moisés Caicedo"
+    ],
+    "37737": [
+      "Angelo Preciado"
+    ],
+    "37742": [
+      "Moisés Ramírez"
+    ],
+    "37945": [
+      "Alan Franco"
+    ],
+    "38004": [
+      "Piero Hincapié"
+    ],
+    "38225": [
+      "Jimmy Tabidze"
+    ],
+    "38229": [
+      "Kvara"
+    ],
+    "38429": [
+      "Müller"
+    ],
+    "38523": [
+      "Kim Jin-Hyeon"
+    ],
+    "38618": [
+      "Bernd Cullmann"
+    ],
+    "38626": [
+      "Uli Hoeneß"
+    ],
+    "38630": [
+      "Dunga"
+    ],
+    "38631": [
+      "Claudio Taffarel"
+    ],
+    "38632": [
+      "Aldair"
+    ],
+    "38634": [
+      "Bebeto"
+    ],
+    "38640": [
+      "Nery Pumpido"
+    ],
+    "38644": [
+      "Héctor Enrique"
+    ],
+    "38645": [
+      "Sergio Batista"
+    ],
+    "38646": [
+      "Jorge Burruchaga"
+    ],
+    "38647": [
+      "Jorge Valdano"
+    ],
+    "38649": [
+      "Gary M. Stevens"
+    ],
+    "38654": [
+      "Ricardo Giusti"
+    ],
+    "38655": [
+      "Carlos Tapia"
+    ],
+    "38657": [
+      "Óscar Ruggeri"
+    ],
+    "38661": [
+      "Julio Olarticoechea"
+    ],
+    "38803": [
+      "Gonçalo Ramos"
+    ],
+    "39136": [
+      "Ilya Zabarnyi"
+    ],
+    "39161": [
+      "Alejandro Balde"
+    ],
+    "39615": [
+      "Radu Dragusin"
+    ],
+    "39624": [
+      "Francisco Conceição"
+    ],
+    "39646": [
+      "Néstor Sensini"
+    ],
+    "39654": [
+      "Jorginho"
+    ],
+    "39656": [
+      "Branco"
+    ],
+    "39657": [
+      "Mazinho"
+    ],
+    "39708": [
+      "Carlos Alberto"
+    ],
+    "39712": [
+      "Pelé"
+    ],
+    "39727": [
+      "Jair"
+    ],
+    "39826": [
+      "Careca"
+    ],
+    "39829": [
+      "Alemão"
+    ],
+    "40097": [
+      "Abel Balbo"
+    ],
+    "40211": [
+      "Jeremy Sarmiento"
+    ],
+    "40538": [
+      "Kim Jin-Su"
+    ],
+    "40542": [
+      "Cho Kyu-Sung"
+    ],
+    "40550": [
+      "Song Bum-Keun"
+    ],
+    "40558": [
+      "Son Jun-Ho"
+    ],
+    "40561": [
+      "Jung Seung-Hyun"
+    ],
+    "40564": [
+      "Kwon Kyung-Won"
+    ],
+    "40578": [
+      "Kim Tae-Hwan"
+    ],
+    "40664": [
+      "Song Min-Kyu"
+    ],
+    "40672": [
+      "Kim Moon-Hwan"
+    ],
+    "40784": [
+      "Akram Afif"
+    ],
+    "40874": [
+      "Matheus Nunes"
+    ],
+    "41115": [
+      "Álex Baena"
+    ],
+    "41495": [
+      "Yoon Jong-Gyu"
+    ],
+    "41542": [
+      "Dani Vivian"
+    ],
+    "41593": [
+      "Willian Pacho"
+    ],
+    "41711": [
+      "Na Sangho"
+    ],
+    "42106": [
+      "Gonçalo Inácio"
+    ],
+    "42180": [
+      "Jupp Heynckes"
+    ],
+    "42193": [
+      "Ricardo Rocha"
+    ],
+    "42881": [
+      "Martín Silva"
+    ],
+    "43537": [
+      "Oh Ban-Suk"
+    ],
+    "44085": [
+      "Valeriy Bondar"
+    ],
+    "44183": [
+      "Zurab Davitashvili"
+    ],
+    "44649": [
+      "Facundo Torres"
+    ],
+    "44955": [
+      "Aïssa Laïdouni"
+    ],
+    "46903": [
+      "Christian Bassogog"
+    ],
+    "46908": [
+      "Damjan Siskovski"
+    ],
+    "48335": [
+      "Mohamed Amdouni"
+    ],
+    "49445": [
+      "Michael Folorunsho"
+    ],
+    "49689": [
+      "Kerem Aktürkoglu"
+    ],
+    "50494": [
+      "Yeremi Pino"
+    ],
+    "50498": [
+      "Pape Sarr"
+    ],
+    "51096": [
+      "Ali Al-Hassan"
+    ],
+    "51099": [
+      "Firas Albirakan"
+    ],
+    "51103": [
+      "Abdullah Madu"
+    ],
+    "51469": [
+      "Saleh Al Shehri"
+    ],
+    "51546": [
+      "Hassan Mohammed Al Tambakti"
+    ],
+    "51551": [
+      "Abdulmalek Al Khaibri"
+    ],
+    "51632": [
+      "Sami Al Naji"
+    ],
+    "51663": [
+      "Mohammed Al Yami"
+    ],
+    "51672": [
+      "Rasmus Höjlund"
+    ],
+    "51705": [
+      "Abdulrahman Al Obod"
+    ],
+    "51710": [
+      "Saud Abdul Hamid"
+    ],
+    "51969": [
+      "Jackson Porozo"
+    ],
+    "54144": [
+      "Nawaf Al Abid"
+    ],
+    "56755": [
+      "Abdulelah Al Malki"
+    ],
+    "57620": [
+      "Sultan Al Ghanam"
+    ],
+    "60343": [
+      "Victor Kristiansen"
+    ],
+    "66876": [
+      "Shikabala"
+    ],
+    "67725": [
+      "Sherif Ekramy"
+    ],
+    "67726": [
+      "Mahmoud Hamdi El Wensh"
+    ],
+    "68574": [
+      "Nico Williams"
+    ],
+    "70692": [
+      "Saad Samir"
+    ],
+    "80556": [
+      "Mansour Al Harbi"
+    ],
+    "88123": [
+      "Bamba Dieng"
+    ],
+    "99479": [
+      "Cho Yu-Min"
+    ],
+    "108340": [
+      "Brandon Aguilera"
+    ],
+    "121539": [
+      "Haitham Asiri"
+    ],
+    "124488": [
+      "Hassan Al Heidos"
+    ],
+    "124490": [
+      "Ahmed Alaa Eldin"
+    ],
+    "124494": [
+      "Abdelkarim Hassan"
+    ],
+    "124495": [
+      "Almoez Ali"
+    ],
+    "124496": [
+      "Saad Al Sheeb"
+    ],
+    "124500": [
+      "Assim Madibo"
+    ],
+    "124503": [
+      "Bassam Hisham"
+    ],
+    "124504": [
+      "Tarek Salman"
+    ],
+    "124510": [
+      "Meshaal Barsham"
+    ],
+    "124512": [
+      "Mosaab Khoder"
+    ],
+    "124514": [
+      "Abdulaziz Hatem"
+    ],
+    "124526": [
+      "Salem Al Hajri"
+    ],
+    "124899": [
+      "Ismaeel Mohammad"
+    ],
+    "124900": [
+      "Homam Ahmed"
+    ],
+    "124909": [
+      "Mohammed Al Bayati"
+    ],
+    "126962": [
+      "Jassem Abdulsallam"
+    ],
+    "130272": [
+      "Yousef Hassan"
+    ],
+    "132271": [
+      "Carlos Martínez"
+    ],
+    "133353": [
+      "Gavi"
+    ],
+    "136306": [
+      "Abdul Fatawu"
+    ],
+    "143854": [
+      "António Silva"
+    ],
+    "143864": [
+      "Fermín López"
+    ],
+    "149463": [
+      "Ali Assadalla"
+    ],
+    "149714": [
+      "Abde Ezzalzouli"
+    ],
+    "150429": [
+      "Mostafa Mashaal"
+    ],
+    "157455": [
+      "Naif Al Hadhrami"
+    ],
+    "316046": [
+      "Lamine Yamal"
+    ],
+    "348757": [
+      "Kevin Rodríguez"
+    ],
+    "397620": [
+      "Clodoaldo"
+    ],
+    "397621": [
+      "Gérson"
+    ],
+    "397622": [
+      "Jairzinho"
+    ],
+    "397624": [
+      "Edu"
+    ],
+    "397626": [
+      "Félix"
+    ],
+    "397627": [
+      "Wilson Piazza"
+    ],
+    "397628": [
+      "Brito"
+    ],
+    "397629": [
+      "Everaldo"
+    ],
+    "397631": [
+      "Caju"
+    ],
+    "397632": [
+      "Marco Antônio",
+      "Marco Feliciano"
+    ],
+    "397633": [
+      "Roberto Miranda"
+    ],
+    "397634": [
+      "Zé Maria"
+    ],
+    "397635": [
+      "Ado"
+    ],
+    "397637": [
+      "Tostao"
+    ],
+    "397638": [
+      "Dada Maravilha"
+    ],
+    "397684": [
+      "Nilton Santos"
+    ],
+    "397687": [
+      "De Sordi"
+    ],
+    "397688": [
+      "Zito"
+    ],
+    "397689": [
+      "Garrincha"
+    ],
+    "397690": [
+      "Vava"
+    ],
+    "397692": [
+      "Dejalma Santos"
+    ],
+    "397694": [
+      "Oreco"
+    ],
+    "397697": [
+      "Mauro Ramos",
+      "Mauro de Oliveira"
+    ],
+    "397700": [
+      "Dida"
+    ],
+    "397701": [
+      "Pepe"
+    ],
+    "397702": [
+      "Mário Zagallo"
+    ],
+    "397703": [
+      "Didi"
+    ],
+    "397776": [
+      "Hugo Sotil"
+    ],
+    "397787": [
+      "Kurt Hamrin"
+    ],
+    "397794": [
+      "Owe Ohlsson"
+    ],
+    "397796": [
+      "Prawitz Öberg"
+    ],
+    "397801": [
+      "Orvar Bergmark"
+    ],
+    "397828": [
+      "Miguel Ángel Brindisi"
+    ],
+    "397833": [
+      "Daniel Carnevali"
+    ],
+    "397866": [
+      "Luís Pereira"
+    ],
+    "397867": [
+      "Marinho"
+    ],
+    "397868": [
+      "Marinho Chagas"
+    ],
+    "397871": [
+      "Mirandinha"
+    ],
+    "397872": [
+      "Leivinha"
+    ],
+    "397874": [
+      "Nelinho"
+    ],
+    "397877": [
+      "Waldir Peres"
+    ],
+    "397884": [
+      "Brian Labone"
+    ],
+    "397886": [
+      "Alan Mullery"
+    ],
+    "397887": [
+      "Alan Ball"
+    ],
+    "397888": [
+      "Martin Peters"
+    ],
+    "397890": [
+      "Francis Lee"
+    ],
+    "397891": [
+      "Geoffrey Hurst"
+    ],
+    "397894": [
+      "Keith Newton"
+    ],
+    "397895": [
+      "Peter Bonetti"
+    ],
+    "397898": [
+      "Peter Osgood"
+    ],
+    "397899": [
+      "Allan Clarke"
+    ],
+    "397901": [
+      "Emlyn Hughes"
+    ],
+    "397968": [
+      "Juan Simón"
+    ],
+    "397969": [
+      "Gabriel Calderón"
+    ],
+    "398068": [
+      "Ubaldo Fillol"
+    ],
+    "398069": [
+      "Mario Kempes"
+    ],
+    "398071": [
+      "Francisco Sá"
+    ],
+    "398072": [
+      "Enrique Wolff"
+    ],
+    "398073": [
+      "Héctor Yazalde"
+    ],
+    "398074": [
+      "Rubén Glariá"
+    ],
+    "398075": [
+      "Carlos Squeo"
+    ],
+    "398076": [
+      "Ramón Heredia"
+    ],
+    "398077": [
+      "Roberto Telch"
+    ],
+    "398078": [
+      "Rubén Ayala"
+    ],
+    "398081": [
+      "Augustin Balbuena"
+    ],
+    "398082": [
+      "Carlos Babington"
+    ],
+    "398083": [
+      "Ángel Bargas"
+    ],
+    "398084": [
+      "René Houseman"
+    ],
+    "398085": [
+      "Enrique Chazarreta"
+    ],
+    "398086": [
+      "Miguel Santoro"
+    ],
+    "398138": [
+      "Coutinho"
+    ],
+    "398139": [
+      "Jair Marinho"
+    ],
+    "398144": [
+      "Zequinha"
+    ],
+    "398145": [
+      "Antonio Carbajal"
+    ],
+    "398146": [
+      "Guillermo Sepúlveda"
+    ],
+    "398147": [
+      "José Villegas"
+    ],
+    "398148": [
+      "Pedro Nájera"
+    ],
+    "398149": [
+      "Héctor Hernández"
+    ],
+    "398150": [
+      "Isidoro Díaz"
+    ],
+    "398151": [
+      "Alfredo Del'Aguila"
+    ],
+    "398152": [
+      "Salvador Monteón"
+    ],
+    "398153": [
+      "Antonio Jasso"
+    ],
+    "398154": [
+      "Jaime Gómez"
+    ],
+    "398155": [
+      "Arturo Riso"
+    ],
+    "398157": [
+      "Ignacio Jáuregui"
+    ],
+    "398158": [
+      "Alberto Baeza"
+    ],
+    "398159": [
+      "Antonio Mota"
+    ],
+    "398160": [
+      "Guillermo Ortiz"
+    ],
+    "398162": [
+      "José Ruvalcaba"
+    ],
+    "398163": [
+      "Alfredo Hernández"
+    ],
+    "398164": [
+      "Mario Velázquez"
+    ],
+    "398165": [
+      "José de Del Muro"
+    ],
+    "398594": [
+      "Daniel Passarella"
+    ],
+    "398655": [
+      "Claudio Caniggia"
+    ],
+    "398656": [
+      "Néstor Fabbri"
+    ],
+    "398677": [
+      "Mauro Galvao"
+    ],
+    "398678": [
+      "Pedro Monzón"
+    ],
+    "398679": [
+      "Zé Carlos"
+    ],
+    "398681": [
+      "José Basualdo"
+    ],
+    "398682": [
+      "Pedro Troglio"
+    ],
+    "398683": [
+      "Ricardo Gomes"
+    ],
+    "398684": [
+      "Tita"
+    ],
+    "398687": [
+      "Sergio Goycochea"
+    ],
+    "398693": [
+      "Renato Gaúcho"
+    ],
+    "398739": [
+      "Marcelo Trobbiani"
+    ],
+    "398811": [
+      "Harald Schumacher"
+    ],
+    "398853": [
+      "Luis Rubiños"
+    ],
+    "398855": [
+      "Héctor Chumpitáz"
+    ],
+    "398856": [
+      "Nicolás Fuentes"
+    ],
+    "398857": [
+      "José Fernández"
+    ],
+    "398858": [
+      "Teófilo Cubillas"
+    ],
+    "398859": [
+      "Ramón Mifflin"
+    ],
+    "398860": [
+      "Julio Baylón"
+    ],
+    "398861": [
+      "Pedro León"
+    ],
+    "398865": [
+      "Orlando De la Torre"
+    ],
+    "398866": [
+      "Pedro González"
+    ],
+    "398873": [
+      "Roberto Chale"
+    ],
+    "398954": [
+      "Ion Dumitru"
+    ],
+    "398957": [
+      "Necula Răducanu"
+    ],
+    "398959": [
+      "Laszlo Gergely"
+    ],
+    "398960": [
+      "Augustin Deleanu"
+    ],
+    "398966": [
+      "Nicolae Dobrin"
+    ],
+    "399706": [
+      "Gary A. Stevens"
+    ]
+  }
+}
