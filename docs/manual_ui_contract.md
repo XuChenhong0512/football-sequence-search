@@ -69,9 +69,14 @@ inside them. Selecting a team never removes opponent events before matching
 or evidence construction. Searches cover periods 1–4; penalty-shootout events
 are excluded by the existing engine.
 
-The index selects candidates and the unchanged exact matcher returns one
-deterministic canonical chain per matching official group and target team.
-The UI does not enumerate every possible subsequence or apply a new ranking.
+The index selects candidates. For exactly one Shot step, the shared retrieval
+path returns each matching recorded shot, including same-team rebounds in the
+same official group. Team and selected-point/zone predicates remain in force.
+A one-event span satisfies every valid duration bound. This behavior applies to
+manual input and validated natural-language conditions. Every other query
+returns one deterministic canonical chain per matching official group and
+target team, without enumerating every possible subsequence or applying a new
+ranking.
 An official `possession` group is a search boundary, not proof of uninterrupted
 team control. See the [search contract](search_contract.md) for canonical
 selection and timestamp-anomaly rules.
@@ -91,13 +96,13 @@ query within the selected match, not only the currently selected result.
 
 | Field | Meaning |
 | --- | --- |
-| `result_count` | Canonical group/team sequences returned. |
+| `result_count` | Matching recorded shots for a single Shot step. Canonical group/team sequences for other queries. |
 | `searched_match_count` | Match coverage, retained even when no result matches. |
 | `searched_group_count` | Official groups in periods 1–4 searched within that match, before candidate filtering. |
-| `matched_step_count` | Sum of matched steps across returned sequences. |
-| `span_event_count` | Sum of full-span event appearances across returned sequences; overlaps count again. |
+| `matched_step_count` | Sum of matched steps across returned results. |
+| `span_event_count` | Sum of full-span event appearances across returned results; overlaps count again. |
 | `unique_span_event_count` | Distinct `(match_id, event index)` pairs across all returned spans. |
-| `period_counts` | Canonical result counts for each period 1–4, including zero entries. |
+| `period_counts` | Returned result counts for each period 1–4, including zero entries. |
 
 `period_counts` is an immutable tuple of pairs in Python; `summary.to_dict()`
 turns it into a dictionary. JSON serialization represents its period keys as
@@ -113,11 +118,13 @@ the query-wide period counts, search coverage, and distinct source-event count.
 A successful search with matches displays a selectable results table above the
 replay. The first row is selected by default. Selecting another row updates
 the replay, source details, and exports locally. Rows initially follow the
-search engine's canonical result order.
+search engine's result order. A single Shot step shows **matching shots** in the
+count heading and uses **Shot** as the first column label. Other queries use
+**matching sequences** and **Sequence**.
 
 | Column | Display meaning |
 | --- | --- |
-| **Sequence** | One-based position in the submitted query's ordered results. |
+| **Sequence** / **Shot** | One-based position in the submitted query's ordered results. **Shot** is used for a single Shot step. |
 | **Match time** | Nominal period start plus the first matched event's recorded elapsed time, accompanied by the period label. Nominal starts are 0, 45, 90, and 105 minutes for periods 1–4. |
 | **Players** | Source names of matched-action actors, deduplicated in first-appearance order. |
 | **Shot outcome** | Recorded outcomes of matched shots in sequence order. **No shot** denotes a sequence without a matched shot. **Not recorded** indicates a missing source outcome for a matched shot. |
@@ -138,9 +145,11 @@ the active search. Submission clears the old result state before validation. A f
 submission displays feedback. Successful searches with zero hits show the
 applied conditions and summary.
 
-Table selection maps the chosen row to the stable result key
-`(match_id, period, official possession, target team_id)`. Replay component
-keys include the timeline hash, separating timelines when the selected
+Table selection maps the chosen row to `SearchResult.result_key`, the stable
+`(match_id, period, official possession, target team_id, first event index)`
+key. Separate shots in one official group therefore select separate evidence
+and replays. `SearchResult.key` remains the four-field group/team key. Replay
+component keys include the timeline hash, separating timelines when the selected
 result or its evidence changes. A new query resets selection to its first row.
 
 ## Caching and session boundaries
@@ -185,8 +194,11 @@ coordinate frame.
 - **Download static PNG** exports the same image currently displayed. The
   accompanying evidence JSON carries the machine-readable provenance.
 
-File names identify the match, period, official group, and target team. These
-downloads represent one selected result; the summary still describes all
+File names identify the match, period, official group, and target team.
+Single-shot filenames also append the matched event index, for example
+`replay-3869685-4-228-779-4070.html`; evidence JSON and static PNG downloads use
+the same identifier fields. Other query filenames retain their existing form.
+These downloads represent one selected result. The summary covers all
 results from that submitted query. The UI also exposes all-result overview
 rows in the visible results table and separate tabs for matched steps,
 full-span events, the submitted query, and selected-result JSON.

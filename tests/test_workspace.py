@@ -125,6 +125,21 @@ def test_summary_counts_result_appearances_and_unique_events_separately(dataset)
     }
 
 
+def test_shot_only_workspace_keeps_second_same_team_shot_and_counts_each_event(dataset):
+    first_group = dataset.groups[0]
+    expanded = OfficialPossession.from_events(first_group.events + (event(1, 9, "Shot"),))
+    dataset = replace(dataset, groups=(expanded,) + dataset.groups[1:])
+    search = SearchWorkspace(dataset).search(1, raw_query("shot", team=779, duration=0))
+    assert [hit.matched_indices for hit in search.response.results] == [(4,), (9,), (7,)]
+    assert len({hit.result_key for hit in search.response.results}) == 3
+    assert search.response.results[0].key == search.response.results[1].key
+    assert search.summary.to_dict() == {
+        "result_count": 3, "searched_match_count": 1, "searched_group_count": 2,
+        "matched_step_count": 3, "span_event_count": 3, "unique_span_event_count": 3,
+        "period_counts": {1: 2, 2: 1, 3: 0, 4: 0},
+    }
+
+
 def test_zero_results_keep_search_coverage_and_zero_summary(dataset):
     search = SearchWorkspace(dataset).search(3, raw_query("pass", "shot", team=771))
     assert search.response.results == ()

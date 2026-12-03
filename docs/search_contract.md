@@ -32,15 +32,24 @@ candidate units. The scan remains the correctness and performance baseline.
   before that event is tested as a possible new start. This avoids treating an
   anomalous timestamp as an artificially short duration. A null time bound
   permits index-ordered chains through such anomalies.
-- Return at most one chain per `(match_id, period, possession, target_team_id)`:
+- A query with exactly one `shot` step returns every recorded Shot event that
+  satisfies the actual-team and selected-point/zone predicates, including
+  separate shots by the same team in the same official group. Each result has
+  one matched event and a zero first-to-last span, so it satisfies every valid
+  nonnegative duration bound, including zero. Period 5 remains excluded.
+- Every other query returns at most one chain per
+  `(match_id, period, possession, target_team_id)`:
   minimum ending index, then maximum starting index, then lexicographically
-  minimum complete index tuple. Result order is match ID, period, starting index,
-  and target team ID. These are event sequences under an official label, not
-  claims of uninterrupted team control or exhaustive counts of all combinations.
+  minimum complete index tuple. These queries do not enumerate all combinations.
+- Result order is match ID, period, starting index, and target team ID. Both
+  retrieval rules use the official groups as source boundaries.
 
 ## Algorithm and independent reference
 
-`matcher.match_group(group, query, target_team_id)` uses one preferred chain
+Both engines call `matcher.match_group_results`. For a single `shot` step it
+iterates over the group's source events and yields each matching event as a
+one-event chain. For every other query it delegates to
+`matcher.match_group(group, query, target_team_id)`, which uses one preferred chain
 per query prefix. For any future ending event, the later starting chain wins
 the result tie-break; within a monotonic segment it is also at least as good
 for a duration constraint. Equal starts retain the lexicographically smaller
@@ -54,7 +63,8 @@ worst-case time is O(nk²) and retained prefix storage is O(k²); k is limited t
 five. `ScanSearch` visits every searchable group on each query. The loaded
 dataset and returned evidence occupy additional memory proportional to their
 event counts. The indexed engine now reduces candidate units while reusing
-this exact verifier.
+the same query-specific retrieval path. Single-shot enumeration requires O(n)
+event checks per group before evidence construction and result sorting.
 
 `reference_search.reference_match_group` independently enumerates combinations
 on excerpts of at most 24 events and restates action, zone, team, time, and
@@ -72,7 +82,7 @@ cases live in [evals/retrieval_cases.json](../evals/retrieval_cases.json).
 | `engine`, `query` | Engine identity (`scan` or `index`) and the validated, canonical conditions. |
 | `data_version` | Database schema, manifest, upstream commit/repository, and source file hashes. |
 | `searched_match_count`, `searched_group_count` | Dataset coverage: all selected matches and ordinary-attack groups, including groups with no target-team hit. |
-| `result_count`, `results` | Number and list of canonical group/team results. Zero hits is a successful response with `results: []`. |
+| `result_count`, `results` | Count and list of matching recorded shots for a single `shot` step. Count and list of canonical group/team results for other queries. Zero hits is a successful response with `results: []`. |
 | `index_stats` | Added only by the indexed engine: total/target-eligible/candidate/verified group-team unit counts. |
 
 Each `SearchResult` contains match/date/team metadata, period/official label,
@@ -81,6 +91,11 @@ source commit/file hashes, and every group event from the first to last
 matched step in `span_events`. `between_step_ranges` contains the first/last
 intervening event index for each adjacent matched pair, or null for no gap.
 These ranges are source indices, not a count of records.
+
+In Python, `SearchResult.key` remains the official group/team key
+`(match_id, period, possession, target_team_id)`. `SearchResult.result_key`
+appends the first matched event index. It distinguishes individual shot results
+that share an official group and team, without changing the source grouping.
 
 `duration_ms` is the source timestamp difference when the full span is
 monotonic. With an unbounded query through a time regression it is null;

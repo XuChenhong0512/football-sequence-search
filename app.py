@@ -233,7 +233,7 @@ def _draft_query(team: int | None, steps: list[dict], seconds: float | None, lim
             "same_official_possession": True}
 
 
-def _select_sequence(results: tuple[SearchResult, ...]) -> SearchResult:
+def _select_sequence(results: tuple[SearchResult, ...], *, single_shot: bool) -> SearchResult:
     rows = []
     for number, hit in enumerate(results, start=1):
         events = [step.event for step in hit.matched_steps]
@@ -243,7 +243,7 @@ def _select_sequence(results: tuple[SearchResult, ...]) -> SearchResult:
             for event in events if event.type_name == "Shot"
         ]
         rows.append({
-            "Sequence": number,
+            "Shot" if single_shot else "Sequence": number,
             "Match time": _match_time(hit.period, events[0].timestamp.milliseconds),
             "Players": ", ".join(players),
             "Shot outcome": " → ".join(outcomes) or "No shot",
@@ -254,7 +254,11 @@ def _select_sequence(results: tuple[SearchResult, ...]) -> SearchResult:
     state = st.session_state
     if "sequence_results" not in state:
         selected_key = state.get("selected_result")
-        index = next((i for i, hit in enumerate(results) if hit.key == selected_key), 0)
+        # Older sessions stored the official group/team key. Restore that group
+        # while new sessions retain the specific event, including rebound shots.
+        index = next((i for i, hit in enumerate(results) if hit.result_key == selected_key), None)
+        if index is None:
+            index = next((i for i, hit in enumerate(results) if hit.key == selected_key), 0)
         state["sequence_results"] = {"selection": {"rows": [index]}}
 
     st.caption("Select a row to review its replay.")
@@ -268,19 +272,24 @@ def _select_sequence(results: tuple[SearchResult, ...]) -> SearchResult:
         },
     ).selection
     hit = results[selection.rows[0]]
-    state["selected_result"] = hit.key
+    state["selected_result"] = hit.result_key
     return hit
 
 
 def _search_summary(active: WorkspaceSearch) -> None:
+    single_shot = active.query.is_single_shot
+    matching = "Matching shots" if single_shot else "Matching sequences"
+    result_rule = (
+        "Every matching shot event is returned, including multiple shots in the same official group. "
+        if single_shot else "One canonical sequence is returned per official group and target team. "
+    )
     with st.expander("Search summary"):
         st.caption(
             f"Searched {active.summary.searched_match_count} match and {active.summary.searched_group_count} official groups. "
-            "One canonical sequence is returned per official group and target team. "
-            "An official group does not establish uninterrupted possession."
+            + result_rule + "An official group does not establish uninterrupted possession."
         )
         st.dataframe([
-            {"Period": _period(period), "Matching sequences": count}
+            {"Period": _period(period), matching: count}
             for period, count in active.summary.period_counts
         ], hide_index=True, width="stretch")
         st.caption(f"{active.summary.unique_span_event_count} distinct source events occur in the returned spans. Counts cover this submitted query only.")
@@ -372,17 +381,22 @@ if active is None:
     st.stop()
 
 count = active.summary.result_count
-st.subheader(f"{count} matching {'sequence' if count == 1 else 'sequences'}")
+single_shot = active.query.is_single_shot
+result_name = "shot" if single_shot else "sequence"
+if count != 1:
+    result_name += "s"
+st.subheader(f"{count} matching {result_name}")
 st.caption("Applied filters · " + _criteria(active.query, teams))
 if not active.response.results:
-    st.info("No matching sequences. Try fewer steps, another zone, or a longer time limit, then search again.")
+    st.info("No matching shots. Try another team or zone, then search again." if single_shot else
+            "No matching sequences. Try fewer steps, another zone, or a longer time limit, then search again.")
     _search_summary(active)
     with st.expander("Submitted query"):
         st.json({"match_id": match_id, "query": active.query.to_dict()})
     _footer(workspace)
     st.stop()
 
-hit = _select_sequence(active.response.results)
+hit = _select_sequence(active.response.results, single_shot=single_shot)
 try:
     timeline = build_replay(hit).to_dict()
     diagram = prepare_pitch(hit)
@@ -397,8 +411,11 @@ _search_summary(active)
 with st.expander("Evidence and exports"):
     html_export, json_export = st.columns(2)
     evidence = {"match_id": match_id, "query": active.query.to_dict(), "summary": active.summary.to_dict(), "result": hit.to_dict(), "replay": timeline, "diagram": diagram.to_dict()}
-    html_export.download_button("Export replay HTML", replay_html(timeline), file_name=f"replay-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.html", mime="text/html", on_click="ignore", width="stretch")
-    json_export.download_button("Download evidence JSON", json.dumps(evidence, ensure_ascii=False, indent=2), file_name=f"evidence-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.json", mime="application/json", on_click="ignore", width="stretch")
+    export_id = f"{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}"
+    if single_shot:
+        export_id += f"-{hit.matched_indices[0]}"
+    html_export.download_button("Export replay HTML", replay_html(timeline), file_name=f"replay-{export_id}.html", mime="text/html", on_click="ignore", width="stretch")
+    json_export.download_button("Download evidence JSON", json.dumps(evidence, ensure_ascii=False, indent=2), file_name=f"evidence-{export_id}.json", mime="application/json", on_click="ignore", width="stretch")
 
     matched_tab, events_tab, query_tab, raw_tab = st.tabs(["Matched steps", "All source events", "Search query", "Full evidence JSON"])
     with matched_tab:
@@ -427,7 +444,7 @@ with st.expander("Evidence and exports"):
         try:
             png = _static_png(timeline["timeline_id"], hit)
             st.image(png, caption="Arrows join the recorded start and end of each action.", width="stretch")
-            st.download_button("Download static PNG", png, file_name=f"pitch-{hit.match.match_id}-{hit.period}-{hit.possession}-{hit.target_team_id}.png", mime="image/png", on_click="ignore")
+            st.download_button("Download static PNG", png, file_name=f"pitch-{export_id}.png", mime="image/png", on_click="ignore")
         except (OSError, PitchError, ValueError) as exc:
             st.error(f"Unable to draw the static diagram: {exc}")
 _footer(workspace)

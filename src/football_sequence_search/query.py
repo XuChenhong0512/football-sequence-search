@@ -96,6 +96,11 @@ class PatternQuery:
                 "same_official_possession", "must be true in the first search version"
             )
 
+    @property
+    def is_single_shot(self) -> bool:
+        """A shot-only query lists individual attempts."""
+        return len(self.steps) == 1 and self.steps[0].action == "shot"
+
     def to_dict(self) -> dict[str, object]:
         return {
             "team_id": self.team_id,
