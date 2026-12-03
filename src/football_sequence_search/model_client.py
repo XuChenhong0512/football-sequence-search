@@ -87,6 +87,25 @@ def _step(action: str, zone: str | None = None, point: str | None = None) -> dic
     return {"action": action, "zone": zone, "point": point}
 
 
+def suggested_examples(teams: tuple[str, ...]) -> dict[str, dict]:
+    """Questions displayed under the input, with their offline responses."""
+    home, away = teams
+    return {
+        f"Show passes by {home} that ended on the left flank.": {
+            "status": "ready", "team": home, "steps": [_step("pass", "left_channel", "end")],
+            "max_duration_ms": None, "reason": None,
+        },
+        f"Find carries by {away} that started on the right flank.": {
+            "status": "ready", "team": away, "steps": [_step("carry", "right_channel", "start")],
+            "max_duration_ms": None, "reason": None,
+        },
+        f"Find a pass by {home} followed by a carry within 10 seconds.": {
+            "status": "ready", "team": home, "steps": [_step("pass"), _step("carry")],
+            "max_duration_ms": 10000, "reason": None,
+        },
+    }
+
+
 def offline_examples(teams: tuple[str, ...]) -> dict[str, dict]:
     """Each displayed question has a recorded response shape, scoped to the current teams."""
     home, away = teams
@@ -108,6 +127,7 @@ def offline_examples(teams: tuple[str, ...]) -> dict[str, dict]:
         "Show how the formation of all 22 players changed.": {
             "status": "unsupported", "team": None, "steps": [], "max_duration_ms": None, "reason": "tracking",
         },
+        **suggested_examples(teams),
     }
 
 

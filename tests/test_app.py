@@ -642,6 +642,33 @@ def _search_example(app, question):
     assert not app.exception
 
 
+def test_suggested_questions_are_visible_and_search_the_selected_match(app):
+    for index, (team_id, steps, limit) in enumerate((
+        (779, [("pass", "left_channel", "end")], None),
+        (771, [("carry", "right_channel", "start")], None),
+        (779, [("pass", None, None), ("carry", None, None)], 10000),
+    )):
+        button = app.button(key=f"nl_suggestion_{index}")
+        assert TEAMS[team_id] in button.label
+        assert button.key not in {nested.key for expander in app.expander for nested in expander.button}
+        question = button.label
+        button.click().run()
+        assert app.text_area(key="nl_question").value == question
+        assert app.session_state["active_search"] is None
+        app.button(key="nl_search").click().run()
+        assert not app.exception and not app.error
+        active = app.session_state["active_search"]
+        assert active.match.match_id == 9001 and active.query.team_id == team_id
+        assert [(step.action, step.zone, step.point) for step in active.query.steps] == steps
+        assert active.query.max_duration_ms == limit
+
+    app.selectbox(key="match_id").set_value(9002).run()
+    assert app.text_area(key="nl_question").value == ""
+    assert "Poland" in app.button(key="nl_suggestion_1").label
+    app.radio(key="query_mode").set_value("Manual").run()
+    assert not any((button.key or "").startswith("nl_suggestion_") for button in app.button)
+
+
 def test_one_natural_search_matches_manual_and_optional_filters_search_locally(manual_app, monkeypatch):
     app = manual_app
     app.selectbox(key="step_count").set_value(2).run()
@@ -911,6 +938,11 @@ def test_live_mode_uses_mocked_http_only_on_question_submission(app, monkeypatch
     monkeypatch.setattr(model_client, client_type.__name__,
                         lambda key, model: client_type(key, model, transport=transport))
     app.radio(key="query_mode").set_value("Natural language").run()
+    suggestion = app.button(key="nl_suggestion_0")
+    question_from_button = suggestion.label
+    suggestion.click().run()
+    assert app.text_area(key="nl_question").value == question_from_button
+    assert not requests
     question = "找法国从左路起脚的射门。"
     app.text_area(key="nl_question").set_value(question)
     assert not requests and not any(s.key == "nl_example" for s in app.selectbox)

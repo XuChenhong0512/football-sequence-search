@@ -54,7 +54,7 @@ one match's events when its players or search results are requested.
 
 ## Ask a question about a match
 
-1. Select a match and enter a question in the main search panel. In **Offline demo**, open **Try an example** to use one of five prewritten questions without a key.
+1. Select a match and enter a question, or click a suggestion below the input to fill it in. Suggestions use the selected teams and cover passes, carries, and timed sequences. **More offline examples** offers additional questions in demo mode.
 2. Select **Search**. The app validates the interpreted conditions and searches the local match data. Successful searches show the result count and a selectable results table. The first row is selected automatically. Select another row to update its replay and details locally.
 3. Open **Adjust filters** to change the team, actions, players, shot outcomes, zones, or time limit. **Apply filters** reruns the search locally. Use **Evidence and exports** for the source events, static pitch diagram, and downloads.
 
@@ -64,11 +64,11 @@ Player queries also recognize the names recorded in StatsBomb's lineups. For the
 
 After changing the match catalog, run `uv run python -m scripts.build_player_aliases` to refresh the packaged names from the pinned lineups. Searches use the packaged names locally.
 
-For Argentina vs France on 18 December 2022, the first example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Setting the limit to **0 seconds** and applying the filters returns zero. See the [verified examples](reports/natural_language_validation.md).
+For Argentina vs France on 18 December 2022, one example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Setting the limit to **0 seconds** and applying the filters returns zero. See the [verified examples](reports/natural_language_validation.md).
 
 ### Enable live questions when you have an API key
 
-For questions beyond the five offline examples, copy `.env.example` to `.env` if you do not already have a local configuration. In OpenRouter, create a key under **API Keys**. Set `FOOTBALL_AI_MODE=openrouter` and enter the key as `OPENROUTER_API_KEY` in your local `.env`. OpenRouter defaults to `openai/gpt-4.1-mini`. You can set `FOOTBALL_AI_MODEL` to another OpenRouter model that supports Structured Outputs. [OpenRouter API Keys](https://openrouter.ai/settings/keys) · [Structured Outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
+For questions beyond the offline examples, copy `.env.example` to `.env` if you do not already have a local configuration. In OpenRouter, create a key under **API Keys**. Set `FOOTBALL_AI_MODE=openrouter` and enter the key as `OPENROUTER_API_KEY` in your local `.env`. OpenRouter defaults to `openai/gpt-4.1-mini`. You can set `FOOTBALL_AI_MODEL` to another OpenRouter model that supports Structured Outputs. [OpenRouter API Keys](https://openrouter.ai/settings/keys) · [Structured Outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
 
 To use the OpenAI Responses API directly, use `FOOTBALL_AI_MODE=openai` with `OPENAI_API_KEY` and leave `FOOTBALL_AI_MODEL` empty to use that provider's default.
 

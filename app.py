@@ -14,7 +14,7 @@ from football_sequence_search.ai_parser import MAX_QUESTION_CHARS, Interpretatio
 from football_sequence_search.catalog import CatalogWorkspace, load_catalog
 from football_sequence_search.domain import MatchPlayer, PitchPoint
 from football_sequence_search.match_search_component import match_label, render_match_search
-from football_sequence_search.model_client import configured_client, offline_examples
+from football_sequence_search.model_client import configured_client, offline_examples, suggested_examples
 from football_sequence_search.pitch import PitchError, draw_pitch, prepare_pitch
 from football_sequence_search.player_names import recorded_aliases
 from football_sequence_search.query import PatternQuery, QueryStep, QueryValidationError, SHOT_OUTCOMES
@@ -69,10 +69,12 @@ def _reset_catalog_scope(*keys: str) -> None:
         st.session_state.pop(key, None)
 
 
-def _select_example() -> None:
+def _select_example(question: str | None = None) -> None:
     _clear_interpretation()
-    st.session_state["nl_question"] = st.session_state.get("nl_example") or ""
-    st.session_state["nl_example"] = None
+    if question is None:
+        question = st.session_state.get("nl_example") or ""
+        st.session_state["nl_example"] = None
+    st.session_state["nl_question"] = question
 
 
 def _select_player(reference: str, player_id: int) -> None:
@@ -537,10 +539,21 @@ with st.container(border=True, key="search_panel"):
                 draft = _filter_form(teams, players, prefix="", label="Search sequences")
         else:
             parsed = _question_panel(workspace, match_id, teams, mode)
-    if entry == "Natural language" and mode == "mock":
-        with example_slot, st.expander("Try an example"):
-            st.selectbox("Example question", list(offline_examples(tuple(teams.values()))), index=None,
-                         placeholder="Choose an example", key="nl_example", on_change=_select_example)
+    if entry == "Natural language":
+        team_names = tuple(teams.values())
+        suggestions = suggested_examples(team_names)
+        with example_slot:
+            st.caption("Try a question · Select one to edit or search.")
+            with st.container(key="question_examples"):
+                columns = st.columns(len(suggestions), gap="small")
+                for index, question in enumerate(suggestions):
+                    columns[index].button(question, key=f"nl_suggestion_{index}", width="stretch",
+                                          on_click=_select_example, args=(question,))
+            if mode == "mock":
+                with st.expander("More offline examples"):
+                    extra_questions = [q for q in offline_examples(team_names) if q not in suggestions]
+                    st.selectbox("Example question", extra_questions, index=None,
+                                 placeholder="Choose an example", key="nl_example", on_change=_select_example)
 
 match = workspace.match(match_id)
 active = st.session_state.get("active_search")

@@ -21,6 +21,9 @@
 .workspace-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 100px; padding: 18px 22px; overflow: hidden; border: 1px solid #45636a; border-radius: 13px; background-color: #10272c; background-image: linear-gradient(90deg, #07111cdb 0%, #07151c99 46%, #06201c38 100%), url("/app/static/stadium-night-v1.png"); background-size: cover; background-position: center 16%; box-shadow: 0 9px 28px #00000026; }
 .workspace-brand { display: block; margin-bottom: 5px; color: #9be9d1; font-size: 12px; font-weight: 650; letter-spacing: .06em; }
 .st-key-search_panel { background: linear-gradient(120deg, #142639fa, #111c2dfc); border-color: #31475b; }
+.st-key-question_examples button { justify-content: flex-start; min-height: 3.25rem; padding: .45rem .75rem; text-align: left; background: #172b3a; color: #dbece9; border: 1px solid #36515c; border-radius: 8px; }
+.st-key-question_examples button p { font-size: .875rem; line-height: 1.35; }
+.st-key-question_examples button:hover, .st-key-question_examples button:focus-visible { background: #1c3940; border-color: var(--accent); color: #dffff4; }
 .workspace-title h1 { margin: 0; padding: 0; color: #f4f9ff; font-size: 32px; line-height: 1.15; font-weight: 650; letter-spacing: -.04em; text-shadow: 0 2px 12px #00000070; }
 [data-testid="stDownloadButton"] button { min-height: 38px; border: 1px solid #34506a; border-radius: 8px; background: #18283d; color: #c5e1ee; font-size: 12px; font-weight: 500; }
 [data-testid="stDownloadButton"] button:hover { background: #1c3a40; border-color: #4a9b85; color: #b6ffe7; }
