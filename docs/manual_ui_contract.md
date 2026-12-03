@@ -11,8 +11,10 @@ result formatter, and renderers. [Natural-language setup](../README.md#ask-a-que
 
 The application opens the built catalog under `data/processed/catalog/` when
 available. Its inventory covers 249 World Cup and Euro matches across ten
-tournament years. **Competition**, **Year**, and **Team** narrow the available
-matches. Historical World Cup editions with partial coverage display
+tournament years. **Match** searches metadata for the entire catalog by team,
+edition, competition, date, or stage. Typing keeps the current match selected
+until a result is chosen. **Browse matches** offers **Competition**, **Year**,
+and **Team** filters. Historical World Cup editions with partial coverage display
 **Selected matches**. A team selected here filters the fixture list. The query's
 team field specifies the desired actor within the selected match.
 

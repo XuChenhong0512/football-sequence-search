@@ -12,7 +12,8 @@ import streamlit as st
 
 from football_sequence_search.ai_parser import MAX_QUESTION_CHARS, InterpretationError, interpret_question
 from football_sequence_search.catalog import CatalogWorkspace, load_catalog
-from football_sequence_search.domain import Match, MatchPlayer, PitchPoint
+from football_sequence_search.domain import MatchPlayer, PitchPoint
+from football_sequence_search.match_search_component import match_label, render_match_search
 from football_sequence_search.model_client import configured_client, offline_examples
 from football_sequence_search.pitch import PitchError, draw_pitch, prepare_pitch
 from football_sequence_search.player_names import recorded_aliases
@@ -110,8 +111,32 @@ def _catalog_workspace(path: str, directory: str, identities: tuple, runtime_typ
     return load_catalog(Path(path), Path(directory))
 
 
-def _catalog_match_ids(workspace: CatalogWorkspace) -> list[int]:
-    with st.expander("Browse matches", expanded=True):
+def _select_catalog_match(workspace: CatalogWorkspace, match_id: int) -> None:
+    state = st.session_state
+    if state.get("match_id") == match_id:
+        return
+    match = workspace.match(match_id)
+    season = workspace.season(match_id)
+    state["catalog_competition"] = season.competition
+    state["catalog_year"] = season.year
+    if state.get("catalog_team_id") not in (match.home_team_id, match.away_team_id):
+        state["catalog_team_id"] = ALL_CATALOG_TEAMS
+    state["match_id"] = match_id
+    _reset_query_scope()
+
+
+def _match_selectbox(workspace: SearchWorkspace | CatalogWorkspace, match_ids: list[int], label: str) -> int:
+    if st.session_state.get("match_id") not in match_ids:
+        st.session_state["match_id"] = match_ids[0]
+        _reset_query_scope()
+    return st.selectbox(
+        label, match_ids, key="match_id", on_change=_reset_query_scope,
+        format_func=lambda value: match_label(workspace.match(value)),
+    )
+
+
+def _browse_catalog_match(workspace: CatalogWorkspace) -> int:
+    with st.expander("Browse matches"):
         st.caption(f"{len(workspace.matches)} matches in the collection")
         competition_column, year_column, team_column = st.columns([1.5, 1, 1.3])
         competitions = list(dict.fromkeys(workspace.season(match.match_id).competition for match in workspace.matches))
@@ -147,10 +172,11 @@ def _catalog_match_ids(workspace: CatalogWorkspace) -> list[int]:
         coverage = "Selected matches" if selected else "Complete tournament"
         noun = "match" if len(season_matches) == 1 else "matches"
         st.caption(f"{coverage} · {len(season_matches)} available {noun}")
-    return [
-        match.match_id for match in season_matches
-        if team == ALL_CATALOG_TEAMS or team in (match.home_team_id, match.away_team_id)
-    ]
+        match_ids = [
+            match.match_id for match in season_matches
+            if team == ALL_CATALOG_TEAMS or team in (match.home_team_id, match.away_team_id)
+        ]
+        return _match_selectbox(workspace, match_ids, "Browse match")
 
 
 @st.cache_data(max_entries=32, show_spinner=False)
@@ -191,10 +217,6 @@ def _location(point: PitchPoint | None) -> str:
     if point.height is not None:
         values += f", {point.height:g}"
     return f"({values})" + (" [outside pitch]" if not point.in_pitch else "")
-
-
-def _match_label(match: Match) -> str:
-    return f"{match.home_team_name} vs {match.away_team_name} · {match.match_date:%d %b %Y}"
 
 
 def _step_label(step: QueryStep, players: dict[int, MatchPlayer]) -> str:
@@ -490,14 +512,13 @@ mode = os.environ.get("FOOTBALL_AI_MODE", "mock").strip().lower()
 parsed, draft = None, None
 players: dict[int, MatchPlayer] = {}
 with st.container(border=True, key="search_panel"):
-    match_ids = _catalog_match_ids(workspace) if catalog_mode else [match.match_id for match in workspace.matches]
-    if st.session_state.get("match_id") not in match_ids:
-        st.session_state["match_id"] = match_ids[0]
-        _reset_query_scope()
-    match_id = st.selectbox(
-        "Match", match_ids, key="match_id", on_change=_reset_query_scope,
-        format_func=lambda value: _match_label(workspace.match(value)),
-    )
+    if catalog_mode:
+        match_search_slot = st.container()
+        match_id = _browse_catalog_match(workspace)
+        with match_search_slot:
+            render_match_search(workspace, match_id, on_select=lambda selected: _select_catalog_match(workspace, selected))
+    else:
+        match_id = _match_selectbox(workspace, [match.match_id for match in workspace.matches], "Match")
     teams = workspace.teams(match_id)
     input_slot = st.container()
     example_slot = st.container()

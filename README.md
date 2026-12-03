@@ -46,9 +46,11 @@ SQLite database per tournament year. Source files and databases stay in the
 ignored data directories. Subsequent builds can reuse verified files and
 compatible databases.
 
-Use **Competition**, **Year**, and **Team** to narrow the match list. Selecting a
-match limits the query to that match. The catalog reads match metadata at
-startup and loads one match's events when its players or search results are requested.
+Type teams, a season year, a competition, or a stage in **Match** to search the
+entire catalog. For example, `2018 Portugal Spain` finds **Portugal vs Spain · 15 Jun 2018**.
+Open **Browse matches** to filter by **Competition**, **Year**, and **Team**.
+Selecting a fixture sets the match for the question below. The catalog loads
+one match's events when its players or search results are requested.
 
 ## Ask a question about a match
 
