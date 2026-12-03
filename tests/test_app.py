@@ -53,6 +53,36 @@ def _event(match_id, index, action, team, *, period=1, possession=1, seconds=Non
     return event
 
 
+def _build_fixture_database(tmp_path, payloads, *, competition_id=43, season_id=106, name="manual-ui-test"):
+    files = []
+    for source_path, payload in payloads.items():
+        content = json.dumps(payload).encode()
+        path = tmp_path / "data/raw" / COMMIT / source_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        kind = "events" if "/events/" in source_path else "matches" if "/matches/" in source_path else "competitions"
+        item = {
+            "kind": kind, "path": source_path, "bytes": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+        }
+        if kind == "events":
+            item.update(match_id=int(Path(source_path).stem), event_count=len(payload))
+        files.append(item)
+    manifest = {
+        "schema_version": 1, "name": name,
+        "selection": "Synthetic source fixture for interactive workflow tests",
+        "source": {"repository": "https://github.com/hudl/open-data", "commit": COMMIT},
+        "competition": {"competition_id": competition_id, "season_id": season_id},
+        "matches": [{"match_id": item["match_id"]} for item in files if item["kind"] == "events"], "files": files,
+    }
+    manifest_path = tmp_path / "data/manifests/test.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps(manifest))
+    database = tmp_path / "data/processed/test.sqlite"
+    build_database(load_manifest(manifest_path), database)
+    return database
+
+
 @pytest.fixture
 def app_database(tmp_path):
     def match(match_id, away, date):
@@ -86,38 +116,54 @@ def app_database(tmp_path):
             rebound,
         ],
     }
-    payloads = {
+    return _build_fixture_database(tmp_path, {
         "data/competitions.json": [{"competition_id": 43, "season_id": 106}],
         "data/matches/43/106.json": [match(9001, 771, "2022-12-18"), match(9002, 789, "2022-12-17")],
         **{f"data/events/{match_id}.json": rows for match_id, rows in events.items()},
-    }
-    files = []
-    for source_path, payload in payloads.items():
-        content = json.dumps(payload).encode()
-        path = tmp_path / "data/raw" / COMMIT / source_path
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
-        kind = "events" if "/events/" in source_path else "matches" if "/matches/" in source_path else "competitions"
-        item = {
-            "kind": kind, "path": source_path, "bytes": len(content),
-            "sha256": hashlib.sha256(content).hexdigest(),
+    })
+
+
+@pytest.fixture
+def catalog_files(tmp_path):
+    directory = tmp_path / "catalog-databases"
+    directory.mkdir()
+    seasons = []
+    selections = (
+        ("world-cup-2022", "FIFA World Cup", 2022, "selected", 43, 106,
+         ((9001, 779, 771, "2022-12-18"), (9002, 779, 789, "2022-12-17"))),
+        ("world-cup-2018", "FIFA World Cup", 2018, "complete", 43, 3,
+         ((9003, 771, 789, "2018-07-15"),)),
+        ("euro-2024", "UEFA European Championship", 2024, "complete", 55, 282,
+         ((9004, 771, 789, "2024-07-14"),)),
+    )
+    for name, competition, year, coverage, competition_id, season_id, selected_matches in selections:
+        raw_matches, events = [], {}
+        for match_id, home, away, date in selected_matches:
+            raw_matches.append({
+                "match_id": match_id, "match_date": date, "home_score": 1, "away_score": 0,
+                "competition": {"competition_id": competition_id}, "season": {"season_id": season_id},
+                "competition_stage": {"name": "Synthetic integration fixture"},
+                "home_team": {"home_team_id": home, "home_team_name": TEAMS[home]},
+                "away_team": {"away_team_id": away, "away_team_name": TEAMS[away]},
+            })
+            events[match_id] = [_event(match_id, index, action, home)
+                                for index, action in enumerate(("Pass", "Carry", "Shot"), start=1)]
+            for event in events[match_id]:
+                event["possession_team"] = {"id": home, "name": TEAMS[home]}
+            events[match_id].append(_event(match_id, 4, "Shot", away, possession=3))
+        payloads = {
+            "data/competitions.json": [{"competition_id": competition_id, "season_id": season_id}],
+            f"data/matches/{competition_id}/{season_id}.json": raw_matches,
+            **{f"data/events/{match_id}.json": rows for match_id, rows in events.items()},
         }
-        if kind == "events":
-            item.update(match_id=int(Path(source_path).stem), event_count=len(payload))
-        files.append(item)
-    manifest = {
-        "schema_version": 1, "name": "manual-ui-test",
-        "selection": "Synthetic two-match fixture for interactive workflow tests",
-        "source": {"repository": "https://github.com/hudl/open-data", "commit": COMMIT},
-        "competition": {"competition_id": 43, "season_id": 106},
-        "matches": [{"match_id": match_id} for match_id in events], "files": files,
-    }
-    manifest_path = tmp_path / "data/manifests/test.json"
-    manifest_path.parent.mkdir(parents=True)
-    manifest_path.write_text(json.dumps(manifest))
-    database = tmp_path / "data/processed/test.sqlite"
-    build_database(load_manifest(manifest_path), database)
-    return database
+        database = _build_fixture_database(tmp_path / name, payloads, competition_id=competition_id,
+                                           season_id=season_id, name=name)
+        database.replace(directory / f"{name}.sqlite")
+        seasons.append({"id": name, "competition": competition, "year": year,
+                        "coverage": coverage, "match_count": len(selected_matches)})
+    catalog_path = tmp_path / "match_catalog.json"
+    catalog_path.write_text(json.dumps({"seasons": seasons}))
+    return catalog_path, directory
 
 
 @pytest.fixture
@@ -132,6 +178,18 @@ def app(app_database, monkeypatch):
 @pytest.fixture
 def manual_app(app):
     return app.radio(key="query_mode").set_value("Manual").run()
+
+
+@pytest.fixture
+def catalog_app(catalog_files, monkeypatch):
+    catalog_path, directory = catalog_files
+    monkeypatch.delenv("FOOTBALL_DATABASE", raising=False)
+    monkeypatch.setenv("FOOTBALL_CATALOG_PATH", str(catalog_path))
+    monkeypatch.setenv("FOOTBALL_CATALOG_DIR", str(directory))
+    monkeypatch.setenv("FOOTBALL_AI_MODE", "mock")
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    assert not app.exception and not app.error
+    return app
 
 
 def _submit(app):
@@ -186,6 +244,93 @@ def test_initial_page_waits_for_explicit_search_and_uses_english_controls(app):
     assert "Search" in labels
     assert not any("Number of steps" == label for label in labels)
     assert not any("\u4e00" <= character <= "\u9fff" for label in labels for character in label)
+
+
+def test_catalog_filters_cascade_and_do_not_change_the_action_team(catalog_app):
+    app = catalog_app
+    assert app.session_state["active_search"] is None
+    assert app.selectbox(key="catalog_competition").value == "UEFA European Championship"
+    assert app.selectbox(key="catalog_year").value == 2024
+    assert app.selectbox(key="match_id").value == 9004
+    assert next(expander for expander in app.expander if expander.label == "Browse matches").proto.expanded
+    assert any(caption.value == "4 matches in the collection" for caption in app.caption)
+    app.selectbox(key="catalog_competition").set_value("FIFA World Cup").run()
+    assert not app.exception
+    assert app.selectbox(key="catalog_year").value == 2022
+    assert app.selectbox(key="catalog_year").options == ["2022", "2018"]
+    assert len(app.selectbox(key="match_id").options) == 2
+    assert any(caption.value == "Selected matches · 2 available matches" for caption in app.caption)
+
+    app.radio(key="query_mode").set_value("Manual").run()
+    assert _submit(app).match.match_id == 9001
+    app.selectbox(key="catalog_team_id").set_value(771).run()
+    assert not app.exception
+    assert app.session_state["active_search"] is None and not _downloads(app)
+    assert len(app.selectbox(key="match_id").options) == 1
+    assert app.selectbox(key="match_id").value == 9001
+    assert app.selectbox(key="team_id").value == 779
+    assert _submit(app).query.team_id == 779
+
+    app.selectbox(key="catalog_year").set_value(2018).run()
+    assert not app.exception
+    assert app.session_state["active_search"] is None
+    assert app.selectbox(key="catalog_team_id").value is None
+    assert app.selectbox(key="catalog_team_id").options == ["All teams", "France", "Poland"]
+    assert app.selectbox(key="match_id").value == 9003
+    assert _submit(app).response.results[0].match.match_id == 9003
+    assert any(caption.value == "Complete tournament · 1 available match" for caption in app.caption)
+
+    app.selectbox(key="catalog_competition").set_value("UEFA European Championship").run()
+    assert app.session_state["active_search"] is None and not _downloads(app)
+    assert app.selectbox(key="catalog_year").value == 2024
+    assert app.selectbox(key="match_id").value == 9004
+
+
+def test_catalog_source_reload_preserves_selected_match_and_shot(catalog_app, monkeypatch):
+    app = catalog_app
+    _search_example(app, "Show shots by either team.")
+    previous = app.session_state["active_search"]
+    selected = previous.response.results[1]
+    _select_result_row(app, 1)
+    for name in tuple(sys.modules):
+        if name == "football_sequence_search" or name.startswith("football_sequence_search."):
+            monkeypatch.delitem(sys.modules, name)
+    app.run()
+    assert not app.exception and not app.error
+    assert app.selectbox(key="catalog_competition").value == "UEFA European Championship"
+    assert app.selectbox(key="match_id").value == 9004
+    assert app.session_state["active_search"] is not previous
+    assert app.session_state["selected_result"] == selected.result_key
+    assert _displayed_evidence(app) == selected.to_dict()
+
+
+def test_catalog_search_failure_clears_previous_results(catalog_app, monkeypatch):
+    import importlib
+    catalog = importlib.import_module("football_sequence_search.catalog")
+    repository = importlib.import_module("football_sequence_search.repository")
+    app = catalog_app.radio(key="query_mode").set_value("Manual").run()
+    assert _submit(app).response.results
+
+    def unavailable(self, match_id, query):
+        raise repository.RepositoryError("Synthetic lazy shard failure")
+
+    monkeypatch.setattr(catalog.CatalogWorkspace, "search", unavailable)
+    _submit(app)
+    assert app.session_state["active_search"] is None and not _downloads(app)
+    assert app.error[0].value == "Unable to search the selected match: Synthetic lazy shard failure"
+
+
+def test_catalog_startup_failure_shows_catalog_build_command(catalog_files, monkeypatch):
+    catalog_path, directory = catalog_files
+    (directory / "world-cup-2018.sqlite").unlink()
+    monkeypatch.delenv("FOOTBALL_DATABASE", raising=False)
+    monkeypatch.setenv("FOOTBALL_CATALOG_PATH", str(catalog_path))
+    monkeypatch.setenv("FOOTBALL_CATALOG_DIR", str(directory))
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    assert not app.exception
+    assert app.error
+    assert app.code[0].value == "uv run python scripts/build_match_catalog.py"
+    assert app.session_state["active_search"] is None and not _downloads(app)
 
 
 def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(manual_app):

@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-1974",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 51,
+    "name": "FIFA World Cup",
+    "season": "1974"
+  },
+  "selection": "The 6 selected historical matches available at the pinned source commit; not the complete tournament.",
+  "matches": [
+    {
+      "match_id": 3888716,
+      "match_date": "1974-06-19",
+      "stage": "1st Group Stage",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 790,
+        "name": "Sweden"
+      }
+    },
+    {
+      "match_id": 3750180,
+      "match_date": "1974-06-22",
+      "stage": "1st Group Stage",
+      "home_team": {
+        "id": 2721,
+        "name": "German DR"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    },
+    {
+      "match_id": 3888717,
+      "match_date": "1974-06-26",
+      "stage": "1st Group Stage",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 779,
+        "name": "Argentina"
+      }
+    },
+    {
+      "match_id": 3888718,
+      "match_date": "1974-06-30",
+      "stage": "1st Group Stage",
+      "home_team": {
+        "id": 2721,
+        "name": "German DR"
+      },
+      "away_team": {
+        "id": 941,
+        "name": "Netherlands"
+      }
+    },
+    {
+      "match_id": 3888719,
+      "match_date": "1974-07-03",
+      "stage": "1st Group Stage",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 781,
+        "name": "Brazil"
+      }
+    },
+    {
+      "match_id": 3888720,
+      "match_date": "1974-07-07",
+      "stage": "Final",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/51.json",
+      "bytes": 10847,
+      "sha256": "5bf18dca74e0de7440ba2b5ff8562059a09c0f5950c9fefaf1278bc37191c77c",
+      "git_blob_sha1": "eb9a211df48b2f7936d58e117aa6f3e0a6809f9a",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3888716.json",
+      "bytes": 2647996,
+      "sha256": "b500a165ca8cd4bb88996d9851f96fcf39c2a3afb5bfa2afe999bc2abad7e9f9",
+      "git_blob_sha1": "080d8348eae45f532324e9b1e14864277fc09fbb",
+      "kind": "events",
+      "match_id": 3888716,
+      "event_count": 3063
+    },
+    {
+      "path": "data/events/3750180.json",
+      "bytes": 2532514,
+      "sha256": "438307a32813d5361cb7a520c92ad400dd8de58fd7c7b6185275c851f63ae6fd",
+      "git_blob_sha1": "f005f9e1c7e4b9222139d0521acc90fb80e0b3f6",
+      "kind": "events",
+      "match_id": 3750180,
+      "event_count": 2920
+    },
+    {
+      "path": "data/events/3888717.json",
+      "bytes": 2960253,
+      "sha256": "551dc2131aa67da444bc2d06644912c19674cab39e5fc20409fc09e376081f8d",
+      "git_blob_sha1": "0978a73170e35d8c6b57ad4de10470b4d256ef8c",
+      "kind": "events",
+      "match_id": 3888717,
+      "event_count": 3514
+    },
+    {
+      "path": "data/events/3888718.json",
+      "bytes": 2824408,
+      "sha256": "2ea5dfe1284451320f9105dab51fd164f70aaf4ae91ea52314f15214c1d3c103",
+      "git_blob_sha1": "193bbc4634c873c02b554e4f5f472859639923ce",
+      "kind": "events",
+      "match_id": 3888718,
+      "event_count": 3329
+    },
+    {
+      "path": "data/events/3888719.json",
+      "bytes": 2766187,
+      "sha256": "8594beef22162ba29afefd0c2fe49565d866d8244e4c1526314dca815d1f2a76",
+      "git_blob_sha1": "572eb3bbe3118f93f8735739a8667393a5d28ae8",
+      "kind": "events",
+      "match_id": 3888719,
+      "event_count": 3255
+    },
+    {
+      "path": "data/events/3888720.json",
+      "bytes": 2680618,
+      "sha256": "306956ad0cc36103eea71af2f13ff1df5c9d6dbbac9072660c6172fa0feac041",
+      "git_blob_sha1": "e5bdcd8c6a987293170932b8bc9a814c04128156",
+      "kind": "events",
+      "match_id": 3888720,
+      "event_count": 3178
+    }
+  ]
+}

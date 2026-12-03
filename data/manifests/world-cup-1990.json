@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-1990",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 55,
+    "name": "FIFA World Cup",
+    "season": "1990"
+  },
+  "selection": "The 1 selected historical matches available at the pinned source commit; not the complete tournament.",
+  "matches": [
+    {
+      "match_id": 3793185,
+      "match_date": "1990-06-24",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 779,
+        "name": "Argentina"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/55.json",
+      "bytes": 1860,
+      "sha256": "dfebe4b357c03af5e12a91988f9231d43b9bf8d052b31bbdb65bcb995a5341f9",
+      "git_blob_sha1": "7e70cc7b9bbf1bae76d0d10ffe936ac88bab9156",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3793185.json",
+      "bytes": 2678522,
+      "sha256": "679df4b52b747dafb27a74a653e26d55b123feba3e28a8dd68020913799af148",
+      "git_blob_sha1": "b2645a4e6ad5305018ed040a79ed092d40949490",
+      "kind": "events",
+      "match_id": 3793185,
+      "event_count": 3140
+    }
+  ]
+}

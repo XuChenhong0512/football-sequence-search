@@ -9,10 +9,17 @@ result formatter, and renderers. [Natural-language setup](../README.md#ask-a-que
 
 ## Dataset and match scope
 
-The application opens `data/processed/dev.sqlite` by default. `FOOTBALL_DATABASE`
-can select another local database. Loading uses the repository's read-only,
-versioned snapshot. A loading error clears active results and displays recovery
-commands rather than presenting results from an earlier snapshot.
+The application opens the built catalog under `data/processed/catalog/` when
+available. Its inventory covers 249 World Cup and Euro matches across ten
+tournament years. **Competition**, **Year**, and **Team** narrow the available
+matches. Historical World Cup editions with partial coverage display
+**Selected matches**. A team selected here filters the fixture list. The query's
+team field specifies the desired actor within the selected match.
+
+The compact development workflow reads `data/processed/dev.sqlite`.
+`FOOTBALL_DATABASE` selects a compatible standalone database. Loading uses
+the repository's read-only, versioned snapshot. A loading error clears active
+results and displays recovery commands.
 
 `SearchWorkspace.matches` is a tuple ordered by match date, then match ID,
 descending. The selector defaults to the latest available match. Every search
@@ -162,11 +169,11 @@ already submitted conditions locally. The selected sequence stays selected if
 its result key still exists. Ordinary widget interactions reuse the current
 snapshot. The database's source commit and hashes identify the underlying data.
 
-Each workspace lazily builds an index for a match on its first valid query.
-Later queries reuse that index. A lock guards index construction and cache
-access so shared Streamlit sessions do not build competing indexes. Searches
-read the existing immutable snapshot/index data; draft inputs, active results,
-and result selection belong to each session.
+The catalog opens each tournament database for metadata at startup. On search,
+it loads the selected match's searchable events through SQLite and builds its
+index. A bounded cache reuses recent match workspaces. A lock coordinates
+cache access across sessions. Draft inputs, active results, and result selection
+belong to each session.
 
 Static PNGs are generated only when **Show static pitch diagram** is enabled.
 The data cache retains up to 32 images, keyed by the replay timeline hash that

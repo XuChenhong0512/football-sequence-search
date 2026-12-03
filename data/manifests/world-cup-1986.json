@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-1986",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 54,
+    "name": "FIFA World Cup",
+    "season": "1986"
+  },
+  "selection": "The 3 selected historical matches available at the pinned source commit; not the complete tournament.",
+  "matches": [
+    {
+      "match_id": 3750191,
+      "match_date": "1986-06-22",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 3889148,
+      "match_date": "1986-06-25",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 782,
+        "name": "Belgium"
+      }
+    },
+    {
+      "match_id": 3889149,
+      "match_date": "1986-06-29",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/54.json",
+      "bytes": 5392,
+      "sha256": "c5ddb2b7899417e5b1b80ba91ed15dac32a9f03a00358b392daa3dfd168bde50",
+      "git_blob_sha1": "63408570270d539080213c5834a7be0b8c590d23",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3750191.json",
+      "bytes": 2364101,
+      "sha256": "ae6542b2a79cfc15592d43ecbacaa67e0eaa88c3e7e4519a64e78cfcf8fede7a",
+      "git_blob_sha1": "780e25c5ed21cef872e8058a5f4ab76546ced2b6",
+      "kind": "events",
+      "match_id": 3750191,
+      "event_count": 2748
+    },
+    {
+      "path": "data/events/3889148.json",
+      "bytes": 2652860,
+      "sha256": "cb213ff46c17ccc520f4c4869cd391f470d40cde71d4079787fcf39bdfa7f84c",
+      "git_blob_sha1": "6f82bad35c8f3e03e093d12d1b09316f40a96962",
+      "kind": "events",
+      "match_id": 3889148,
+      "event_count": 3054
+    },
+    {
+      "path": "data/events/3889149.json",
+      "bytes": 2291872,
+      "sha256": "92fb85a4a4d435ce899d6d789d3a595ac8e4f0fcb3e479b1b81f0b1d3fb0f459",
+      "git_blob_sha1": "ce3d5612d6807d347d8b6d41f209b27f3adf94f9",
+      "kind": "events",
+      "match_id": 3889149,
+      "event_count": 2669
+    }
+  ]
+}
