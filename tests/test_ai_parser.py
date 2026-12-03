@@ -243,6 +243,28 @@ def test_openrouter_request_schema_and_chinese_query_on_mock_transport():
     }
 
 
+@pytest.mark.parametrize("proposed_team", ["Spain", "ESP", "西班牙"])
+def test_euro_final_chinese_question_grounds_spain_in_the_selected_match(proposed_team):
+    question = "给我看看西班牙在 2024 年欧洲杯决赛里的所有射门。"
+    teams = {772: "Spain", 768: "England"}
+
+    def handler(request):
+        body = json.loads(request.content)
+        scope = json.loads(body["messages"][1]["content"])
+        assert scope["question"] == question
+        assert scope["teams"][0]["name"] == "Spain"
+        assert "西班牙" in scope["teams"][0]["aliases"]
+        return httpx.Response(200, json=_chat_body(ready(team=proposed_team)))
+
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(handler))
+    result = interpret_question(question, teams, client)
+    assert result.status == "ready"
+    assert result.query.to_dict() == {
+        "team_id": 772, "steps": [SHOT], "max_duration_ms": None, "same_official_possession": True,
+    }
+
+
 @pytest.mark.parametrize(("status", "body", "message"), [
     (402, {"error": {"message": "private provider details"}}, "credit"),
     (200, {**_chat_body(ready()), "error": {"message": "private provider details"}}, "could not complete"),

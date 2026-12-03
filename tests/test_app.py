@@ -274,7 +274,7 @@ def test_catalog_filters_cascade_and_do_not_change_the_action_team(catalog_app):
     app.selectbox(key="catalog_year").set_value(2018).run()
     assert not app.exception
     assert app.session_state["active_search"] is None
-    assert app.selectbox(key="catalog_team_id").value is None
+    assert app.selectbox(key="catalog_team_id").value == 771
     assert app.selectbox(key="catalog_team_id").options == ["All teams", "France", "Poland"]
     assert app.selectbox(key="match_id").value == 9003
     assert _submit(app).response.results[0].match.match_id == 9003
@@ -283,7 +283,29 @@ def test_catalog_filters_cascade_and_do_not_change_the_action_team(catalog_app):
     app.selectbox(key="catalog_competition").set_value("UEFA European Championship").run()
     assert app.session_state["active_search"] is None and not _downloads(app)
     assert app.selectbox(key="catalog_year").value == 2024
+    assert app.selectbox(key="catalog_team_id").value == 771
     assert app.selectbox(key="match_id").value == 9004
+
+
+@pytest.mark.parametrize(("filter_key", "value", "expected_match"), [
+    ("catalog_competition", "UEFA European Championship", 9004),
+    ("catalog_year", 2018, 9003),
+])
+def test_catalog_sends_visible_reset_for_team_outside_the_new_edition(catalog_app, filter_key, value, expected_match):
+    app = catalog_app
+    app.selectbox(key="catalog_competition").set_value("FIFA World Cup").run()
+    app.selectbox(key="catalog_team_id").set_value(779).run()
+    assert app.selectbox(key="catalog_team_id").value == 779
+
+    app.selectbox(key=filter_key).set_value(value).run()
+
+    assert not app.exception and not app.error
+    team_filter = app.selectbox(key="catalog_team_id")
+    assert "Argentina" not in team_filter.options
+    assert team_filter.index == 0
+    assert team_filter.proto.set_value
+    assert team_filter.proto.raw_value == "All teams"
+    assert app.selectbox(key="match_id").value == expected_match
 
 
 def test_catalog_source_reload_preserves_selected_match_and_shot(catalog_app, monkeypatch):

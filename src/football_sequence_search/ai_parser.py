@@ -16,7 +16,7 @@ MAX_QUESTION_CHARS = 1200
 TEAM_CODES = {
     "Argentina": "ARG", "France": "FRA", "Poland": "POL", "Morocco": "MAR",
     "Croatia": "CRO", "Netherlands": "NED", "Australia": "AUS",
-    "Mexico": "MEX", "Saudi Arabia": "KSA",
+    "Mexico": "MEX", "Saudi Arabia": "KSA", "Spain": "ESP", "England": "ENG",
 }
 _NICKNAMES = {
     "Argentina": ("Argentine", "Argentinian", "La Albiceleste", "阿根廷"),
@@ -24,6 +24,7 @@ _NICKNAMES = {
     "Morocco": ("Moroccan", "摩洛哥"), "Croatia": ("Croatian", "克罗地亚"),
     "Netherlands": ("Dutch", "Holland", "荷兰"), "Australia": ("Australian", "澳大利亚"),
     "Mexico": ("Mexican", "墨西哥"), "Saudi Arabia": ("Saudi", "沙特阿拉伯", "沙特"),
+    "Spain": ("西班牙",), "England": ("英格兰", "英格蘭"),
 }
 CLARIFICATIONS = {
     "team": "Choose an acting team from this match, or specify either team.",
