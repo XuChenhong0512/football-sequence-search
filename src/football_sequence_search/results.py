@@ -43,10 +43,7 @@ class StepEvidence:
     def to_dict(self) -> dict:
         return {
             "step_number": self.step_number,
-            "condition": {
-                "action": self.condition.action, "zone": self.condition.zone,
-                "point": self.condition.point,
-            },
+            "condition": self.condition.to_dict(),
             "event": event_to_dict(self.event), "reasons": list(self.reasons),
         }
 
@@ -120,6 +117,10 @@ def make_result(
         if condition.zone is not None:
             point = event.start_location if condition.point == "start" else event.end_location
             reasons.append(f"{condition.point} point {point.xy} is in {condition.zone}")
+        if condition.player_id is not None:
+            reasons.append(f"player {event.player_id} equals requested player {condition.player_id}")
+        if condition.shot_outcome is not None:
+            reasons.append(f"shot outcome is {event.outcome_name}")
         steps.append(StepEvidence(number, condition, event, tuple(reasons)))
     gaps = []
     for first, last in zip(chain, chain[1:]):

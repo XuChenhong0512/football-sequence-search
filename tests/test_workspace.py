@@ -11,7 +11,7 @@ from uuid import UUID
 
 import pytest
 
-from football_sequence_search.domain import Event, EventTime, Match, OfficialPossession, PitchPoint
+from football_sequence_search.domain import Event, EventTime, Match, MatchPlayer, OfficialPossession, PitchPoint
 from football_sequence_search.normalize import normalize_event, normalize_match
 from football_sequence_search.query import QueryValidationError, validate_query
 from football_sequence_search.repository import DataVersion, SearchDataset, SourceFile, load_dataset
@@ -92,6 +92,44 @@ def test_foreign_team_in_global_catalog_is_rejected_for_selected_match(dataset):
     assert 779 in dataset.available_teams
     with pytest.raises(QueryValidationError, match="team_id"):
         workspace.search(3, raw_query("shot", team=779))
+
+
+def test_player_directory_and_filters_are_scoped_to_match_events(dataset):
+    groups = list(dataset.groups)
+    first, opponent_pass, carry, shot, opponent_shot = groups[0].events
+    groups[0] = OfficialPossession.from_events((
+        replace(first, player_id=101, player_name="Home Striker", recipient_id=505, recipient_name="Recipient Only"),
+        opponent_pass,
+        carry,
+        replace(shot, player_id=101, player_name="Home Striker"),
+        replace(opponent_shot, player_id=202, player_name="Away Striker"),
+    ))
+    groups[2] = OfficialPossession.from_events((
+        replace(groups[2].events[0], player_id=303, player_name="Shootout Only"),
+    ))
+    other_pass, other_shot = groups[3].events
+    groups[3] = OfficialPossession.from_events((
+        other_pass, replace(other_shot, player_id=404, player_name="Different Match"),
+    ))
+    workspace = SearchWorkspace(replace(dataset, groups=tuple(groups)))
+    players = workspace.players(1)
+    assert players == {
+        101: MatchPlayer(101, "Home Striker", 779),
+        202: MatchPlayer(202, "Away Striker", 771),
+    }
+    players.clear()
+    assert 101 in workspace.players(1)
+    assert workspace.players(2) == {404: MatchPlayer(404, "Different Match", 779)}
+
+    query = raw_query("shot", team=779)
+    query["steps"][0]["player_id"] = 101
+    result = workspace.search(1, query)
+    assert [hit.matched_indices for hit in result.response.results] == [(4,)]
+    with pytest.raises(QueryValidationError, match="player_id"):
+        workspace.search(2, query)
+    query["team_id"] = 771
+    with pytest.raises(QueryValidationError, match="same side"):
+        workspace.search(1, query)
 
 
 @pytest.mark.parametrize("team", [None, 779, 771])

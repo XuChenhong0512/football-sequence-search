@@ -396,6 +396,24 @@ def test_empty_search_replaces_previous_results_and_removes_exports(manual_app):
     _assert_applied_filters(app, 0, "Argentina · Shot → Shot → Shot · Any location · Within 15 s between event starts")
 
 
+def test_manual_player_and_outcome_filters_reset_when_the_match_changes(manual_app):
+    app = manual_app
+    app.selectbox(key="match_id").set_value(9002).run()
+    app.selectbox(key="step_count").set_value(1).run()
+    app.selectbox(key="team_id").set_value(789)
+    app.selectbox(key="action_0").set_value("shot")
+    app.selectbox(key="player_id_0").set_value(7894)
+    app.selectbox(key="shot_outcome_0").set_value("Goal")
+    search = _submit(app)
+    assert [result.matched_indices for result in search.response.results] == [(4,)]
+
+    app.selectbox(key="match_id").set_value(9001).run()
+    assert not app.exception and app.session_state["active_search"] is None
+    assert app.selectbox(key="player_id_0").proto.raw_value == "Any player"
+    assert app.selectbox(key="shot_outcome_0").proto.raw_value == "Any outcome"
+    assert all("Poland" not in label for label in app.selectbox(key="player_id_0").options)
+
+
 def test_changing_match_clears_results_and_limits_teams_to_selected_match(manual_app):
     app = manual_app
     _submit(app)
@@ -593,9 +611,9 @@ def test_one_natural_search_matches_manual_and_optional_filters_search_locally(m
     calls = []
     original = MockModelClient.propose
 
-    def record(self, question, team_names):
+    def record(self, question, team_names, **kwargs):
         calls.append(question)
-        return original(self, question, team_names)
+        return original(self, question, team_names, **kwargs)
 
     monkeypatch.setattr(MockModelClient, "propose", record)
     app.radio(key="query_mode").set_value("Natural language").run()
@@ -667,10 +685,45 @@ def test_source_reload_restores_selected_sequence_with_current_pitch_points(app,
     assert app.session_state["active_search"] is restored
 
 
+def test_player_and_outcome_filters_reach_search_evidence_and_local_refinement(app, monkeypatch):
+    calls = []
+    player_id = 7894
+
+    def propose(self, question, team_names, *, players):
+        calls.append(question)
+        assert team_names == ("Argentina", "Poland")
+        assert any(player.player_id == player_id and player.name == "Poland player 4" for player in players)
+        return json.dumps({
+            "status": "ready", "team": None,
+            "steps": [{"action": "shot", "zone": None, "point": None,
+                       "player_id": player_id, "shot_outcome": "Goal"}],
+            "max_duration_ms": None, "reason": None,
+        })
+
+    monkeypatch.setattr(MockModelClient, "propose", propose)
+    app.selectbox(key="match_id").set_value(9002).run()
+    question = "Show me all the goals scored by Poland player 4 in this match."
+    app.text_area(key="nl_question").set_value(question)
+    app.button(key="nl_search").click().run()
+    assert not app.exception and not app.error
+    assert [element.value for element in app.subheader] == ["1 matching shot"]
+    assert app.selectbox(key="nl_player_id_0").value == player_id
+    assert app.selectbox(key="nl_shot_outcome_0").value == "Goal"
+    assert any("Shot (Poland player 4, Goal)" in caption.value for caption in app.caption)
+    assert _displayed_evidence(app)["matched_steps"][0]["condition"]["player_id"] == player_id
+    assert _result_rows(app)[0]["Shot outcome"] == "Goal"
+
+    app.selectbox(key="nl_shot_outcome_0").set_value("Saved")
+    app.button(key="nl_submit_filters").click().run()
+    assert not app.exception and not app.error
+    assert [element.value for element in app.subheader] == ["0 matching shots"]
+    assert calls == [question]
+
+
 def test_parser_failure_and_missing_credentials_leave_manual_search_available(app, monkeypatch):
     _search_example(app, "Show shots by either team.")
 
-    def timeout(self, question, team_names):
+    def timeout(self, question, team_names, **kwargs):
         raise InterpretationError("The model request timed out.")
 
     monkeypatch.setattr(MockModelClient, "propose", timeout)

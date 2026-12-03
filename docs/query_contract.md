@@ -21,7 +21,7 @@ untrusted candidate query, never a match result.
 }
 ~~~
 
-All four top-level fields and all three fields in each step are required.
+All four top-level fields and each step's `action`, `zone`, and `point` are required.
 Unknown fields are rejected with their exact path. `team_id` is a positive
 integer present among the selected matches, or `null` to search each actual
 executing team separately. It never refers to `possession_team_id`.
@@ -39,6 +39,12 @@ When `zone` is set, `point` must be `start` or `end`; when `zone` is `null`,
 `point` must also be `null`. A missing or out-of-bounds selected point cannot
 satisfy a zone. A Shot end point may have source height, but the zone uses
 only its x/y projection. A zone-free step does not require coordinates.
+
+A step can also specify `player_id`, the positive source ID of the acting
+player, and `shot_outcome`, the exact recorded result for a `shot` step.
+Omitted or null values leave that property unrestricted. The workspace checks
+that named players are in the selected match and on the same side as the
+sequence. Every supplied step condition must match the same event.
 
 `max_duration_ms` is a nonnegative integer or `null`. `0` allows only
 matched events with equal timestamps; `null` adds no duration bound beyond
@@ -101,6 +107,6 @@ command documented in the [search contract](search_contract.md).
 Requests for continuous team control or 22-player trajectories are rejected.
 The selected source records individual events. In the natural-language input,
 the model may propose conditions, ask for clarification, or flag an unsupported
-request. The application resolves team names within the selected match, checks
-the proposal with this validator and presents the fields for review. The user
-confirms the edited query before the local search runs. [Natural-language workflow](../README.md#ask-a-question-about-a-match)
+request. The application checks teams and players against the selected match,
+validates the proposal and runs the search locally. Successful searches show
+the applied filters, which can be edited and submitted again. [Natural-language workflow](../README.md#ask-a-question-about-a-match)

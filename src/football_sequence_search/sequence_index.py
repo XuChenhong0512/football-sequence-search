@@ -23,7 +23,8 @@ class SequenceIndex:
     """One reusable in-memory index bound to one immutable dataset snapshot.
 
     A unit is an official group plus an actual executing team. Postings express
-    the presence of a predicate, not its order, multiplicity, time, or outcome.
+    the presence of an action and optional zone. The matcher checks player,
+    outcome, order, multiplicity, and time on each matching source event.
     Never filter the group's events before running the exact matcher: opponent
     events and missing-position events still carry evidence and time anomalies.
     """

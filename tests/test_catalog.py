@@ -114,6 +114,7 @@ def test_search_reads_only_selected_match_and_reuses_cached_workspace(tmp_path, 
     path, directory = _catalog(tmp_path)
     workspace = load_catalog(path, directory)
     statements = _trace_connections(monkeypatch)
+    assert workspace.players(2) == {}
     first = workspace.search(2, _query())
     second = workspace.search(2, _query())
     event_queries = [statement for statement in statements if "FROM events" in statement]

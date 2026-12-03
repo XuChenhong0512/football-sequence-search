@@ -1,5 +1,6 @@
 """Match-scoped sequence search, natural-language interpretation, and evidence review."""
 
+from collections import Counter
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from html import escape
 from io import BytesIO
@@ -11,10 +12,10 @@ import streamlit as st
 
 from football_sequence_search.ai_parser import MAX_QUESTION_CHARS, InterpretationError, interpret_question
 from football_sequence_search.catalog import CatalogWorkspace, load_catalog
-from football_sequence_search.domain import Match, PitchPoint
+from football_sequence_search.domain import Match, MatchPlayer, PitchPoint
 from football_sequence_search.model_client import configured_client, offline_examples
 from football_sequence_search.pitch import PitchError, draw_pitch, prepare_pitch
-from football_sequence_search.query import PatternQuery, QueryValidationError
+from football_sequence_search.query import PatternQuery, QueryStep, QueryValidationError, SHOT_OUTCOMES
 from football_sequence_search.replay import ReplayError, build_replay
 from football_sequence_search.replay_component import render_replay, replay_html
 from football_sequence_search.repository import RepositoryError, load_dataset
@@ -24,11 +25,16 @@ from football_sequence_search.workspace import SearchWorkspace, WorkspaceSearch
 
 ROOT = Path(__file__).resolve().parent
 ALL_CATALOG_TEAMS = 0  # Match team IDs are positive.
+ANY_PLAYER = 0
+ANY_OUTCOME = ""
 ACTION_LABELS = {"pass": "Pass", "carry": "Carry", "shot": "Shot", "pass_or_carry": "Pass or carry"}
 ZONE_LABELS = {None: "Any location", "left_channel": "Left channel", "center_channel": "Center channel", "right_channel": "Right channel"}
 PERIOD_NAMES = {1: "First half", 2: "Second half", 3: "Extra time, first half", 4: "Extra time, second half"}
 PERIOD_START_MINUTES = {1: 0, 2: 45, 3: 90, 4: 105}
-SHOT_OUTCOME_LABELS = {"Off T": "Off target", "Saved Off T": "Saved off target"}
+SHOT_OUTCOME_LABELS = {
+    "Off T": "Off target", "Saved Off T": "Saved off target",
+    "Saved Off Target": "Saved off target", "Saved to Post": "Saved to post",
+}
 
 
 def _clear_search() -> None:
@@ -49,6 +55,10 @@ def _reset_query_scope() -> None:
     _clear_interpretation()
     for key in ("nl_question", "nl_example"):
         st.session_state.pop(key, None)
+    for prefix in ("", "nl_"):
+        for index in range(5):
+            st.session_state.pop(f"{prefix}player_id_{index}", None)
+            st.session_state.pop(f"{prefix}shot_outcome_{index}", None)
 
 
 def _reset_catalog_scope(*keys: str) -> None:
@@ -167,14 +177,22 @@ def _match_label(match: Match) -> str:
     return f"{match.home_team_name} vs {match.away_team_name} · {match.match_date:%d %b %Y}"
 
 
-def _criteria(query: PatternQuery, teams: dict[int, str]) -> str:
-    steps = []
-    for step in query.steps:
-        text = ACTION_LABELS[step.action]
-        if step.zone is not None:
-            text += f" ({step.point}: {ZONE_LABELS[step.zone].lower()})"
-        steps.append(text)
-    parts = [teams.get(query.team_id, "Either team"), " → ".join(steps)]
+def _step_label(step: QueryStep, players: dict[int, MatchPlayer]) -> str:
+    action = ACTION_LABELS[step.action]
+    details = []
+    if step.player_id is not None:
+        player = players.get(step.player_id)
+        details.append(player.name if player else f"Player #{step.player_id}")
+    if step.shot_outcome is not None:
+        details.append(SHOT_OUTCOME_LABELS.get(step.shot_outcome, step.shot_outcome))
+    if step.zone is not None:
+        details.append(f"{step.point}: {ZONE_LABELS[step.zone].lower()}")
+    return f"{action} ({', '.join(details)})" if details else action
+
+
+def _criteria(query: PatternQuery, teams: dict[int, str], players: dict[int, MatchPlayer]) -> str:
+    steps = " → ".join(_step_label(step, players) for step in query.steps)
+    parts = [teams.get(query.team_id, "Either team"), steps]
     if all(step.zone is None for step in query.steps):
         parts.append(ZONE_LABELS[None])
     timing = "No time limit"
@@ -194,15 +212,19 @@ def _prefill_conditions(query: PatternQuery) -> None:
     state["nl_use_time_limit"] = query.max_duration_ms is not None
     state["nl_time_limit_seconds"] = (query.max_duration_ms or 0) / 1000
     for index in range(5):
-        for field in ("action", "zone", "point"):
+        for field in ("action", "zone", "point", "player_id", "shot_outcome"):
             state.pop(f"nl_{field}_{index}", None)
     for index, step in enumerate(query.steps):
         state[f"nl_action_{index}"] = step.action
         state[f"nl_zone_{index}"] = step.zone
         state[f"nl_point_{index}"] = step.point or "start"
+        state[f"nl_player_id_{index}"] = step.player_id or ANY_PLAYER
+        state[f"nl_shot_outcome_{index}"] = step.shot_outcome or ANY_OUTCOME
 
 
-def _question_panel(teams: dict[int, str], mode: str) -> PatternQuery | None:
+def _question_panel(
+    workspace: SearchWorkspace | CatalogWorkspace, match_id: int, teams: dict[int, str], mode: str,
+) -> PatternQuery | None:
     try:
         client = configured_client(mode)
     except InterpretationError as exc:
@@ -222,13 +244,15 @@ def _question_panel(teams: dict[int, str], mode: str) -> PatternQuery | None:
         _clear_interpretation()
         try:
             with st.spinner("Reading the question…", show_time=False):
-                proposal = interpret_question(question, teams, client)
+                proposal = interpret_question(question, teams, client, players=workspace.players(match_id))
             if proposal.query is not None:
                 _prefill_conditions(proposal.query)
                 return proposal.query
             st.session_state["nl_feedback"] = proposal
         except InterpretationError as exc:
             st.session_state["nl_error"] = str(exc)
+        except RepositoryError as exc:
+            st.session_state["nl_error"] = f"Unable to read players for the selected match: {exc}"
     if error := st.session_state.get("nl_error"):
         st.error(error)
     if proposal := st.session_state.get("nl_feedback"):
@@ -250,7 +274,9 @@ def _shape(prefix: str) -> tuple[int, bool]:
     return count, limited
 
 
-def _condition_fields(teams: dict[int, str], count: int, limited: bool, *, prefix: str) -> tuple:
+def _condition_fields(
+    teams: dict[int, str], players: dict[int, MatchPlayer], count: int, limited: bool, *, prefix: str,
+) -> tuple:
     """Manual searches and optional refinements use the same filter fields."""
     state = st.session_state
     team_key = prefix + "team_id"
@@ -258,6 +284,14 @@ def _condition_fields(teams: dict[int, str], count: int, limited: bool, *, prefi
     if team_key not in state or state[team_key] not in options:
         state[team_key] = next((team for team, name in teams.items() if name == "Argentina"), next(iter(teams)))
     team = st.selectbox("Team", options, key=team_key, format_func=lambda value: teams.get(value, "Either team"))
+    player_labels = {player_id: f"{player.name} · {teams[player.team_id]}" for player_id, player in players.items()}
+    label_counts = Counter(player_labels.values())
+    player_labels = {
+        player_id: f"{label} (#{player_id})" if label_counts[label] > 1 else label
+        for player_id, label in player_labels.items()
+    }
+    player_options = [ANY_PLAYER, *sorted(player_labels, key=player_labels.get)]
+    outcome_options = [ANY_OUTCOME, *SHOT_OUTCOMES]
     steps = []
     defaults = ("pass", "carry", "shot", "carry", "shot")
     for i in range(count):
@@ -271,7 +305,23 @@ def _condition_fields(teams: dict[int, str], count: int, limited: bool, *, prefi
                                   format_func=ZONE_LABELS.get)
         point = point_col.selectbox(f"Point {n}", ["start", "end"], key=f"{prefix}point_{i}", format_func=str.title,
                                     help="Applied only when a zone is selected.")
-        steps.append({"action": action, "zone": zone, "point": point if zone is not None else None})
+        player_col, outcome_col = st.columns([2, 1.5])
+        player_key, outcome_key = f"{prefix}player_id_{i}", f"{prefix}shot_outcome_{i}"
+        if state.get(player_key) not in player_options:
+            state[player_key] = ANY_PLAYER
+        if state.get(outcome_key) not in outcome_options:
+            state[outcome_key] = ANY_OUTCOME
+        player_id = player_col.selectbox(f"Player {n}", player_options, key=player_key,
+                                         format_func=lambda value: player_labels.get(value, "Any player"))
+        outcome = outcome_col.selectbox(
+            f"Shot outcome {n}", outcome_options, key=outcome_key,
+            format_func=lambda value: SHOT_OUTCOME_LABELS.get(value, value) or "Any outcome",
+            help="Choose a shot outcome for a Shot step.",
+        )
+        steps.append({
+            "action": action, "zone": zone, "point": point if zone is not None else None,
+            "player_id": player_id or None, "shot_outcome": outcome or None,
+        })
     seconds = None
     if limited:
         seconds_key = prefix + "time_limit_seconds"
@@ -281,10 +331,10 @@ def _condition_fields(teams: dict[int, str], count: int, limited: bool, *, prefi
     return team, steps, seconds
 
 
-def _filter_form(teams: dict[int, str], *, prefix: str, label: str) -> tuple | None:
+def _filter_form(teams: dict[int, str], players: dict[int, MatchPlayer], *, prefix: str, label: str) -> tuple | None:
     count, limited = _shape(prefix)
     with st.form(prefix + "filter_form", border=False):
-        team, steps, seconds = _condition_fields(teams, count, limited, prefix=prefix)
+        team, steps, seconds = _condition_fields(teams, players, count, limited, prefix=prefix)
         if st.form_submit_button(label, key=prefix + "submit_filters", type="secondary" if prefix else "primary"):
             return team, steps, seconds, limited
     return None
@@ -400,6 +450,7 @@ if st.session_state.get("dataset_snapshot") != snapshot:
     st.session_state["dataset_snapshot"] = snapshot
 mode = os.environ.get("FOOTBALL_AI_MODE", "mock").strip().lower()
 parsed, draft = None, None
+players: dict[int, MatchPlayer] = {}
 with st.container(border=True, key="search_panel"):
     match_ids = _catalog_match_ids(workspace) if catalog_mode else [match.match_id for match in workspace.matches]
     if st.session_state.get("match_id") not in match_ids:
@@ -419,9 +470,14 @@ with st.container(border=True, key="search_panel"):
             st.caption("Zones use the acting team's attacking view. Pass includes incomplete passes.")
     with input_slot:
         if entry == "Manual":
-            draft = _filter_form(teams, prefix="", label="Search sequences")
+            try:
+                players = workspace.players(match_id)
+            except RepositoryError as exc:
+                st.error(f"Unable to read players for the selected match: {exc}")
+            else:
+                draft = _filter_form(teams, players, prefix="", label="Search sequences")
         else:
-            parsed = _question_panel(teams, mode)
+            parsed = _question_panel(workspace, match_id, teams, mode)
     if entry == "Natural language" and mode == "mock":
         with example_slot, st.expander("Try an example"):
             st.selectbox("Example question", list(offline_examples(tuple(teams.values()))), index=None,
@@ -431,7 +487,12 @@ match = workspace.match(match_id)
 active = st.session_state.get("active_search")
 if entry == "Natural language" and (parsed is not None or active is not None):
     with st.expander("Adjust filters"):
-        draft = _filter_form(teams, prefix="nl_", label="Apply filters")
+        try:
+            players = workspace.players(match_id)
+        except RepositoryError as exc:
+            st.error(f"Unable to read players for the selected match: {exc}")
+        else:
+            draft = _filter_form(teams, players, prefix="nl_", label="Apply filters")
 
 search_error = None
 try:
@@ -466,9 +527,9 @@ result_name = "shot" if single_shot else "sequence"
 if count != 1:
     result_name += "s"
 st.subheader(f"{count} matching {result_name}")
-st.caption("Applied filters · " + _criteria(active.query, teams))
+st.caption("Applied filters · " + _criteria(active.query, teams, players))
 if not active.response.results:
-    st.info("No matching shots. Try another team or zone, then search again." if single_shot else
+    st.info("No matching shots. Try changing the team, player, outcome or zone." if single_shot else
             "No matching sequences. Try fewer steps, another zone, or a longer time limit, then search again.")
     _search_summary(active)
     with st.expander("Submitted query"):
@@ -500,7 +561,7 @@ with st.expander("Evidence and exports"):
     matched_tab, events_tab, query_tab, raw_tab = st.tabs(["Matched steps", "All source events", "Search query", "Full evidence JSON"])
     with matched_tab:
         st.dataframe([
-            {"Step": step.step_number, "Condition": ACTION_LABELS[step.condition.action] + (f" · {step.condition.point} in {ZONE_LABELS[step.condition.zone]}" if step.condition.zone else ""),
+            {"Step": step.step_number, "Condition": _step_label(step.condition, players),
              "Event": step.event.index, "Action": step.event.type_name, "Player": step.event.player_name or "Not recorded",
              "Source time": step.event.timestamp.raw, "Start": _location(step.event.start_location), "End": _location(step.event.end_location),
              "Outcome": step.event.outcome_name or "Not explicitly recorded", "Why matched": "; ".join(step.reasons), "Source event ID": step.event.raw_event_id}

@@ -28,6 +28,10 @@ def _satisfies_step(event: Event, step: QueryStep) -> bool:
         accepted_type = event.type_name in ("Pass", "Carry")
     if not accepted_type:
         return False
+    if step.player_id is not None and event.player_id != step.player_id:
+        return False
+    if step.shot_outcome is not None and event.outcome_name != step.shot_outcome:
+        return False
     if step.zone is None:
         return True
 

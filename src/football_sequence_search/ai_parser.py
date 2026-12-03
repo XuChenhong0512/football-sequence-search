@@ -2,21 +2,23 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections import defaultdict
+from dataclasses import dataclass, replace
 from decimal import Decimal
 import json
 import re
 from typing import Literal, Protocol
-from unicodedata import normalize
+from unicodedata import combining, normalize
 
-from football_sequence_search.query import PatternQuery, QueryValidationError, validate_query
+from football_sequence_search.domain import MatchPlayer
+from football_sequence_search.query import PatternQuery, QueryStep, QueryValidationError, validate_query
 
 
 MAX_QUESTION_CHARS = 1200
 TEAM_CODES = {
     "Argentina": "ARG", "France": "FRA", "Poland": "POL", "Morocco": "MAR",
     "Croatia": "CRO", "Netherlands": "NED", "Australia": "AUS",
-    "Mexico": "MEX", "Saudi Arabia": "KSA", "Spain": "ESP", "England": "ENG",
+    "Mexico": "MEX", "Saudi Arabia": "KSA", "Spain": "ESP", "England": "ENG", "Portugal": "POR",
 }
 _NICKNAMES = {
     "Argentina": ("Argentine", "Argentinian", "La Albiceleste", "阿根廷"),
@@ -31,13 +33,29 @@ CLARIFICATIONS = {
     "actions": "Which passes, carries or shots should appear, and in what order?",
     "zone": "Which channel should be checked, and at the start or end of which action?",
     "time": "Give the time limit between the first and last event starts, or say any duration.",
+    "player": "Name the player who performed the action. Use a fuller name if it matches several players.",
+    "shot_outcome": "Specify the shot outcome, such as goal, saved or blocked.",
 }
 UNSUPPORTED = {
     "tracking": "Formation changes and continuous movement require player tracking.",
     "control": "Official event groups can contain opponent actions. Continuous control is unavailable.",
-    "filter": "The available filters are acting team, ordered actions, start or end channel, and time limit.",
+    "filter": "The available filters are acting team, ordered actions, acting player, shot outcome, channel and time limit.",
 }
 _RESPONSE_FIELDS = {"status", "team", "steps", "max_duration_ms", "reason"}
+_NAME_PARTICLES = frozenset("af al da das de del della den der di do dos du el la le van von".split())
+_OUTCOME_WORDING = {
+    "Goal": re.compile(
+        r"\b(?:goals|scored)\b|(?:\b(?:show|find|list)(?: me)? (?:a |the )?|['’]s )goal\b"
+        r"(?!\s+(?:area|line|kick|mouth))"
+    ),
+    "Saved to Post": re.compile(r"\bsaved (?:on)?to (?:the )?post\b"),
+    "Saved Off Target": re.compile(r"\bsaved off[ -]target\b"),
+    "Saved": re.compile(r"\bsaved shots?\b|\bshots? (?:was |were )?saved\b(?!\s+(?:off[ -]target|(?:on)?to\b))"),
+    "Blocked": re.compile(r"\bblocked\s+shots?\b|\bshots? (?:was |were )?blocked\b"),
+    "Off T": re.compile(r"(?<!saved )\boff[ -]target\b"),
+    "Wayward": re.compile(r"\bwayward\b"),
+    "Post": re.compile(r"\b(?:hit|struck) (?:the )?post\b"),
+}
 
 
 class InterpretationError(ValueError):
@@ -45,7 +63,7 @@ class InterpretationError(ValueError):
 
 
 class ModelClient(Protocol):
-    def propose(self, question: str, team_names: tuple[str, ...]) -> str:
+    def propose(self, question: str, team_names: tuple[str, ...], *, players: tuple[MatchPlayer, ...] = ()) -> str:
         """Return one JSON proposal. Match data and search execution stay local."""
         ...
 
@@ -76,7 +94,9 @@ def _mentioned(question: str, term: str) -> bool:
     return term in question
 
 
-def _resolve_team(spelling: str | None, question: str, teams: dict[int, str]) -> int | None:
+def _resolve_team(
+    spelling: str | None, question: str, teams: dict[int, str], player_team: int | None,
+) -> int | None:
     question = _fold(question)
     vocabulary = {
         team_id: {_fold(alias) for alias in (name, *team_aliases(name, is_home=index == 0))}
@@ -90,14 +110,82 @@ def _resolve_team(spelling: str | None, question: str, teams: dict[int, str]) ->
     foreign_names = TEAM_CODES.keys() - set(teams.values())
     if any(_mentioned(question, _fold(term)) for name in foreign_names for term in (name, *team_aliases(name))):
         raise QueryValidationError("team", CLARIFICATIONS["team"])
+    if player_team is not None and (either or (mentioned and player_team not in mentioned)):
+        raise QueryValidationError("team", CLARIFICATIONS["team"])
     if spelling is None:
+        if player_team is not None:
+            return player_team
         if either or not mentioned:
             return None
         raise QueryValidationError("team", CLARIFICATIONS["team"])
     matches = {team_id for team_id, terms in vocabulary.items() if spelling and _fold(spelling) in terms}
-    if either or len(matches) != 1 or not matches.intersection(mentioned):
+    allowed = {player_team} if player_team is not None else mentioned
+    if either or len(matches) != 1 or not matches.intersection(allowed):
         raise QueryValidationError("team", CLARIFICATIONS["team"])
     return matches.pop()
+
+
+def _name_tokens(value: str) -> tuple[str, ...]:
+    text = "".join(char for char in normalize("NFKD", value.casefold()) if not combining(char))
+    return tuple(re.findall(r"[^\W_]+", text))
+
+
+def _mentioned_players(
+    question: str, players: dict[int, MatchPlayer], team_names: tuple[str, ...],
+) -> tuple[frozenset[int], ...]:
+    """Resolve longest name fragments per mention, keeping shared names ambiguous."""
+    team_terms = {
+        _name_tokens(term) for index, name in enumerate(team_names)
+        for term in (name, *team_aliases(name, is_home=index == 0))
+    }
+    aliases: dict[tuple[str, ...], set[int]] = defaultdict(set)
+    single_names = set()
+    for player in players.values():
+        terms = _name_tokens(player.name)
+        if len(terms) == 1:
+            single_names.add(terms)
+        for start in range(len(terms)):
+            for end in range(start + 1, len(terms) + 1):
+                fragment = terms[start:end]
+                if fragment not in team_terms and (
+                    len(fragment) > 1 or (len(fragment[0]) >= 3 and fragment[0] not in _NAME_PARTICLES)
+                ):
+                    aliases[fragment].add(player.player_id)
+
+    words = _name_tokens(question)
+    remaining = 0
+    mentions = []
+    max_length = max(map(len, aliases), default=0)
+    for start in range(len(words)):
+        if start < remaining:
+            continue
+        for size in range(min(max_length, len(words) - start), 0, -1):
+            fragment = words[start:start + size]
+            end = start + size
+            # An unmarked token like "Long" may be an ordinary modifier.
+            if size == 1 and fragment not in single_names and not (
+                (start > 0 and words[start - 1] in {"by", "from"}) or (end < len(words) and words[end] == "s")
+            ):
+                continue
+            if ids := aliases.get(fragment):
+                mentions.append(frozenset(ids))
+                remaining = end
+                break
+    return tuple(mentions)
+
+
+def _resolve_players(
+    steps: tuple[QueryStep, ...], question: str, players: dict[int, MatchPlayer], team_names: tuple[str, ...],
+) -> int | None:
+    proposed = {step.player_id for step in steps if step.player_id is not None}
+    mentions = _mentioned_players(question, players, team_names)
+    if (proposed - players.keys() or any(not proposed.intersection(mention) for mention in mentions)
+            or any(frozenset({player_id}) not in mentions for player_id in proposed)):
+        raise QueryValidationError("player", CLARIFICATIONS["player"])
+    teams = {players[player_id].team_id for player_id in proposed}
+    if len(teams) > 1:
+        raise QueryValidationError("team", CLARIFICATIONS["team"])
+    return next(iter(teams), None)
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict:
@@ -109,11 +197,16 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
-def interpret_question(question: str, teams: dict[int, str], client: ModelClient) -> Interpretation:
+def interpret_question(
+    question: str, teams: dict[int, str], client: ModelClient, *, players: dict[int, MatchPlayer] | None = None,
+) -> Interpretation:
     if not isinstance(question, str) or not 0 < len(question.strip()) <= MAX_QUESTION_CHARS:
         raise InterpretationError(f"Enter a question of 1 to {MAX_QUESTION_CHARS} characters.")
     question = question.strip()
-    reply = client.propose(question, tuple(teams.values()))
+    team_names = tuple(teams.values())
+    reply = client.propose(question, team_names, players=tuple(players.values())) if players else client.propose(
+        question, team_names,
+    )
     try:
         if not isinstance(reply, str) or len(reply) > 16_384:
             raise ValueError("invalid response length")
@@ -136,17 +229,23 @@ def interpret_question(question: str, teams: dict[int, str], client: ModelClient
     if status != "ready" or reason is not None or (team is not None and not isinstance(team, str)):
         raise InterpretationError("The parser returned an invalid proposal. Try again or use Manual.")
     try:
-        team_id = _resolve_team(team, question, teams)
-    except QueryValidationError:
-        return Interpretation("clarify", message=f"Choose {' or '.join(teams.values())}, or specify either team.")
-    try:
         query = validate_query({
-            "team_id": team_id, "steps": steps, "max_duration_ms": duration,
+            "team_id": None, "steps": steps, "max_duration_ms": duration,
             "same_official_possession": True,
         }, frozenset(teams))
     except QueryValidationError as exc:
         raise InterpretationError(f"The proposed conditions failed validation ({exc.message}). Try rephrasing.") from exc
+    try:
+        player_team = _resolve_players(query.steps, question, players or {}, team_names)
+        team_id = _resolve_team(team, question, teams, player_team)
+    except QueryValidationError as exc:
+        if exc.field == "team":
+            return Interpretation("clarify", message=f"Choose {' or '.join(team_names)}, or specify either team.")
+        return Interpretation("clarify", message=exc.message)
+    outcomes = {step.shot_outcome for step in query.steps}
+    if any(outcome not in outcomes and wording.search(_fold(question)) for outcome, wording in _OUTCOME_WORDING.items()):
+        return Interpretation("clarify", message=CLARIFICATIONS["shot_outcome"])
     # The editable seconds field travels to the browser as a JavaScript number.
     if duration is not None and (duration > 2**53 - 1 or Decimal(str(duration / 1000)) * 1000 != duration):
         raise InterpretationError("The proposed time limit is too large to edit precisely.")
-    return Interpretation("ready", query=query)
+    return Interpretation("ready", query=replace(query, team_id=team_id))

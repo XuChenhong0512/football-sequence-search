@@ -122,6 +122,20 @@ class Match:
 
 
 @dataclass(frozen=True, slots=True)
+class MatchPlayer:
+    """An acting player identified in a selected match's eligible events."""
+
+    player_id: int
+    name: str
+    team_id: int
+
+    def __post_init__(self) -> None:
+        _positive_int(self.player_id, "player_id")
+        _nonempty_text(self.name, "name")
+        _positive_int(self.team_id, "team_id")
+
+
+@dataclass(frozen=True, slots=True)
 class Event:
     match_id: int
     raw_event_id: str
