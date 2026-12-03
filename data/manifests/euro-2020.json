@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "name": "euro-2020",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 55,
+    "season_id": 43,
+    "name": "UEFA Euro",
+    "season": "2020"
+  },
+  "selection": "All 51 publicly available matches in this complete tournament edition.",
+  "matches": [
+    {
+      "match_id": 3788741,
+      "match_date": "2021-06-11",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 909,
+        "name": "Turkey"
+      },
+      "away_team": {
+        "id": 914,
+        "name": "Italy"
+      }
+    },
+    {
+      "match_id": 3788742,
+      "match_date": "2021-06-12",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 776,
+        "name": "Denmark"
+      },
+      "away_team": {
+        "id": 1835,
+        "name": "Finland"
+      }
+    },
+    {
+      "match_id": 3788743,
+      "match_date": "2021-06-12",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 796,
+        "name": "Russia"
+      }
+    },
+    {
+      "match_id": 3788744,
+      "match_date": "2021-06-12",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 907,
+        "name": "Wales"
+      },
+      "away_team": {
+        "id": 773,
+        "name": "Switzerland"
+      }
+    },
+    {
+      "match_id": 3788745,
+      "match_date": "2021-06-13",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 768,
+        "name": "England"
+      },
+      "away_team": {
+        "id": 785,
+        "name": "Croatia"
+      }
+    },
+    {
+      "match_id": 3788746,
+      "match_date": "2021-06-13",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 911,
+        "name": "Ukraine"
+      }
+    },
+    {
+      "match_id": 3788747,
+      "match_date": "2021-06-13",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 915,
+        "name": "Austria"
+      },
+      "away_team": {
+        "id": 2358,
+        "name": "North Macedonia"
+      }
+    },
+    {
+      "match_id": 3788748,
+      "match_date": "2021-06-14",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 942,
+        "name": "Scotland"
+      },
+      "away_team": {
+        "id": 912,
+        "name": "Czech Republic"
+      }
+    },
+    {
+      "match_id": 3788749,
+      "match_date": "2021-06-14",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 789,
+        "name": "Poland"
+      },
+      "away_team": {
+        "id": 908,
+        "name": "Slovakia"
+      }
+    },
+    {
+      "match_id": 3788750,
+      "match_date": "2021-06-14",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 772,
+        "name": "Spain"
+      },
+      "away_team": {
+        "id": 790,
+        "name": "Sweden"
+      }
+    },
+    {
+      "match_id": 3788751,
+      "match_date": "2021-06-15",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    },
+    {
+      "match_id": 3788752,
+      "match_date": "2021-06-15",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 916,
+        "name": "Hungary"
+      },
+      "away_team": {
+        "id": 780,
+        "name": "Portugal"
+      }
+    },
+    {
+      "match_id": 3788753,
+      "match_date": "2021-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 1835,
+        "name": "Finland"
+      },
+      "away_team": {
+        "id": 796,
+        "name": "Russia"
+      }
+    },
+    {
+      "match_id": 3788754,
+      "match_date": "2021-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 914,
+        "name": "Italy"
+      },
+      "away_team": {
+        "id": 773,
+        "name": "Switzerland"
+      }
+    },
+    {
+      "match_id": 3788755,
+      "match_date": "2021-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 909,
+        "name": "Turkey"
+      },
+      "away_team": {
+        "id": 907,
+        "name": "Wales"
+      }
+    },
+    {
+      "match_id": 3788756,
+      "match_date": "2021-06-17",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 915,
+        "name": "Austria"
+      }
+    },
+    {
+      "match_id": 3788757,
+      "match_date": "2021-06-17",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 776,
+        "name": "Denmark"
+      },
+      "away_team": {
+        "id": 782,
+        "name": "Belgium"
+      }
+    },
+    {
+      "match_id": 3788758,
+      "match_date": "2021-06-17",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 911,
+        "name": "Ukraine"
+      },
+      "away_team": {
+        "id": 2358,
+        "name": "North Macedonia"
+      }
+    },
+    {
+      "match_id": 3788759,
+      "match_date": "2021-06-18",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 768,
+        "name": "England"
+      },
+      "away_team": {
+        "id": 942,
+        "name": "Scotland"
+      }
+    },
+    {
+      "match_id": 3788760,
+      "match_date": "2021-06-18",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 785,
+        "name": "Croatia"
+      },
+      "away_team": {
+        "id": 912,
+        "name": "Czech Republic"
+      }
+    },
+    {
+      "match_id": 3788761,
+      "match_date": "2021-06-18",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 790,
+        "name": "Sweden"
+      },
+      "away_team": {
+        "id": 908,
+        "name": "Slovakia"
+      }
+    },
+    {
+      "match_id": 3788762,
+      "match_date": "2021-06-19",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 772,
+        "name": "Spain"
+      },
+      "away_team": {
+        "id": 789,
+        "name": "Poland"
+      }
+    },
+    {
+      "match_id": 3788763,
+      "match_date": "2021-06-19",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 916,
+        "name": "Hungary"
+      },
+      "away_team": {
+        "id": 771,
+        "name": "France"
+      }
+    },
+    {
+      "match_id": 3788764,
+      "match_date": "2021-06-19",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 780,
+        "name": "Portugal"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    },
+    {
+      "match_id": 3788765,
+      "match_date": "2021-06-20",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 773,
+        "name": "Switzerland"
+      },
+      "away_team": {
+        "id": 909,
+        "name": "Turkey"
+      }
+    },
+    {
+      "match_id": 3788766,
+      "match_date": "2021-06-20",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 914,
+        "name": "Italy"
+      },
+      "away_team": {
+        "id": 907,
+        "name": "Wales"
+      }
+    },
+    {
+      "match_id": 3788767,
+      "match_date": "2021-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 911,
+        "name": "Ukraine"
+      },
+      "away_team": {
+        "id": 915,
+        "name": "Austria"
+      }
+    },
+    {
+      "match_id": 3788768,
+      "match_date": "2021-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 1835,
+        "name": "Finland"
+      },
+      "away_team": {
+        "id": 782,
+        "name": "Belgium"
+      }
+    },
+    {
+      "match_id": 3788769,
+      "match_date": "2021-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 796,
+        "name": "Russia"
+      },
+      "away_team": {
+        "id": 776,
+        "name": "Denmark"
+      }
+    },
+    {
+      "match_id": 3788770,
+      "match_date": "2021-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 2358,
+        "name": "North Macedonia"
+      },
+      "away_team": {
+        "id": 941,
+        "name": "Netherlands"
+      }
+    },
+    {
+      "match_id": 3788771,
+      "match_date": "2021-06-22",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 785,
+        "name": "Croatia"
+      },
+      "away_team": {
+        "id": 942,
+        "name": "Scotland"
+      }
+    },
+    {
+      "match_id": 3788772,
+      "match_date": "2021-06-22",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 912,
+        "name": "Czech Republic"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 3788773,
+      "match_date": "2021-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 780,
+        "name": "Portugal"
+      },
+      "away_team": {
+        "id": 771,
+        "name": "France"
+      }
+    },
+    {
+      "match_id": 3788774,
+      "match_date": "2021-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 770,
+        "name": "Germany"
+      },
+      "away_team": {
+        "id": 916,
+        "name": "Hungary"
+      }
+    },
+    {
+      "match_id": 3788775,
+      "match_date": "2021-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 908,
+        "name": "Slovakia"
+      },
+      "away_team": {
+        "id": 772,
+        "name": "Spain"
+      }
+    },
+    {
+      "match_id": 3788776,
+      "match_date": "2021-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 790,
+        "name": "Sweden"
+      },
+      "away_team": {
+        "id": 789,
+        "name": "Poland"
+      }
+    },
+    {
+      "match_id": 3794685,
+      "match_date": "2021-06-26",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 914,
+        "name": "Italy"
+      },
+      "away_team": {
+        "id": 915,
+        "name": "Austria"
+      }
+    },
+    {
+      "match_id": 3794689,
+      "match_date": "2021-06-26",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 907,
+        "name": "Wales"
+      },
+      "away_team": {
+        "id": 776,
+        "name": "Denmark"
+      }
+    },
+    {
+      "match_id": 3794687,
+      "match_date": "2021-06-27",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 780,
+        "name": "Portugal"
+      }
+    },
+    {
+      "match_id": 3794690,
+      "match_date": "2021-06-27",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 941,
+        "name": "Netherlands"
+      },
+      "away_team": {
+        "id": 912,
+        "name": "Czech Republic"
+      }
+    },
+    {
+      "match_id": 3794686,
+      "match_date": "2021-06-28",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 785,
+        "name": "Croatia"
+      },
+      "away_team": {
+        "id": 772,
+        "name": "Spain"
+      }
+    },
+    {
+      "match_id": 3794691,
+      "match_date": "2021-06-28",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 773,
+        "name": "Switzerland"
+      }
+    },
+    {
+      "match_id": 3794688,
+      "match_date": "2021-06-29",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 768,
+        "name": "England"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    },
+    {
+      "match_id": 3794692,
+      "match_date": "2021-06-29",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 790,
+        "name": "Sweden"
+      },
+      "away_team": {
+        "id": 911,
+        "name": "Ukraine"
+      }
+    },
+    {
+      "match_id": 3795107,
+      "match_date": "2021-07-02",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 914,
+        "name": "Italy"
+      }
+    },
+    {
+      "match_id": 3795108,
+      "match_date": "2021-07-02",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 773,
+        "name": "Switzerland"
+      },
+      "away_team": {
+        "id": 772,
+        "name": "Spain"
+      }
+    },
+    {
+      "match_id": 3795109,
+      "match_date": "2021-07-03",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 912,
+        "name": "Czech Republic"
+      },
+      "away_team": {
+        "id": 776,
+        "name": "Denmark"
+      }
+    },
+    {
+      "match_id": 3795187,
+      "match_date": "2021-07-03",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 911,
+        "name": "Ukraine"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 3795220,
+      "match_date": "2021-07-06",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 914,
+        "name": "Italy"
+      },
+      "away_team": {
+        "id": 772,
+        "name": "Spain"
+      }
+    },
+    {
+      "match_id": 3795221,
+      "match_date": "2021-07-07",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 768,
+        "name": "England"
+      },
+      "away_team": {
+        "id": 776,
+        "name": "Denmark"
+      }
+    },
+    {
+      "match_id": 3795506,
+      "match_date": "2021-07-11",
+      "stage": "Final",
+      "home_team": {
+        "id": 914,
+        "name": "Italy"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/55/43.json",
+      "bytes": 93844,
+      "sha256": "6467df80bd2abd7698ab84a6409523c573d2aad25462f1cbae90efdeb29831b6",
+      "git_blob_sha1": "4f838945d905b2654ac983d52ffd2861d2cb800d",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3788741.json",
+      "bytes": 3208593,
+      "sha256": "b9ddce6bee771bdb1f3564c9ac0552619257e412d0767939f1e7f1500ace3062",
+      "git_blob_sha1": "2357506ca6810895d0499e2b2a1242097ba801cb",
+      "kind": "events",
+      "match_id": 3788741,
+      "event_count": 3803
+    },
+    {
+      "path": "data/events/3788742.json",
+      "bytes": 2973439,
+      "sha256": "1408d239936cecb7235754f17d73717292eff58e8e09ad8d0552707925fdda08",
+      "git_blob_sha1": "37985a015d8964b787b78777ce9db3bb776eb31b",
+      "kind": "events",
+      "match_id": 3788742,
+      "event_count": 3488
+    },
+    {
+      "path": "data/events/3788743.json",
+      "bytes": 3222021,
+      "sha256": "38cf62081036062f3ad640a5ba6a0d99148e8fb078de9eedd37ede323e4f4e8d",
+      "git_blob_sha1": "4e88271f1e4427cb48b8ae353d80d34cf3290a07",
+      "kind": "events",
+      "match_id": 3788743,
+      "event_count": 3856
+    },
+    {
+      "path": "data/events/3788744.json",
+      "bytes": 2584412,
+      "sha256": "43b362fc808ac3217cb6f53f73774e3f9e3f793da8cde5b48a0816c3ebd50edf",
+      "git_blob_sha1": "93041bab4fd3103a2852eeeca9ac0efc6f2cf6a1",
+      "kind": "events",
+      "match_id": 3788744,
+      "event_count": 2996
+    },
+    {
+      "path": "data/events/3788745.json",
+      "bytes": 2812669,
+      "sha256": "79201b48256e507f904d405b7f75b3586d4fe3b864ec39a038f46cbad92de66c",
+      "git_blob_sha1": "32ed18494c27bfbe521b82e0bf21c905592983c1",
+      "kind": "events",
+      "match_id": 3788745,
+      "event_count": 3366
+    },
+    {
+      "path": "data/events/3788746.json",
+      "bytes": 3368345,
+      "sha256": "15c2f6ef998f71c0e4ff602ed7551b1877f9f8c6e50e806841fcedb7e5e1d0c5",
+      "git_blob_sha1": "fef630810bf54e58f0691bfb2f9b9237136317f6",
+      "kind": "events",
+      "match_id": 3788746,
+      "event_count": 3969
+    },
+    {
+      "path": "data/events/3788747.json",
+      "bytes": 2929280,
+      "sha256": "8712c3dd14a1b8dfa5994b95624e6948c781a3858762195d939cb70852970317",
+      "git_blob_sha1": "2939938d0eef8912ef4544fc765df4e4d58b83f1",
+      "kind": "events",
+      "match_id": 3788747,
+      "event_count": 3464
+    },
+    {
+      "path": "data/events/3788748.json",
+      "bytes": 2969003,
+      "sha256": "a4a20bc3796e7a5e3fbe4fcf3e91a676d7b740e42a07715bcea59345c1b944eb",
+      "git_blob_sha1": "ee2412369498427b0c367016a3b828ea4d1eb49c",
+      "kind": "events",
+      "match_id": 3788748,
+      "event_count": 3440
+    },
+    {
+      "path": "data/events/3788749.json",
+      "bytes": 3100071,
+      "sha256": "0a54ec9254bfa3cb869df320d74627c1d931dfe73ad1bf6113d26dc6f93d7f6f",
+      "git_blob_sha1": "8f420a03f939ac5e626eef75b3a49c8fe43be0ac",
+      "kind": "events",
+      "match_id": 3788749,
+      "event_count": 3628
+    },
+    {
+      "path": "data/events/3788750.json",
+      "bytes": 3111000,
+      "sha256": "d580719d87a47a84f49be09af6e13f4ae592201fe51626bef9d479d76f2ab14f",
+      "git_blob_sha1": "849a3286369a3f4545e6c22be78dd3f64750f3d6",
+      "kind": "events",
+      "match_id": 3788750,
+      "event_count": 3677
+    },
+    {
+      "path": "data/events/3788751.json",
+      "bytes": 3349080,
+      "sha256": "b8538cde72d2596c3eade9546a36edd2dfdc462cdfe836863dd2ad161ced2748",
+      "git_blob_sha1": "5ff68efc4cc00b1cb68b6cd29b1ad53e462a5016",
+      "kind": "events",
+      "match_id": 3788751,
+      "event_count": 4031
+    },
+    {
+      "path": "data/events/3788752.json",
+      "bytes": 3137734,
+      "sha256": "1fe3809da92ce4330e12e3b729f48d77174e481875d12737c90f04144cabf7cd",
+      "git_blob_sha1": "4f6688e1b77ab0825cb795a7588fbb318a9ddd8f",
+      "kind": "events",
+      "match_id": 3788752,
+      "event_count": 3709
+    },
+    {
+      "path": "data/events/3788753.json",
+      "bytes": 3223932,
+      "sha256": "0f25b7260cc4b7dab280a53b290c87a3c9c41b3629b4d8c8a509cb20ee7a2f7d",
+      "git_blob_sha1": "eae1d530f6da450f464f65d9b84ef78674f9a43d",
+      "kind": "events",
+      "match_id": 3788753,
+      "event_count": 3805
+    },
+    {
+      "path": "data/events/3788754.json",
+      "bytes": 3223798,
+      "sha256": "9eee7a755c14758638de7d6e8f50c26021650da3128d2a99c7b4e1e9d1a2e1e6",
+      "git_blob_sha1": "60937ba6bcb2e779850558f57d22dce803961e0d",
+      "kind": "events",
+      "match_id": 3788754,
+      "event_count": 3830
+    },
+    {
+      "path": "data/events/3788755.json",
+      "bytes": 2797164,
+      "sha256": "4cd736b2ab37ec319086fb9f92f089ffe03e2d16629492e5ebebb17735790fbb",
+      "git_blob_sha1": "a4e9677d7106649f34adaa2cc868a0a1bdf87362",
+      "kind": "events",
+      "match_id": 3788755,
+      "event_count": 3262
+    },
+    {
+      "path": "data/events/3788756.json",
+      "bytes": 3173479,
+      "sha256": "120470b3f95d62c23307f60bf3cde62f92665124882cb77538abf8df29911bdb",
+      "git_blob_sha1": "cc97e46ae9e3b4470317e1feff506037ba5625c5",
+      "kind": "events",
+      "match_id": 3788756,
+      "event_count": 3748
+    },
+    {
+      "path": "data/events/3788757.json",
+      "bytes": 3376647,
+      "sha256": "3d55557e05be42ec58423de4039c0090320d693330ae8c11db4193e7e0e1135a",
+      "git_blob_sha1": "2d43e6bdbd460418f8df9768d0831af8f4ef5ecb",
+      "kind": "events",
+      "match_id": 3788757,
+      "event_count": 3978
+    },
+    {
+      "path": "data/events/3788758.json",
+      "bytes": 2882230,
+      "sha256": "15cc8ed4221036b50de6ec0d1ccdb3f1f0b9ce1a92f7a0f5484228af0962b446",
+      "git_blob_sha1": "5e5881876f166ad75c4da6d5d392f4a44e29bfa5",
+      "kind": "events",
+      "match_id": 3788758,
+      "event_count": 3337
+    },
+    {
+      "path": "data/events/3788759.json",
+      "bytes": 2824880,
+      "sha256": "6ee3af3dc9754aa344baee37ee694e4ac8f3e9b9a55bb2989bcf33265e4a8507",
+      "git_blob_sha1": "e62772b6438e071a12bb6b2475642164d16b32f3",
+      "kind": "events",
+      "match_id": 3788759,
+      "event_count": 3366
+    },
+    {
+      "path": "data/events/3788760.json",
+      "bytes": 2890963,
+      "sha256": "d12a2f15af6fae5f41e29da9b2f47efdef9e5bb92c7a8ec50986040774bfd549",
+      "git_blob_sha1": "c25d079ca2b841c93f329460a2e70736f738544d",
+      "kind": "events",
+      "match_id": 3788760,
+      "event_count": 3401
+    },
+    {
+      "path": "data/events/3788761.json",
+      "bytes": 3311890,
+      "sha256": "d1bce34b562baed1ac8bff54cabefbe782022e6b378189f801280f5a1225910f",
+      "git_blob_sha1": "9658ffcc8f72ba7007fe30ac1d62c1ce5f7e5b1c",
+      "kind": "events",
+      "match_id": 3788761,
+      "event_count": 3925
+    },
+    {
+      "path": "data/events/3788762.json",
+      "bytes": 3066855,
+      "sha256": "88c276863f4cee1da4e1ff8e13513c3fedba02a4b599799630fe82125407b879",
+      "git_blob_sha1": "efc6a5de685d8d06770f81bfc5dda6652cced5ba",
+      "kind": "events",
+      "match_id": 3788762,
+      "event_count": 3653
+    },
+    {
+      "path": "data/events/3788763.json",
+      "bytes": 3027203,
+      "sha256": "a02670d0c7bcf62e11bdf618b39d31ec47313d892e49be5c3bea9821b73282a5",
+      "git_blob_sha1": "c0392a2342e623ebac9f5d210680b87bf189cf59",
+      "kind": "events",
+      "match_id": 3788763,
+      "event_count": 3610
+    },
+    {
+      "path": "data/events/3788764.json",
+      "bytes": 3029652,
+      "sha256": "9bc533cfc18494050135772f5b1379211e2356e81ad2706d3fadbcff8cd9cda6",
+      "git_blob_sha1": "e43d93d92ac862be3b1069eb0046d66b8855dacc",
+      "kind": "events",
+      "match_id": 3788764,
+      "event_count": 3582
+    },
+    {
+      "path": "data/events/3788765.json",
+      "bytes": 3276959,
+      "sha256": "076df0798b3d857f4d799ce6b82dd58bbc9281be61f47f3bb4320bfc095af91b",
+      "git_blob_sha1": "c0dfddb48778720508b31870941996c7a31cdb48",
+      "kind": "events",
+      "match_id": 3788765,
+      "event_count": 3780
+    },
+    {
+      "path": "data/events/3788766.json",
+      "bytes": 2662819,
+      "sha256": "da68fbe5f0bdb7a35d1fcef155cc544280f258f0e3ecc8116708d6b64dbd2475",
+      "git_blob_sha1": "00d23c65b7ae8eac07e90a20c38977a95f1ea1c4",
+      "kind": "events",
+      "match_id": 3788766,
+      "event_count": 3136
+    },
+    {
+      "path": "data/events/3788767.json",
+      "bytes": 3031323,
+      "sha256": "7229a9916d9d42ebd6d303550befcf43f4decbbb135a17380d781e8ee70fa9c9",
+      "git_blob_sha1": "e9d2e4a95f3867f74a2a06cd05b4ecc447cb793d",
+      "kind": "events",
+      "match_id": 3788767,
+      "event_count": 3587
+    },
+    {
+      "path": "data/events/3788768.json",
+      "bytes": 3445356,
+      "sha256": "d0f9457bc52a7deb859badd7daf273956ba06be4345f7bc776c1c509a7f519d6",
+      "git_blob_sha1": "274c5a34069314a3cb11c8f45446d3f262016723",
+      "kind": "events",
+      "match_id": 3788768,
+      "event_count": 4085
+    },
+    {
+      "path": "data/events/3788769.json",
+      "bytes": 2573602,
+      "sha256": "8caba8bb79a925c77718409bf7574965fb83aada1c9f23910cdb5685ee632672",
+      "git_blob_sha1": "c03b0508336025f00a1aeeb2a1325af2f9a25850",
+      "kind": "events",
+      "match_id": 3788769,
+      "event_count": 3029
+    },
+    {
+      "path": "data/events/3788770.json",
+      "bytes": 3309241,
+      "sha256": "992959102dd5d65a4aacf3c8c8850309eacbc281015329edb01e0ebc1026d11d",
+      "git_blob_sha1": "c93f3b290e68f055dc096ac15fab1c4301a833d9",
+      "kind": "events",
+      "match_id": 3788770,
+      "event_count": 3830
+    },
+    {
+      "path": "data/events/3788771.json",
+      "bytes": 3110035,
+      "sha256": "795a80d7b40bc355a896b7153648a39ca01645f603b3a3f63e6d27ebf226bc1a",
+      "git_blob_sha1": "80898449660ee5e04461c3f27bc622e0c8388803",
+      "kind": "events",
+      "match_id": 3788771,
+      "event_count": 3692
+    },
+    {
+      "path": "data/events/3788772.json",
+      "bytes": 2897250,
+      "sha256": "a58ea3424064268f22b715bef31c55a6b7729c5d39661c139d1cfe88864753d8",
+      "git_blob_sha1": "0d864272c35f766cf585a1dca879a3e00391a4fb",
+      "kind": "events",
+      "match_id": 3788772,
+      "event_count": 3443
+    },
+    {
+      "path": "data/events/3788773.json",
+      "bytes": 3278765,
+      "sha256": "245cfef3ac8813d07182b7f96dbdedf6c13b6e8aa3d5c255d4955cea2b77a2ca",
+      "git_blob_sha1": "4a6dcb16846b7b07cb8913516a400146fa573ae1",
+      "kind": "events",
+      "match_id": 3788773,
+      "event_count": 3889
+    },
+    {
+      "path": "data/events/3788774.json",
+      "bytes": 3097282,
+      "sha256": "25271f0d3a3442c2a1ab82d992a5dea8058368ebb94c932d02bd08e01ec10ebc",
+      "git_blob_sha1": "b13638bb1532eafb70c947136988ddaea677ca6c",
+      "kind": "events",
+      "match_id": 3788774,
+      "event_count": 3675
+    },
+    {
+      "path": "data/events/3788775.json",
+      "bytes": 3064483,
+      "sha256": "11e537fc89de74c3574c8c5d91df03a34b7e078d3edd7c4ea5834ebeb67ee2dd",
+      "git_blob_sha1": "dc4a9bc97ee8d62252d4fa549dc539e525d61d17",
+      "kind": "events",
+      "match_id": 3788775,
+      "event_count": 3627
+    },
+    {
+      "path": "data/events/3788776.json",
+      "bytes": 2491746,
+      "sha256": "4c812b52ee1e805866f4d2b9d94d1e6914d01c4091704b1c348bc38f495670d8",
+      "git_blob_sha1": "f900c9f830d82e056b191a3ea9d78def5386793d",
+      "kind": "events",
+      "match_id": 3788776,
+      "event_count": 2879
+    },
+    {
+      "path": "data/events/3794685.json",
+      "bytes": 4146770,
+      "sha256": "9cf5bc17592edae0b3fd78364f304af8b67adb1d299e61d11f36967dbe42cb1c",
+      "git_blob_sha1": "e054c1a3afaac3ddc72cc3b06280b112ffb65eec",
+      "kind": "events",
+      "match_id": 3794685,
+      "event_count": 4882
+    },
+    {
+      "path": "data/events/3794689.json",
+      "bytes": 2666308,
+      "sha256": "d27437dc4f6919552febf013c13321682e49caa9502eb81c2508ab01d0ea1d62",
+      "git_blob_sha1": "99898cb9ee3f094520390649a765493c3daf4165",
+      "kind": "events",
+      "match_id": 3794689,
+      "event_count": 3117
+    },
+    {
+      "path": "data/events/3794687.json",
+      "bytes": 3268367,
+      "sha256": "805c8201bd26abb0c4bd70452c4a0a7548c197ba80994fab474f21adc4272138",
+      "git_blob_sha1": "64400a08325c3050dbb91ac8e93b73ac98f236c3",
+      "kind": "events",
+      "match_id": 3794687,
+      "event_count": 3793
+    },
+    {
+      "path": "data/events/3794690.json",
+      "bytes": 2661290,
+      "sha256": "ccd18c6308058c9554e522f28bfdfdb8ee3199f755eb0b8dc048afa0b6b7e1bd",
+      "git_blob_sha1": "3446591e72b1fd8c9f30089ef8a8d2949f373f7d",
+      "kind": "events",
+      "match_id": 3794690,
+      "event_count": 3099
+    },
+    {
+      "path": "data/events/3794686.json",
+      "bytes": 4106016,
+      "sha256": "dcba23892f0ff0244494c32096afccd21f5cf1e7295c3a9d31f53e131e61edb8",
+      "git_blob_sha1": "f4c64f18e03795f667829de17c65ea503e918010",
+      "kind": "events",
+      "match_id": 3794686,
+      "event_count": 4858
+    },
+    {
+      "path": "data/events/3794691.json",
+      "bytes": 3917355,
+      "sha256": "350032c156d4f41a47755d6c1b797367667a93aa05528e66a5433ab301501dcd",
+      "git_blob_sha1": "4295f87167b8b6ca53c5d65bebb77829c44f352b",
+      "kind": "events",
+      "match_id": 3794691,
+      "event_count": 4569
+    },
+    {
+      "path": "data/events/3794688.json",
+      "bytes": 2879447,
+      "sha256": "daad57d94b63665ee22463289499b0d5513dce7865eae9a9c14a719ae1ea8fc2",
+      "git_blob_sha1": "e644dff0cbe316f56fd769519b8b624b42a8d9ae",
+      "kind": "events",
+      "match_id": 3794688,
+      "event_count": 3454
+    },
+    {
+      "path": "data/events/3794692.json",
+      "bytes": 4145850,
+      "sha256": "9e9bb259ef5c90ad146bac3e75ce9541c7a83f828b629647ab737df7ec80e8ce",
+      "git_blob_sha1": "e7d6e4a8b1720b5a6e86465a49c44122e8797f2f",
+      "kind": "events",
+      "match_id": 3794692,
+      "event_count": 4919
+    },
+    {
+      "path": "data/events/3795107.json",
+      "bytes": 3031751,
+      "sha256": "d3ed3de173c7cd940e217851f871a0ca84d31d676855faf2aba8ec027426b731",
+      "git_blob_sha1": "4422747171a1019d708eea59e18a042fbe571b03",
+      "kind": "events",
+      "match_id": 3795107,
+      "event_count": 3616
+    },
+    {
+      "path": "data/events/3795108.json",
+      "bytes": 4292792,
+      "sha256": "7cd286e364e7614d75176a8fbf9c442b3a7a7ba73511d6e6a91dcbfe7d9ff5cd",
+      "git_blob_sha1": "20b6be8f68d1184462d12070fa02dfbae08b1951",
+      "kind": "events",
+      "match_id": 3795108,
+      "event_count": 4989
+    },
+    {
+      "path": "data/events/3795109.json",
+      "bytes": 2775297,
+      "sha256": "4089e7e5ac0a3273f00645c3dce70a89065f884fe6fca8aa758e173f3c8627ed",
+      "git_blob_sha1": "25e740d877ea6e3118d56698a07b06855894b311",
+      "kind": "events",
+      "match_id": 3795109,
+      "event_count": 3217
+    },
+    {
+      "path": "data/events/3795187.json",
+      "bytes": 3555574,
+      "sha256": "83e9ebffcac03aac530854f939b9aeaec845bb1fc482426db3dddf425d630aac",
+      "git_blob_sha1": "20ade73f612cfd31a8bbcd70716431ec5dddadaa",
+      "kind": "events",
+      "match_id": 3795187,
+      "event_count": 4264
+    },
+    {
+      "path": "data/events/3795220.json",
+      "bytes": 4043300,
+      "sha256": "0f675fb093f0fe410bad61d131d85db305513a75c9b16375d38568bd0265a070",
+      "git_blob_sha1": "4182d20c940bc8b4a3f7b7b11d8386663b333693",
+      "kind": "events",
+      "match_id": 3795220,
+      "event_count": 4824
+    },
+    {
+      "path": "data/events/3795221.json",
+      "bytes": 3945590,
+      "sha256": "f75e0e782f4abbedb2823051af32e959394d826f4e12e55e526b64ccc6eefb8d",
+      "git_blob_sha1": "76aace5726ba116b603fc1450f40a18d501fe80c",
+      "kind": "events",
+      "match_id": 3795221,
+      "event_count": 4691
+    },
+    {
+      "path": "data/events/3795506.json",
+      "bytes": 4044549,
+      "sha256": "662e5a13d9433abb6eb573a0a9a3bf95ada7b8df94da38ce47216cf58454f25b",
+      "git_blob_sha1": "776c216269bde9cc7b1e9e8cd019703892a34892",
+      "kind": "events",
+      "match_id": 3795506,
+      "event_count": 4796
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-1958",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 269,
+    "name": "FIFA World Cup",
+    "season": "1958"
+  },
+  "selection": "The 2 selected historical matches available at the pinned source commit; not the complete tournament.",
+  "matches": [
+    {
+      "match_id": 3888704,
+      "match_date": "1958-06-24",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 771,
+        "name": "France"
+      }
+    },
+    {
+      "match_id": 3888705,
+      "match_date": "1958-06-29",
+      "stage": "Final",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 790,
+        "name": "Sweden"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/269.json",
+      "bytes": 3643,
+      "sha256": "4d0cf1a1a667c43f96afed244848a8b379ac4ebe633c4bc7ef666d05c51ee3c4",
+      "git_blob_sha1": "194dd0203aefd9956cbfeb9e27bcb5685b7c4118",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3888704.json",
+      "bytes": 3163493,
+      "sha256": "4bc9a1328c69d8e983493093396346682e189b1e401117adb181d091d2f9f521",
+      "git_blob_sha1": "2ba39e619604fb1250cf13042af527e0379c7abb",
+      "kind": "events",
+      "match_id": 3888704,
+      "event_count": 3697
+    },
+    {
+      "path": "data/events/3888705.json",
+      "bytes": 3081449,
+      "sha256": "297fddd3f9cdc5aeef538ebd6a3958561302923e6e73a781dfe5ce02c2bd15f3",
+      "git_blob_sha1": "eb22f074d39aa907c16ec7b6c9ad8e244a4dbda8",
+      "kind": "events",
+      "match_id": 3888705,
+      "event_count": 3644
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "seasons": [
+    {
+      "id": "world-cup-2022",
+      "competition": "FIFA World Cup",
+      "year": 2022,
+      "coverage": "complete",
+      "match_count": 64,
+      "competition_id": 43,
+      "season_id": 106,
+      "manifest": "data/manifests/world-cup-2022.json"
+    },
+    {
+      "id": "world-cup-2018",
+      "competition": "FIFA World Cup",
+      "year": 2018,
+      "coverage": "complete",
+      "match_count": 64,
+      "competition_id": 43,
+      "season_id": 3,
+      "manifest": "data/manifests/world-cup-2018.json"
+    },
+    {
+      "id": "euro-2024",
+      "competition": "UEFA Euro",
+      "year": 2024,
+      "coverage": "complete",
+      "match_count": 51,
+      "competition_id": 55,
+      "season_id": 282,
+      "manifest": "data/manifests/euro-2024.json"
+    },
+    {
+      "id": "euro-2020",
+      "competition": "UEFA Euro",
+      "year": 2020,
+      "coverage": "complete",
+      "match_count": 51,
+      "competition_id": 55,
+      "season_id": 43,
+      "manifest": "data/manifests/euro-2020.json"
+    },
+    {
+      "id": "world-cup-1990",
+      "competition": "FIFA World Cup",
+      "year": 1990,
+      "coverage": "selected",
+      "match_count": 1,
+      "competition_id": 43,
+      "season_id": 55,
+      "manifest": "data/manifests/world-cup-1990.json"
+    },
+    {
+      "id": "world-cup-1986",
+      "competition": "FIFA World Cup",
+      "year": 1986,
+      "coverage": "selected",
+      "match_count": 3,
+      "competition_id": 43,
+      "season_id": 54,
+      "manifest": "data/manifests/world-cup-1986.json"
+    },
+    {
+      "id": "world-cup-1974",
+      "competition": "FIFA World Cup",
+      "year": 1974,
+      "coverage": "selected",
+      "match_count": 6,
+      "competition_id": 43,
+      "season_id": 51,
+      "manifest": "data/manifests/world-cup-1974.json"
+    },
+    {
+      "id": "world-cup-1970",
+      "competition": "FIFA World Cup",
+      "year": 1970,
+      "coverage": "selected",
+      "match_count": 6,
+      "competition_id": 43,
+      "season_id": 272,
+      "manifest": "data/manifests/world-cup-1970.json"
+    },
+    {
+      "id": "world-cup-1962",
+      "competition": "FIFA World Cup",
+      "year": 1962,
+      "coverage": "selected",
+      "match_count": 1,
+      "competition_id": 43,
+      "season_id": 270,
+      "manifest": "data/manifests/world-cup-1962.json"
+    },
+    {
+      "id": "world-cup-1958",
+      "competition": "FIFA World Cup",
+      "year": 1958,
+      "coverage": "selected",
+      "match_count": 2,
+      "competition_id": 43,
+      "season_id": 269,
+      "manifest": "data/manifests/world-cup-1958.json"
+    }
+  ]
+}

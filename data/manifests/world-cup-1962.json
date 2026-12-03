@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-1962",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 270,
+    "name": "FIFA World Cup",
+    "season": "1962"
+  },
+  "selection": "The 1 selected historical matches available at the pinned source commit; not the complete tournament.",
+  "matches": [
+    {
+      "match_id": 3888854,
+      "match_date": "1962-05-30",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 794,
+        "name": "Mexico"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/270.json",
+      "bytes": 1678,
+      "sha256": "c6ef9598ced247d79cf5b0cbceca57d39b71cb0ba461251362c659549d95de2b",
+      "git_blob_sha1": "99f8a055ab99bc5d02f020db2c023b636ffdea39",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3888854.json",
+      "bytes": 3207487,
+      "sha256": "3baa721d49260ae4fa1be74d3ebfe0c7e15b5c0124c3e6441a26bcdc254c3e0e",
+      "git_blob_sha1": "3dad1697650357aebd3792b825e83b46395a74f7",
+      "kind": "events",
+      "match_id": 3888854,
+      "event_count": 3754
+    }
+  ]
+}

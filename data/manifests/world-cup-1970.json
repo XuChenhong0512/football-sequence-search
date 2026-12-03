@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-1970",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 272,
+    "name": "FIFA World Cup",
+    "season": "1970"
+  },
+  "selection": "The 6 selected historical matches available at the pinned source commit; not the complete tournament.",
+  "matches": [
+    {
+      "match_id": 3888699,
+      "match_date": "1970-06-03",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 17469,
+        "name": "Czechoslovakia"
+      }
+    },
+    {
+      "match_id": 3888700,
+      "match_date": "1970-06-07",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 3889217,
+      "match_date": "1970-06-09",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 905,
+        "name": "Romania"
+      }
+    },
+    {
+      "match_id": 3889218,
+      "match_date": "1970-06-14",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 784,
+        "name": "Peru"
+      }
+    },
+    {
+      "match_id": 3888701,
+      "match_date": "1970-06-17",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 783,
+        "name": "Uruguay"
+      }
+    },
+    {
+      "match_id": 3888702,
+      "match_date": "1970-06-21",
+      "stage": "Final",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 914,
+        "name": "Italy"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/272.json",
+      "bytes": 11072,
+      "sha256": "39b5beeb3a7424b3d09c0778a23cbe7cd96673516e5de39ab3742d6e37c51e78",
+      "git_blob_sha1": "f07c4e15d48ecefc77b1473ec5061ca3afbf7524",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/3888699.json",
+      "bytes": 3056917,
+      "sha256": "2aa33cfbc3a968ecf5a1b3a57846e9f5d96ed7c2e0984e6445fc3a04ca1cca7f",
+      "git_blob_sha1": "db29d1578a085f3646bce1e0add56d026060e839",
+      "kind": "events",
+      "match_id": 3888699,
+      "event_count": 3485
+    },
+    {
+      "path": "data/events/3888700.json",
+      "bytes": 3078209,
+      "sha256": "8289b5d564dd3db437159cd0dbe2b891e2da77001186e7c59b6d129c4d6a455d",
+      "git_blob_sha1": "2b834951931d69f43915b17479bb06760e6137ae",
+      "kind": "events",
+      "match_id": 3888700,
+      "event_count": 3602
+    },
+    {
+      "path": "data/events/3889217.json",
+      "bytes": 2878944,
+      "sha256": "36153fc647c935a6b3039040a505f4060239d8c11d7e8593992f7f0a75d43f26",
+      "git_blob_sha1": "b8f3c2e280734fa8582ec81d007c682018c933d1",
+      "kind": "events",
+      "match_id": 3889217,
+      "event_count": 3363
+    },
+    {
+      "path": "data/events/3889218.json",
+      "bytes": 3052725,
+      "sha256": "38235e6cd486d54290b864e30a435b577dc9f9d91ee451ad26c47fbc7bb6524a",
+      "git_blob_sha1": "816f5d8df01ca248d0ebef4071513251a8111d73",
+      "kind": "events",
+      "match_id": 3889218,
+      "event_count": 3529
+    },
+    {
+      "path": "data/events/3888701.json",
+      "bytes": 2776255,
+      "sha256": "198e710103938c5c72fcc2cf606fde780fce1828239530a49a7e61bd0753ea7d",
+      "git_blob_sha1": "b3a27cb8afbb5c58d1849720c6dcb8de3aba19ae",
+      "kind": "events",
+      "match_id": 3888701,
+      "event_count": 3219
+    },
+    {
+      "path": "data/events/3888702.json",
+      "bytes": 2478702,
+      "sha256": "bafd63f49c9104339951982b34142f8b015c6772e7b9d142dde5a4b33a79cd8f",
+      "git_blob_sha1": "bc8740c8f0fa5c65dbfb50954b9063207217e9a6",
+      "kind": "events",
+      "match_id": 3888702,
+      "event_count": 2832
+    }
+  ]
+}

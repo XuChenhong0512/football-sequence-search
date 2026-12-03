@@ -1,0 +1,1441 @@
+{
+  "schema_version": 1,
+  "name": "world-cup-2018",
+  "source": {
+    "repository": "https://github.com/hudl/open-data",
+    "commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb"
+  },
+  "competition": {
+    "competition_id": 43,
+    "season_id": 3,
+    "name": "FIFA World Cup",
+    "season": "2018"
+  },
+  "selection": "All 64 publicly available matches in this complete tournament edition.",
+  "matches": [
+    {
+      "match_id": 7525,
+      "match_date": "2018-06-14",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 796,
+        "name": "Russia"
+      },
+      "away_team": {
+        "id": 799,
+        "name": "Saudi Arabia"
+      }
+    },
+    {
+      "match_id": 7576,
+      "match_date": "2018-06-15",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 780,
+        "name": "Portugal"
+      },
+      "away_team": {
+        "id": 772,
+        "name": "Spain"
+      }
+    },
+    {
+      "match_id": 7577,
+      "match_date": "2018-06-15",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 788,
+        "name": "Morocco"
+      },
+      "away_team": {
+        "id": 797,
+        "name": "Iran"
+      }
+    },
+    {
+      "match_id": 7578,
+      "match_date": "2018-06-15",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 774,
+        "name": "Egypt"
+      },
+      "away_team": {
+        "id": 783,
+        "name": "Uruguay"
+      }
+    },
+    {
+      "match_id": 7529,
+      "match_date": "2018-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 785,
+        "name": "Croatia"
+      },
+      "away_team": {
+        "id": 775,
+        "name": "Nigeria"
+      }
+    },
+    {
+      "match_id": 7530,
+      "match_date": "2018-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 792,
+        "name": "Australia"
+      }
+    },
+    {
+      "match_id": 7531,
+      "match_date": "2018-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 793,
+        "name": "Iceland"
+      }
+    },
+    {
+      "match_id": 7532,
+      "match_date": "2018-06-16",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 784,
+        "name": "Peru"
+      },
+      "away_team": {
+        "id": 776,
+        "name": "Denmark"
+      }
+    },
+    {
+      "match_id": 7533,
+      "match_date": "2018-06-17",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 773,
+        "name": "Switzerland"
+      }
+    },
+    {
+      "match_id": 7534,
+      "match_date": "2018-06-17",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 770,
+        "name": "Germany"
+      },
+      "away_team": {
+        "id": 794,
+        "name": "Mexico"
+      }
+    },
+    {
+      "match_id": 7535,
+      "match_date": "2018-06-17",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 795,
+        "name": "Costa Rica"
+      },
+      "away_team": {
+        "id": 786,
+        "name": "Serbia"
+      }
+    },
+    {
+      "match_id": 7536,
+      "match_date": "2018-06-18",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 798,
+        "name": "Panama"
+      }
+    },
+    {
+      "match_id": 7537,
+      "match_date": "2018-06-18",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 777,
+        "name": "Tunisia"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 7538,
+      "match_date": "2018-06-18",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 790,
+        "name": "Sweden"
+      },
+      "away_team": {
+        "id": 791,
+        "name": "South Korea"
+      }
+    },
+    {
+      "match_id": 7539,
+      "match_date": "2018-06-19",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 789,
+        "name": "Poland"
+      },
+      "away_team": {
+        "id": 787,
+        "name": "Senegal"
+      }
+    },
+    {
+      "match_id": 7540,
+      "match_date": "2018-06-19",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 796,
+        "name": "Russia"
+      },
+      "away_team": {
+        "id": 774,
+        "name": "Egypt"
+      }
+    },
+    {
+      "match_id": 7541,
+      "match_date": "2018-06-19",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 769,
+        "name": "Colombia"
+      },
+      "away_team": {
+        "id": 778,
+        "name": "Japan"
+      }
+    },
+    {
+      "match_id": 7542,
+      "match_date": "2018-06-20",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 780,
+        "name": "Portugal"
+      },
+      "away_team": {
+        "id": 788,
+        "name": "Morocco"
+      }
+    },
+    {
+      "match_id": 7543,
+      "match_date": "2018-06-20",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 797,
+        "name": "Iran"
+      },
+      "away_team": {
+        "id": 772,
+        "name": "Spain"
+      }
+    },
+    {
+      "match_id": 7544,
+      "match_date": "2018-06-20",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 783,
+        "name": "Uruguay"
+      },
+      "away_team": {
+        "id": 799,
+        "name": "Saudi Arabia"
+      }
+    },
+    {
+      "match_id": 7545,
+      "match_date": "2018-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 779,
+        "name": "Argentina"
+      },
+      "away_team": {
+        "id": 785,
+        "name": "Croatia"
+      }
+    },
+    {
+      "match_id": 7546,
+      "match_date": "2018-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 784,
+        "name": "Peru"
+      }
+    },
+    {
+      "match_id": 7547,
+      "match_date": "2018-06-21",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 776,
+        "name": "Denmark"
+      },
+      "away_team": {
+        "id": 792,
+        "name": "Australia"
+      }
+    },
+    {
+      "match_id": 7548,
+      "match_date": "2018-06-22",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 795,
+        "name": "Costa Rica"
+      }
+    },
+    {
+      "match_id": 7549,
+      "match_date": "2018-06-22",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 775,
+        "name": "Nigeria"
+      },
+      "away_team": {
+        "id": 793,
+        "name": "Iceland"
+      }
+    },
+    {
+      "match_id": 7550,
+      "match_date": "2018-06-22",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 786,
+        "name": "Serbia"
+      },
+      "away_team": {
+        "id": 773,
+        "name": "Switzerland"
+      }
+    },
+    {
+      "match_id": 7551,
+      "match_date": "2018-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 770,
+        "name": "Germany"
+      },
+      "away_team": {
+        "id": 790,
+        "name": "Sweden"
+      }
+    },
+    {
+      "match_id": 7552,
+      "match_date": "2018-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 777,
+        "name": "Tunisia"
+      }
+    },
+    {
+      "match_id": 7553,
+      "match_date": "2018-06-23",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 791,
+        "name": "South Korea"
+      },
+      "away_team": {
+        "id": 794,
+        "name": "Mexico"
+      }
+    },
+    {
+      "match_id": 7554,
+      "match_date": "2018-06-24",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 768,
+        "name": "England"
+      },
+      "away_team": {
+        "id": 798,
+        "name": "Panama"
+      }
+    },
+    {
+      "match_id": 7555,
+      "match_date": "2018-06-24",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 789,
+        "name": "Poland"
+      },
+      "away_team": {
+        "id": 769,
+        "name": "Colombia"
+      }
+    },
+    {
+      "match_id": 7556,
+      "match_date": "2018-06-24",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 778,
+        "name": "Japan"
+      },
+      "away_team": {
+        "id": 787,
+        "name": "Senegal"
+      }
+    },
+    {
+      "match_id": 7557,
+      "match_date": "2018-06-25",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 797,
+        "name": "Iran"
+      },
+      "away_team": {
+        "id": 780,
+        "name": "Portugal"
+      }
+    },
+    {
+      "match_id": 7558,
+      "match_date": "2018-06-25",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 783,
+        "name": "Uruguay"
+      },
+      "away_team": {
+        "id": 796,
+        "name": "Russia"
+      }
+    },
+    {
+      "match_id": 7559,
+      "match_date": "2018-06-25",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 799,
+        "name": "Saudi Arabia"
+      },
+      "away_team": {
+        "id": 774,
+        "name": "Egypt"
+      }
+    },
+    {
+      "match_id": 7560,
+      "match_date": "2018-06-25",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 772,
+        "name": "Spain"
+      },
+      "away_team": {
+        "id": 788,
+        "name": "Morocco"
+      }
+    },
+    {
+      "match_id": 7561,
+      "match_date": "2018-06-26",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 793,
+        "name": "Iceland"
+      },
+      "away_team": {
+        "id": 785,
+        "name": "Croatia"
+      }
+    },
+    {
+      "match_id": 7562,
+      "match_date": "2018-06-26",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 792,
+        "name": "Australia"
+      },
+      "away_team": {
+        "id": 784,
+        "name": "Peru"
+      }
+    },
+    {
+      "match_id": 7563,
+      "match_date": "2018-06-26",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 776,
+        "name": "Denmark"
+      },
+      "away_team": {
+        "id": 771,
+        "name": "France"
+      }
+    },
+    {
+      "match_id": 7564,
+      "match_date": "2018-06-26",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 775,
+        "name": "Nigeria"
+      },
+      "away_team": {
+        "id": 779,
+        "name": "Argentina"
+      }
+    },
+    {
+      "match_id": 7565,
+      "match_date": "2018-06-27",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 786,
+        "name": "Serbia"
+      },
+      "away_team": {
+        "id": 781,
+        "name": "Brazil"
+      }
+    },
+    {
+      "match_id": 7566,
+      "match_date": "2018-06-27",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 794,
+        "name": "Mexico"
+      },
+      "away_team": {
+        "id": 790,
+        "name": "Sweden"
+      }
+    },
+    {
+      "match_id": 7567,
+      "match_date": "2018-06-27",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 791,
+        "name": "South Korea"
+      },
+      "away_team": {
+        "id": 770,
+        "name": "Germany"
+      }
+    },
+    {
+      "match_id": 7568,
+      "match_date": "2018-06-27",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 773,
+        "name": "Switzerland"
+      },
+      "away_team": {
+        "id": 795,
+        "name": "Costa Rica"
+      }
+    },
+    {
+      "match_id": 7569,
+      "match_date": "2018-06-28",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 798,
+        "name": "Panama"
+      },
+      "away_team": {
+        "id": 777,
+        "name": "Tunisia"
+      }
+    },
+    {
+      "match_id": 7570,
+      "match_date": "2018-06-28",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 768,
+        "name": "England"
+      },
+      "away_team": {
+        "id": 782,
+        "name": "Belgium"
+      }
+    },
+    {
+      "match_id": 7571,
+      "match_date": "2018-06-28",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 787,
+        "name": "Senegal"
+      },
+      "away_team": {
+        "id": 769,
+        "name": "Colombia"
+      }
+    },
+    {
+      "match_id": 7572,
+      "match_date": "2018-06-28",
+      "stage": "Group Stage",
+      "home_team": {
+        "id": 778,
+        "name": "Japan"
+      },
+      "away_team": {
+        "id": 789,
+        "name": "Poland"
+      }
+    },
+    {
+      "match_id": 7579,
+      "match_date": "2018-06-30",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 783,
+        "name": "Uruguay"
+      },
+      "away_team": {
+        "id": 780,
+        "name": "Portugal"
+      }
+    },
+    {
+      "match_id": 7580,
+      "match_date": "2018-06-30",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 779,
+        "name": "Argentina"
+      }
+    },
+    {
+      "match_id": 7581,
+      "match_date": "2018-07-01",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 785,
+        "name": "Croatia"
+      },
+      "away_team": {
+        "id": 776,
+        "name": "Denmark"
+      }
+    },
+    {
+      "match_id": 7582,
+      "match_date": "2018-07-01",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 772,
+        "name": "Spain"
+      },
+      "away_team": {
+        "id": 796,
+        "name": "Russia"
+      }
+    },
+    {
+      "match_id": 7583,
+      "match_date": "2018-07-02",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 794,
+        "name": "Mexico"
+      }
+    },
+    {
+      "match_id": 7584,
+      "match_date": "2018-07-02",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 778,
+        "name": "Japan"
+      }
+    },
+    {
+      "match_id": 7585,
+      "match_date": "2018-07-03",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 769,
+        "name": "Colombia"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 7586,
+      "match_date": "2018-07-03",
+      "stage": "Round of 16",
+      "home_team": {
+        "id": 790,
+        "name": "Sweden"
+      },
+      "away_team": {
+        "id": 773,
+        "name": "Switzerland"
+      }
+    },
+    {
+      "match_id": 8649,
+      "match_date": "2018-07-06",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 783,
+        "name": "Uruguay"
+      },
+      "away_team": {
+        "id": 771,
+        "name": "France"
+      }
+    },
+    {
+      "match_id": 8650,
+      "match_date": "2018-07-06",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 781,
+        "name": "Brazil"
+      },
+      "away_team": {
+        "id": 782,
+        "name": "Belgium"
+      }
+    },
+    {
+      "match_id": 8651,
+      "match_date": "2018-07-07",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 790,
+        "name": "Sweden"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 8652,
+      "match_date": "2018-07-07",
+      "stage": "Quarter-finals",
+      "home_team": {
+        "id": 796,
+        "name": "Russia"
+      },
+      "away_team": {
+        "id": 785,
+        "name": "Croatia"
+      }
+    },
+    {
+      "match_id": 8655,
+      "match_date": "2018-07-10",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 782,
+        "name": "Belgium"
+      }
+    },
+    {
+      "match_id": 8656,
+      "match_date": "2018-07-11",
+      "stage": "Semi-finals",
+      "home_team": {
+        "id": 785,
+        "name": "Croatia"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 8657,
+      "match_date": "2018-07-14",
+      "stage": "3rd Place Final",
+      "home_team": {
+        "id": 782,
+        "name": "Belgium"
+      },
+      "away_team": {
+        "id": 768,
+        "name": "England"
+      }
+    },
+    {
+      "match_id": 8658,
+      "match_date": "2018-07-15",
+      "stage": "Final",
+      "home_team": {
+        "id": 771,
+        "name": "France"
+      },
+      "away_team": {
+        "id": 785,
+        "name": "Croatia"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "data/competitions.json",
+      "bytes": 34887,
+      "sha256": "e6cd42f5d8956d6aa30fb917ce8d4c3b3df1879a93f02f8feba820930a6971fa",
+      "git_blob_sha1": "bd6defcc115c97094e12d07fea152da42e999151",
+      "kind": "competitions"
+    },
+    {
+      "path": "data/matches/43/3.json",
+      "bytes": 114527,
+      "sha256": "f89dbd4aedcaf9c9e4ec9d8e745d5d54596500ec357d7489c914a2f126805adf",
+      "git_blob_sha1": "409cebd09edf969ba039cc828c73919db180d17e",
+      "kind": "matches"
+    },
+    {
+      "path": "data/events/7525.json",
+      "bytes": 2817851,
+      "sha256": "bc04e7442328cc43d52e3e2e549d926b366f40ec0a443fa99e4d58210e8484e5",
+      "git_blob_sha1": "7ad0e6e964353140f961545a9967714d79a383f1",
+      "kind": "events",
+      "match_id": 7525,
+      "event_count": 3318
+    },
+    {
+      "path": "data/events/7576.json",
+      "bytes": 3515009,
+      "sha256": "f1b386d53625b1c118cca037ef8dd39b100ce6eb3c6d4c839506cedfc401db79",
+      "git_blob_sha1": "2037e5d60d5d59f76152a771041f459c0726a275",
+      "kind": "events",
+      "match_id": 7576,
+      "event_count": 4153
+    },
+    {
+      "path": "data/events/7577.json",
+      "bytes": 2424898,
+      "sha256": "12f628a05b12a15d0ed4721e9ef1ea0775db74fe8ad40ffeac0119644ee9ebf1",
+      "git_blob_sha1": "c6e92ab429f6f82404ce2d56ae3b280aef5be16d",
+      "kind": "events",
+      "match_id": 7577,
+      "event_count": 2875
+    },
+    {
+      "path": "data/events/7578.json",
+      "bytes": 3194996,
+      "sha256": "e2a7f8738cbfb20c83b7e49badaf45cdac565df2047fd77f95cf6a17d9caccef",
+      "git_blob_sha1": "3874b599c82bf426f2e254b9d7f8d0e87cd619ef",
+      "kind": "events",
+      "match_id": 7578,
+      "event_count": 3758
+    },
+    {
+      "path": "data/events/7529.json",
+      "bytes": 2790231,
+      "sha256": "20e43592bb389db6689447595d5f0dd82abf7c11189e70b68c3a3587d74bc214",
+      "git_blob_sha1": "c2bd7f409857418d9f97b767e38b3e9ba3ad8842",
+      "kind": "events",
+      "match_id": 7529,
+      "event_count": 3320
+    },
+    {
+      "path": "data/events/7530.json",
+      "bytes": 2885464,
+      "sha256": "0e4a1f824d3539b210ba58de4bc4d6cb9f34466b4a7059df0d2b5bfe0a7a3370",
+      "git_blob_sha1": "b8979b9b8c537ef432f5474740a782bc1b691ac0",
+      "kind": "events",
+      "match_id": 7530,
+      "event_count": 3472
+    },
+    {
+      "path": "data/events/7531.json",
+      "bytes": 3127866,
+      "sha256": "4fb8cc5585b17b8cdadad272697eb66029554b230fcc743aec9276a23093857a",
+      "git_blob_sha1": "8bd1d976a8a23563e5df3580323d0266f8018978",
+      "kind": "events",
+      "match_id": 7531,
+      "event_count": 3599
+    },
+    {
+      "path": "data/events/7532.json",
+      "bytes": 2641426,
+      "sha256": "963b9082b9e84915f4414e201db60293ea321dff575c5d3a6cf91f7487fca9bb",
+      "git_blob_sha1": "bf190c93567b777c8049d48b191ecf263a194410",
+      "kind": "events",
+      "match_id": 7532,
+      "event_count": 3097
+    },
+    {
+      "path": "data/events/7533.json",
+      "bytes": 3385418,
+      "sha256": "c3f4468ddeb33d0d6322a55eb0dbbf570782afb8cc044eab12c03fc004ee2832",
+      "git_blob_sha1": "17e364245c49d248dffdefadbe5d9636737592fa",
+      "kind": "events",
+      "match_id": 7533,
+      "event_count": 4010
+    },
+    {
+      "path": "data/events/7534.json",
+      "bytes": 3156035,
+      "sha256": "1b6b98fd6627e42174cc09416a131ef5d2f04951e43c9dcb6125b8c24b2b9eb2",
+      "git_blob_sha1": "b4ecfd511a8540ab330c6f34d2b6fb81d3f31265",
+      "kind": "events",
+      "match_id": 7534,
+      "event_count": 3704
+    },
+    {
+      "path": "data/events/7535.json",
+      "bytes": 2680183,
+      "sha256": "87e35700fdbb24b63577fa2ca6090ea672b49be0531bfe030c67d77c420371b7",
+      "git_blob_sha1": "eb288fc02f483ebc6b2b18d1976d397f7b4af165",
+      "kind": "events",
+      "match_id": 7535,
+      "event_count": 3183
+    },
+    {
+      "path": "data/events/7536.json",
+      "bytes": 3088580,
+      "sha256": "656ad5f1b82b6b879d070eae5e65f7a0835a8c90959f1c05b51d9ebc8a669558",
+      "git_blob_sha1": "d09d962c4a82a5cc5fcb3dea855a4a6165df582d",
+      "kind": "events",
+      "match_id": 7536,
+      "event_count": 3662
+    },
+    {
+      "path": "data/events/7537.json",
+      "bytes": 2968940,
+      "sha256": "5e5b1f702eb190bd3120ebc26c8ce98c554bb755cd593ff04443fc46eb33acbf",
+      "git_blob_sha1": "b099341a98298b78d4742fe48142645600d63fb3",
+      "kind": "events",
+      "match_id": 7537,
+      "event_count": 3548
+    },
+    {
+      "path": "data/events/7538.json",
+      "bytes": 2616373,
+      "sha256": "ac684143ef2c246c1745a078d03e0c7ab31b96a7ea3863e42ea539b7c6d3383e",
+      "git_blob_sha1": "a700da1731ed2d68e6ed9490d8341d6aaf291ba8",
+      "kind": "events",
+      "match_id": 7538,
+      "event_count": 3117
+    },
+    {
+      "path": "data/events/7539.json",
+      "bytes": 2875197,
+      "sha256": "ee7b02c0f464cbe4b525c974aadb086f3d3ceebbb96093e958c62613938b8d53",
+      "git_blob_sha1": "4891c5c67e69cf793402d5994684e1c9a4997411",
+      "kind": "events",
+      "match_id": 7539,
+      "event_count": 3457
+    },
+    {
+      "path": "data/events/7540.json",
+      "bytes": 2839682,
+      "sha256": "f2bbcf6157a2f537c09f0423aa40940ec0ffcfa9f036c4b22ebd1eced8f0a1ab",
+      "git_blob_sha1": "caa5d13a49bdaab721e68827516865e907210cbe",
+      "kind": "events",
+      "match_id": 7540,
+      "event_count": 3348
+    },
+    {
+      "path": "data/events/7541.json",
+      "bytes": 3241663,
+      "sha256": "ed25888e92193f0394e121a9101c4d3a7607a225b4c7416c9b13a647b54b9584",
+      "git_blob_sha1": "901c1b34074ae9cb31cffff6027ecb78d996a27c",
+      "kind": "events",
+      "match_id": 7541,
+      "event_count": 3869
+    },
+    {
+      "path": "data/events/7542.json",
+      "bytes": 2785870,
+      "sha256": "bf413501a7245ad9f69dbfc51b038b92457345a47f363d594887d6987ccf5e90",
+      "git_blob_sha1": "4e7b902deea0140b4632d3a31adf512ab1b84fde",
+      "kind": "events",
+      "match_id": 7542,
+      "event_count": 3243
+    },
+    {
+      "path": "data/events/7543.json",
+      "bytes": 3233434,
+      "sha256": "a71116f175234e1696cf28cc5e5123eceae8f224ae837226c01b785d552059e0",
+      "git_blob_sha1": "0588c23e9eed0fd4543fe60cd633015936b763db",
+      "kind": "events",
+      "match_id": 7543,
+      "event_count": 3822
+    },
+    {
+      "path": "data/events/7544.json",
+      "bytes": 3357813,
+      "sha256": "c4309dfb9ad2a13b93f296fd98758fd0e1afae531b5580097fe21bbe9279cfb8",
+      "git_blob_sha1": "4e55cad07b1012ab4a49c8507d02681b82e85050",
+      "kind": "events",
+      "match_id": 7544,
+      "event_count": 3952
+    },
+    {
+      "path": "data/events/7545.json",
+      "bytes": 2929044,
+      "sha256": "f4512ba549a1c4704cf650e509d922284754b1ef51879eb91da24c6ba294d868",
+      "git_blob_sha1": "bdf2a8dc0b43e0ed7f3432fab8240bef99715602",
+      "kind": "events",
+      "match_id": 7545,
+      "event_count": 3463
+    },
+    {
+      "path": "data/events/7546.json",
+      "bytes": 3152155,
+      "sha256": "5fd54c82f9f84d9b2b1d3f198d5b1f82c6752574ea6533acc22f93f53c286879",
+      "git_blob_sha1": "955dccaf63cb36e1b5396fdc7707d1489874ef0b",
+      "kind": "events",
+      "match_id": 7546,
+      "event_count": 3742
+    },
+    {
+      "path": "data/events/7547.json",
+      "bytes": 2996484,
+      "sha256": "c1cdb35444c8a353bc9e2663ea578821ef6499d593e1764f4bb34823e7a751b8",
+      "git_blob_sha1": "20e65bdc9f121d844961c871bf02b744ea542645",
+      "kind": "events",
+      "match_id": 7547,
+      "event_count": 3576
+    },
+    {
+      "path": "data/events/7548.json",
+      "bytes": 3155332,
+      "sha256": "60f334286e04a6575ca8db14c7177abcc5bd2505d10070c1e36138f32def14a1",
+      "git_blob_sha1": "76018283a94bf4c41d485b351b69e945cabb23e0",
+      "kind": "events",
+      "match_id": 7548,
+      "event_count": 3721
+    },
+    {
+      "path": "data/events/7549.json",
+      "bytes": 2751166,
+      "sha256": "92c978cd230d5ef10df7f843b3526f6ad6f4350b113d84d252b3e347df6ae253",
+      "git_blob_sha1": "88487d8f67424a93a9cce809b4aee0bae7ba6967",
+      "kind": "events",
+      "match_id": 7549,
+      "event_count": 3219
+    },
+    {
+      "path": "data/events/7550.json",
+      "bytes": 2957831,
+      "sha256": "b15a39d3338316a7ef07902ae43261259e6865ae59b4f26d2f6516e58ff90226",
+      "git_blob_sha1": "91b9ba243d988eee1243779d27626cee69ec9765",
+      "kind": "events",
+      "match_id": 7550,
+      "event_count": 3475
+    },
+    {
+      "path": "data/events/7551.json",
+      "bytes": 2880084,
+      "sha256": "504191e8c993c96e4e1b69141a74e46b71266b9252f550a8aaf737048af4798f",
+      "git_blob_sha1": "4ef7eeb0299d0e1f6e6a5dcbd16b44ed93fffc3a",
+      "kind": "events",
+      "match_id": 7551,
+      "event_count": 3460
+    },
+    {
+      "path": "data/events/7552.json",
+      "bytes": 2933640,
+      "sha256": "31cb3931c4ceb69bc6df24c68f4572229b57f751e813494f1fe109359e4b5439",
+      "git_blob_sha1": "12a052829243ac02d5588f97bda8ad4a3b7aa19e",
+      "kind": "events",
+      "match_id": 7552,
+      "event_count": 3483
+    },
+    {
+      "path": "data/events/7553.json",
+      "bytes": 2806919,
+      "sha256": "20520d4bb5b6820dfe2c8ebb6fc651217721747638fe86647a9c4c8e772167ac",
+      "git_blob_sha1": "6b46fcac3e1f4e73dbe02489e843ca6c8e8b48a8",
+      "kind": "events",
+      "match_id": 7553,
+      "event_count": 3287
+    },
+    {
+      "path": "data/events/7554.json",
+      "bytes": 2998052,
+      "sha256": "ea3aea09aa464da831487d412548fe033625fd913bbb918c76469d0c2b355acd",
+      "git_blob_sha1": "0ff70da43cb1d68afbc8dd44d6bf4f25ec1b6b7a",
+      "kind": "events",
+      "match_id": 7554,
+      "event_count": 3573
+    },
+    {
+      "path": "data/events/7555.json",
+      "bytes": 3140318,
+      "sha256": "2eb87c884c49202ff395d0614444f2592efc84f6e3ae10a5634c18bc12fc2089",
+      "git_blob_sha1": "1caf6e25981210d158b9d4734df2a60f22f7f294",
+      "kind": "events",
+      "match_id": 7555,
+      "event_count": 3749
+    },
+    {
+      "path": "data/events/7556.json",
+      "bytes": 2552791,
+      "sha256": "f2caf0325cf34afd47af2c8d0740a42bb3246b9f28069ed137b66da6fe781c8f",
+      "git_blob_sha1": "ee03b4086e0cd29f912c7f1d4d1b902acada64ff",
+      "kind": "events",
+      "match_id": 7556,
+      "event_count": 3039
+    },
+    {
+      "path": "data/events/7557.json",
+      "bytes": 2709000,
+      "sha256": "993a23a8652d8e78581831cfa5c291e55e60fda9058b3b7944441d5a8506439b",
+      "git_blob_sha1": "f83c3b881ec17f023c0e98cca9d7099826924ca9",
+      "kind": "events",
+      "match_id": 7557,
+      "event_count": 3188
+    },
+    {
+      "path": "data/events/7558.json",
+      "bytes": 2742464,
+      "sha256": "b863dad8dd9d75f136afccfd5b71160e3d73f0536962481b6a195c04cd7a2038",
+      "git_blob_sha1": "5d54293e9d0a69fa4420dc81158ad1fa8a1b054c",
+      "kind": "events",
+      "match_id": 7558,
+      "event_count": 3268
+    },
+    {
+      "path": "data/events/7559.json",
+      "bytes": 3281126,
+      "sha256": "1833d363a3d7839c38a87035d8be17574f79f2fcd4d7b1368716fdbe21c5d560",
+      "git_blob_sha1": "3267913cb07aba682e5de8762de13d9cba7a9b62",
+      "kind": "events",
+      "match_id": 7559,
+      "event_count": 3831
+    },
+    {
+      "path": "data/events/7560.json",
+      "bytes": 3041229,
+      "sha256": "20b6ca18e502f55801e9d0de5a5e476886e53ccec71a7c5026bb901d931ad7e1",
+      "git_blob_sha1": "128a727dcdee3ce6fd718a9924ad70c5434e12b4",
+      "kind": "events",
+      "match_id": 7560,
+      "event_count": 3599
+    },
+    {
+      "path": "data/events/7561.json",
+      "bytes": 2812708,
+      "sha256": "f95f4a023ca825311e94cefef5fdb00ccfc8cdd70672e9bd21aecbd5cb143761",
+      "git_blob_sha1": "5b6f2466aa36f2cd9e7291f589684ec6722af7f1",
+      "kind": "events",
+      "match_id": 7561,
+      "event_count": 3325
+    },
+    {
+      "path": "data/events/7562.json",
+      "bytes": 3050134,
+      "sha256": "85b6e7448441d4843805091198cf0a07ac8c441e28058f4f7a91ae68409e6d0a",
+      "git_blob_sha1": "2bb85180c84fc347dcef08557d710f65ea5d1a8b",
+      "kind": "events",
+      "match_id": 7562,
+      "event_count": 3630
+    },
+    {
+      "path": "data/events/7563.json",
+      "bytes": 3006839,
+      "sha256": "098b337d5fe5e0ab65acf3eb622f6b5b8c800ac8e2e89cc4ffd5614b1777c003",
+      "git_blob_sha1": "aee4f53d47e935280e251657d456093e1d212823",
+      "kind": "events",
+      "match_id": 7563,
+      "event_count": 3605
+    },
+    {
+      "path": "data/events/7564.json",
+      "bytes": 2946888,
+      "sha256": "24a91a7964cd9b75effb9181fb4287878d9d1749b99bdf0f3a749ab305a1a5a7",
+      "git_blob_sha1": "3318b4e47bb9a314411b7329ea226beb1dd4ec4e",
+      "kind": "events",
+      "match_id": 7564,
+      "event_count": 3503
+    },
+    {
+      "path": "data/events/7565.json",
+      "bytes": 3399979,
+      "sha256": "e5b6946b810598b946b8263230e7a5464207fae423c351cf8f9244ea7882f16f",
+      "git_blob_sha1": "11747193d0ed99f054fd0285cea68f4681bb624a",
+      "kind": "events",
+      "match_id": 7565,
+      "event_count": 4083
+    },
+    {
+      "path": "data/events/7566.json",
+      "bytes": 2481154,
+      "sha256": "2139ee5a437a66b53a23b5ad7522962dab41eb807fe6ac5926a9506fb14e6d0b",
+      "git_blob_sha1": "b6aa03bf18369dc7e4e6163ac8c216ed86fc1c10",
+      "kind": "events",
+      "match_id": 7566,
+      "event_count": 2831
+    },
+    {
+      "path": "data/events/7567.json",
+      "bytes": 3142785,
+      "sha256": "30ea0f1dff7bf66c4b2c58b2fd73ba4bf11eec66061c849333c3eaf780e0b553",
+      "git_blob_sha1": "ec955cd6cfde5f069ef9c0a69bb581eb231622cb",
+      "kind": "events",
+      "match_id": 7567,
+      "event_count": 3708
+    },
+    {
+      "path": "data/events/7568.json",
+      "bytes": 2847351,
+      "sha256": "df6e2bc09e75526f8afa13f01c435aff16a21b5ce79e2e3480dcd7f076d8e23d",
+      "git_blob_sha1": "15fe92c557a31ae84eb82c914a97a3c37e8eb58e",
+      "kind": "events",
+      "match_id": 7568,
+      "event_count": 3347
+    },
+    {
+      "path": "data/events/7569.json",
+      "bytes": 2877462,
+      "sha256": "22a4bc3f31e7a1d79bd8975ab9e6c2b4ae0798e64c8d6a194b6c9455747d0825",
+      "git_blob_sha1": "2ac8d2fb59429e734afd5183e9ecb691d099fc4a",
+      "kind": "events",
+      "match_id": 7569,
+      "event_count": 3410
+    },
+    {
+      "path": "data/events/7570.json",
+      "bytes": 3338104,
+      "sha256": "b9e70d1891617c960d2212a63d7703d5a9418c275cc35634197249579548b5e8",
+      "git_blob_sha1": "cc9315fd3568b1ed0440720cfc5c2ecf4567b1c3",
+      "kind": "events",
+      "match_id": 7570,
+      "event_count": 3986
+    },
+    {
+      "path": "data/events/7571.json",
+      "bytes": 2342239,
+      "sha256": "dea2396406e4fd1e72fbf7ad8eb1e3da666faf2555253a0e589ea1997e3eac84",
+      "git_blob_sha1": "c9db039db97a653172f6dbe416eb8fa647b24c20",
+      "kind": "events",
+      "match_id": 7571,
+      "event_count": 2816
+    },
+    {
+      "path": "data/events/7572.json",
+      "bytes": 3079764,
+      "sha256": "5e019e3e70721bb14b501dc75c05f8de47361084b8f3750708a3073d47d4852f",
+      "git_blob_sha1": "4a9cefeace2dcb426a09f54f372a2919fe0bb6d3",
+      "kind": "events",
+      "match_id": 7572,
+      "event_count": 3671
+    },
+    {
+      "path": "data/events/7579.json",
+      "bytes": 2782022,
+      "sha256": "3c296f9f6588f85788b939c1f4503042c4986a25bec2648799c8dd4de06cc7a1",
+      "git_blob_sha1": "647e24fbb356bf20ebcf5308c6927dad0f0cfaf8",
+      "kind": "events",
+      "match_id": 7579,
+      "event_count": 3196
+    },
+    {
+      "path": "data/events/7580.json",
+      "bytes": 2951426,
+      "sha256": "382dac9abfa4c3bb540e9599ad5f7fde5ec9675aab636452d3b1418a924d4321",
+      "git_blob_sha1": "4e972a6ba6962d96e6e64866644c8795db5ed94d",
+      "kind": "events",
+      "match_id": 7580,
+      "event_count": 3549
+    },
+    {
+      "path": "data/events/7581.json",
+      "bytes": 3646449,
+      "sha256": "ac7cf56be3d394d49c9e864d427e2ea2e8927244544794ef4917e74d988a5104",
+      "git_blob_sha1": "b1a6f3560df54100559a56217df9522f091dc7ec",
+      "kind": "events",
+      "match_id": 7581,
+      "event_count": 4285
+    },
+    {
+      "path": "data/events/7582.json",
+      "bytes": 4283466,
+      "sha256": "57de09afe0fc3f570129210e1fe76b333cd312b70ce5af5fb81a2e537191c28f",
+      "git_blob_sha1": "efa83edeb793298de5da405a6c412f66967d7b32",
+      "kind": "events",
+      "match_id": 7582,
+      "event_count": 5024
+    },
+    {
+      "path": "data/events/7583.json",
+      "bytes": 2903087,
+      "sha256": "8c3293ec7bb9bd7754eccacfb1c2a6fe10e4d5983f11808fc5c4887d30a059fb",
+      "git_blob_sha1": "5745762f63d861e0235fe761f5d39188f6c85a7a",
+      "kind": "events",
+      "match_id": 7583,
+      "event_count": 3393
+    },
+    {
+      "path": "data/events/7584.json",
+      "bytes": 3154010,
+      "sha256": "42b2a15f88146e6f549d4339f671a3847c5d55f2005c2cc43c2e8547b6308ad2",
+      "git_blob_sha1": "8171ba569406f96d67ae17052f1b3bad09d656a7",
+      "kind": "events",
+      "match_id": 7584,
+      "event_count": 3715
+    },
+    {
+      "path": "data/events/7585.json",
+      "bytes": 3417067,
+      "sha256": "6a0c480fc22762a147f3b3996c21a7953c2a813a9ec9dc06bd516568bf874646",
+      "git_blob_sha1": "da3f11e23d44abc736f61f21bc9e7be30e55d8cc",
+      "kind": "events",
+      "match_id": 7585,
+      "event_count": 4019
+    },
+    {
+      "path": "data/events/7586.json",
+      "bytes": 2818544,
+      "sha256": "8e959c90c20170e7fd50494dd66ebf70f402a9cef194b46ea6f7b22f60a0c91d",
+      "git_blob_sha1": "960f4a8d846a5d1eb37965361091d91ab1d0b345",
+      "kind": "events",
+      "match_id": 7586,
+      "event_count": 3318
+    },
+    {
+      "path": "data/events/8649.json",
+      "bytes": 2874209,
+      "sha256": "4b0c3bfd013a2ae10c3d4132dd597e5808439e97dfa8d01e3c7584b3776c5524",
+      "git_blob_sha1": "68686e98422ecf4efcab99c1d0e8c790948b291e",
+      "kind": "events",
+      "match_id": 8649,
+      "event_count": 3375
+    },
+    {
+      "path": "data/events/8650.json",
+      "bytes": 3018417,
+      "sha256": "1e45557a50b3f7333e0d962cc4d4678c9b3edf2f52ee06b77f29fc3837020af3",
+      "git_blob_sha1": "54ce79d5e0e3e29298bd5d6180cd7ea4b8c8eb17",
+      "kind": "events",
+      "match_id": 8650,
+      "event_count": 3589
+    },
+    {
+      "path": "data/events/8651.json",
+      "bytes": 2758344,
+      "sha256": "903fe28488c56cbd041375f94571824aff6a64361c72645e2c97a0bec6773384",
+      "git_blob_sha1": "77cad3ccd9eb9075d77125f201ee31afd664a621",
+      "kind": "events",
+      "match_id": 8651,
+      "event_count": 3303
+    },
+    {
+      "path": "data/events/8652.json",
+      "bytes": 3402697,
+      "sha256": "0c17c5424fef71cd74c10a67eca55007c2da5594d85af159cd384b3d974c56cd",
+      "git_blob_sha1": "1314fa0013ebd34a9357f0843d284934d1d95f26",
+      "kind": "events",
+      "match_id": 8652,
+      "event_count": 4041
+    },
+    {
+      "path": "data/events/8655.json",
+      "bytes": 2807073,
+      "sha256": "531f7db538d1026ddef77178b939ee28c38ae7a15a91d07826e97d352d26464a",
+      "git_blob_sha1": "df236f28deb0f6d77ed373a38ff66de28af7f066",
+      "kind": "events",
+      "match_id": 8655,
+      "event_count": 3354
+    },
+    {
+      "path": "data/events/8656.json",
+      "bytes": 3495455,
+      "sha256": "3f6b7f638235421f6b2ca1b4b38f3cfedb89572a847a6a4e06d8ee4f4c137c13",
+      "git_blob_sha1": "6b9ee131f480d56f4723798c85cafd8c8ae283cd",
+      "kind": "events",
+      "match_id": 8656,
+      "event_count": 4165
+    },
+    {
+      "path": "data/events/8657.json",
+      "bytes": 3655176,
+      "sha256": "6cc79ec754303d65ca3f2cbc4bd29384a8d6e6492e168991159a07a0ba7c626e",
+      "git_blob_sha1": "274082de16c96a5ec23c12e3cec2be74ecacaa85",
+      "kind": "events",
+      "match_id": 8657,
+      "event_count": 4426
+    },
+    {
+      "path": "data/events/8658.json",
+      "bytes": 2490969,
+      "sha256": "a9aa72c042153fa351c3591ee11e7fba95b0c8841c4489da4aa6809de1edbdf5",
+      "git_blob_sha1": "2cf81a31f6fe9858f6a581204d650247e184552f",
+      "kind": "events",
+      "match_id": 8658,
+      "event_count": 2978
+    }
+  ]
+}

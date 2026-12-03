@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 from football_sequence_search.ai_parser import MAX_QUESTION_CHARS, InterpretationError, interpret_question
+from football_sequence_search.catalog import CatalogWorkspace, load_catalog
 from football_sequence_search.domain import Match, PitchPoint
 from football_sequence_search.model_client import configured_client, offline_examples
 from football_sequence_search.pitch import PitchError, draw_pitch, prepare_pitch
@@ -49,6 +50,12 @@ def _reset_query_scope() -> None:
         st.session_state.pop(key, None)
 
 
+def _reset_catalog_scope(*keys: str) -> None:
+    _reset_query_scope()
+    for key in keys:
+        st.session_state.pop(key, None)
+
+
 def _select_example() -> None:
     _clear_interpretation()
     st.session_state["nl_question"] = st.session_state.get("nl_example") or ""
@@ -59,6 +66,59 @@ def _select_example() -> None:
 def _workspace(path: str, identity: tuple[int, int, int], runtime_types: tuple[int, int]) -> SearchWorkspace:
     """A database replacement or module reload needs a new set of typed events and indexes."""
     return SearchWorkspace(load_dataset(Path(path)))
+
+
+def _file_identity(path: Path) -> tuple[str, int, int, int]:
+    stat = path.stat()
+    return str(path), stat.st_mtime_ns, stat.st_size, stat.st_ino
+
+
+@st.cache_resource(max_entries=2)
+def _catalog_workspace(path: str, directory: str, identities: tuple, runtime_types: tuple[int, int]) -> CatalogWorkspace:
+    """Keep catalog metadata cached while match events are loaded on demand."""
+    return load_catalog(Path(path), Path(directory))
+
+
+def _catalog_match_ids(workspace: CatalogWorkspace) -> list[int]:
+    with st.expander("Browse matches", expanded=True):
+        st.caption(f"{len(workspace.matches)} matches in the collection")
+        competition_column, year_column, team_column = st.columns([1.5, 1, 1.3])
+        competitions = list(dict.fromkeys(workspace.season(match.match_id).competition for match in workspace.matches))
+        if st.session_state.get("catalog_competition") not in competitions:
+            st.session_state["catalog_competition"] = competitions[0]
+        with competition_column:
+            competition = st.selectbox(
+                "Competition", competitions, key="catalog_competition", on_change=_reset_catalog_scope,
+                args=("catalog_year", "catalog_team_id", "match_id"),
+            )
+        competition_matches = tuple(
+            match for match in workspace.matches if workspace.season(match.match_id).competition == competition
+        )
+        years = sorted({workspace.season(match.match_id).year for match in competition_matches}, reverse=True)
+        if st.session_state.get("catalog_year") not in years:
+            st.session_state["catalog_year"] = years[0]
+        with year_column:
+            year = st.selectbox("Year", years, key="catalog_year", on_change=_reset_catalog_scope,
+                                args=("catalog_team_id", "match_id"))
+        season_matches = tuple(match for match in competition_matches if workspace.season(match.match_id).year == year)
+        teams = {
+            team_id: team_name for match in season_matches
+            for team_id, team_name in ((match.home_team_id, match.home_team_name), (match.away_team_id, match.away_team_name))
+        }
+        team_ids = [None, *sorted(teams, key=teams.get)]
+        if st.session_state.get("catalog_team_id") not in team_ids:
+            st.session_state["catalog_team_id"] = None
+        with team_column:
+            team = st.selectbox("Team", team_ids, key="catalog_team_id", on_change=_reset_query_scope,
+                                format_func=lambda team_id: teams.get(team_id, "All teams"))
+        selected = any(workspace.season(match.match_id).coverage == "selected" for match in season_matches)
+        coverage = "Selected matches" if selected else "Complete tournament"
+        noun = "match" if len(season_matches) == 1 else "matches"
+        st.caption(f"{coverage} · {len(season_matches)} available {noun}")
+    return [
+        match.match_id for match in season_matches
+        if team is None or team in (match.home_team_id, match.away_team_id)
+    ]
 
 
 @st.cache_data(max_entries=32, show_spinner=False)
@@ -295,39 +355,54 @@ def _search_summary(active: WorkspaceSearch) -> None:
         st.caption(f"{active.summary.unique_span_event_count} distinct source events occur in the returned spans. Counts cover this submitted query only.")
 
 
-def _footer(workspace: SearchWorkspace) -> None:
-    st.html(f'''<footer class="workspace-footer"><span>Event-based 2D replay · Not continuous tracking data</span><span>Data from <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data ↗</a> &nbsp;·&nbsp; Source version {escape(workspace.dataset.version.source_commit[:12])}</span></footer>''')
+def _footer(workspace: SearchWorkspace | CatalogWorkspace) -> None:
+    source_commit = workspace.source_commit if isinstance(workspace, CatalogWorkspace) else workspace.dataset.version.source_commit
+    st.html(f'''<footer class="workspace-footer"><span>Event-based 2D replay · Not continuous tracking data</span><span>Data from <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data ↗</a> &nbsp;·&nbsp; Source version {escape(source_commit[:12])}</span></footer>''')
 
 
 st.set_page_config(page_title="Touchline · Sequence Search", page_icon="⚽", layout="wide")
 st.html(f"<style>{(ROOT / 'src/football_sequence_search/assets/workspace.css').read_text(encoding='utf-8')}</style>")
 st.html('''<header class="workspace-header"><div class="workspace-title"><span class="workspace-brand">Touchline</span><h1>Search match sequences</h1></div></header>''')
 
-database = Path(os.environ.get("FOOTBALL_DATABASE", str(ROOT / "data/processed/dev.sqlite"))).expanduser().resolve()
+explicit_database = os.environ.get("FOOTBALL_DATABASE")
+catalog_directory = Path(os.environ.get("FOOTBALL_CATALOG_DIR", str(ROOT / "data/processed/catalog"))).expanduser().resolve()
+catalog_mode = explicit_database is None and ("FOOTBALL_CATALOG_DIR" in os.environ or catalog_directory.is_dir())
 try:
-    stat = database.stat()
-    identity = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
-    # Streamlit retains resource entries when it unloads and reimports watched modules.
-    workspace = _workspace(str(database), identity, (id(SearchWorkspace), id(PitchPoint)))
+    if catalog_mode:
+        catalog_path = Path(os.environ.get("FOOTBALL_CATALOG_PATH", str(ROOT / "data/match_catalog.json"))).expanduser().resolve()
+        if not catalog_directory.is_dir():
+            raise RepositoryError(f"catalog directory does not exist: {catalog_directory}")
+        paths = (catalog_path, *sorted(catalog_directory.glob("*.sqlite")))
+        identities = tuple(_file_identity(path) for path in paths)
+        workspace = _catalog_workspace(str(catalog_path), str(catalog_directory), identities,
+                                       (id(CatalogWorkspace), id(PitchPoint)))
+        snapshot = ("catalog", identities)
+    else:
+        database = Path(explicit_database or ROOT / "data/processed/dev.sqlite").expanduser().resolve()
+        identity = _file_identity(database)[1:]
+        # Streamlit retains resource entries when it unloads watched modules.
+        workspace = _workspace(str(database), identity, (id(SearchWorkspace), id(PitchPoint)))
+        snapshot = ("database", str(database), identity)
 except (OSError, RepositoryError, ValueError) as exc:
     _reset_query_scope()
     st.error(f"Unable to load the match dataset: {exc}")
-    st.code("uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json\n"
-            "uv run python -m football_sequence_search.cli build --manifest data/manifests/dev.json --db data/processed/dev.sqlite")
+    if catalog_mode:
+        st.code("uv run python scripts/build_match_catalog.py")
+    else:
+        st.code("uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json\n"
+                "uv run python -m football_sequence_search.cli build --manifest data/manifests/dev.json --db data/processed/dev.sqlite")
     st.stop()
 
-snapshot = (str(database), identity)
 if st.session_state.get("dataset_snapshot") != snapshot:
     _reset_query_scope()
     st.session_state["dataset_snapshot"] = snapshot
-match_ids = [match.match_id for match in workspace.matches]
-if st.session_state.get("match_id") not in match_ids:
-    st.session_state["match_id"] = match_ids[0]
-    _reset_query_scope()
-
 mode = os.environ.get("FOOTBALL_AI_MODE", "mock").strip().lower()
 parsed, draft = None, None
 with st.container(border=True, key="search_panel"):
+    match_ids = _catalog_match_ids(workspace) if catalog_mode else [match.match_id for match in workspace.matches]
+    if st.session_state.get("match_id") not in match_ids:
+        st.session_state["match_id"] = match_ids[0]
+        _reset_query_scope()
     match_id = st.selectbox(
         "Match", match_ids, key="match_id", on_change=_reset_query_scope,
         format_func=lambda value: _match_label(workspace.match(value)),
@@ -371,12 +446,15 @@ try:
             _clear_search()
 except QueryValidationError as exc:
     _clear_search()
-    search_error = str(exc)
+    search_error = f"Please review the query: {exc}"
+except RepositoryError as exc:
+    _clear_search()
+    search_error = f"Unable to search the selected match: {exc}"
 
 active = st.session_state.get("active_search")
 if active is None:
     if search_error:
-        st.error(f"Please review the query: {search_error}")
+        st.error(search_error)
     _footer(workspace)
     st.stop()
 

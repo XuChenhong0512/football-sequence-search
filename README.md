@@ -4,7 +4,7 @@ A tool for finding ordered soccer event sequences in real match data. Enter a qu
 
 ## Status
 
-The pinned development sample can be fetched, verified, audited, rebuilt into SQLite, and searched from the command line. Full-scan and inverted-index engines return equivalent event evidence. The Streamlit workspace starts with a question and searches one selected match. You can adjust the filters after a search or switch to manual input. The default demo uses offline responses. See the [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), [pitch](docs/pitch_contract.md), and [replay](docs/replay_contract.md) contracts.
+The Streamlit workspace supports a pinned 249-match catalog and a smaller development dataset. Each search uses one selected match. You can adjust the filters after a search or switch to manual input. The default demo uses offline responses. See the [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), [pitch](docs/pitch_contract.md), and [replay](docs/replay_contract.md) contracts.
 
 ## Install and check the project
 
@@ -17,15 +17,38 @@ uv run pytest -q
 uv run streamlit run app.py
 ~~~
 
-The last command starts the workspace with the offline language demo. Build the development database using the commands below before opening the page. Rebuild older schema-1 databases to preserve recorded action durations and intended pass recipients.
+The last command starts the workspace with the offline language demo. First build either the full catalog or the development database using the instructions below.
 
-By default, the page reads `data/processed/dev.sqlite` relative to the repository. To use another compatible database, optionally set `FOOTBALL_DATABASE` when starting the page:
+The page uses the catalog under `data/processed/catalog/` when it has been built. The development setup reads `data/processed/dev.sqlite`. To choose another compatible database, set `FOOTBALL_DATABASE` when starting the page:
 
 ~~~bash
 FOOTBALL_DATABASE=/path/to/another.sqlite uv run streamlit run app.py
 ~~~
 
 Opening the page selects the latest available match. A missing database produces setup instructions.
+
+## Build the 249-match catalog
+
+There are 64 matches each from the 2018 and 2022 men's World Cups and 51 each
+from Euro 2020 and Euro 2024. The catalog adds 19 historical World Cup matches
+from 1958, 1962, 1970, 1974, 1986, and 1990. The app labels those years
+**Selected matches**.
+
+~~~bash
+uv run python scripts/build_match_catalog.py
+uv run streamlit run app.py
+~~~
+
+The first command downloads about 769 MB of event JSON from the pinned [StatsBomb
+Open Data revision](https://github.com/hudl/open-data/tree/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb),
+verifies the source files against the committed manifests, and builds one
+SQLite database per tournament year. Source files and databases stay in the
+ignored data directories. Subsequent builds can reuse verified files and
+compatible databases.
+
+Use **Competition**, **Year**, and **Team** to narrow the match list. Selecting a
+match limits the query to that match. The catalog reads match metadata at
+startup and loads the selected match's events on its first search.
 
 ## Ask a question about a match
 
