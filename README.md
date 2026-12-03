@@ -48,13 +48,15 @@ compatible databases.
 
 Use **Competition**, **Year**, and **Team** to narrow the match list. Selecting a
 match limits the query to that match. The catalog reads match metadata at
-startup and loads the selected match's events on its first search.
+startup and loads one match's events when its players or search results are requested.
 
 ## Ask a question about a match
 
 1. Select a match and enter a question in the main search panel. In **Offline demo**, open **Try an example** to use one of five prewritten questions without a key.
 2. Select **Search**. The app validates the interpreted conditions and searches the local match data. Successful searches show the result count and a selectable results table. The first row is selected automatically. Select another row to update its replay and details locally.
-3. Open **Adjust filters** if you want to change the team, actions, zones, or time limit. **Apply filters** reruns the search locally. Use **Evidence and exports** for the source events, static pitch diagram, and downloads.
+3. Open **Adjust filters** to change the team, actions, players, shot outcomes, zones, or time limit. **Apply filters** reruns the search locally. Use **Evidence and exports** for the source events, static pitch diagram, and downloads.
+
+Select **Portugal vs Spain · 15 Jun 2018**, then ask “Show me all of Cristiano Ronaldo’s goals in this match”. The resulting **Shot** step filters on Ronaldo as the actor and **Goal** as the recorded outcome, returning his three goals. The same filters are available in **Manual**.
 
 For Argentina vs France on 18 December 2022, the first example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Setting the limit to **0 seconds** and applying the filters returns zero. See the [verified examples](reports/natural_language_validation.md).
 
@@ -70,7 +72,7 @@ Restart Streamlit from the repository root.
 uv run --env-file .env streamlit run app.py --server.address 127.0.0.1
 ~~~
 
-In live mode, clicking **Search** sends the question, the selected teams and their aliases, and the query format to the selected provider. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses. Live interpretation accuracy still needs evaluation with a real key.
+In live mode, clicking **Search** sends the question, the selected teams and their aliases, the selected match's player names and IDs, and the query format to the selected provider. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses.
 
 ## Reproduce the development dataset
 

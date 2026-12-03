@@ -74,6 +74,37 @@ def test_one_and_five_steps_and_zero_or_null_duration_are_valid() -> None:
     assert len(validate_query(raw, TEAMS).steps) == 5
 
 
+def test_optional_step_filters_survive_round_trip_and_null_is_unrestricted() -> None:
+    raw = _valid_query()
+    raw["steps"][1].update(player_id=123, shot_outcome="Goal")
+    query = validate_query(raw, TEAMS, available_players=frozenset({123, 456}))
+    assert query.steps[1] == QueryStep("shot", None, None, player_id=123, shot_outcome="Goal")
+    assert query.to_dict() == raw
+
+    raw["steps"][1].update(player_id=None, shot_outcome=None)
+    assert validate_query(raw, TEAMS).to_dict() == _valid_query()
+
+
+@pytest.mark.parametrize(
+    ("replacement", "expected_field"),
+    [
+        ({"player_id": True}, "player_id"),
+        ({"player_id": -1}, "player_id"),
+        ({"player_id": "123"}, "player_id"),
+        ({"player_id": 456}, "player_id"),
+        ({"shot_outcome": "goal"}, "shot_outcome"),
+        ({"shot_outcome": ["Goal"]}, "shot_outcome"),
+        ({"action": "pass_or_carry", "shot_outcome": "Goal"}, "shot_outcome"),
+    ],
+)
+def test_invalid_player_or_outcome_filters_report_the_step(replacement, expected_field) -> None:
+    raw = _valid_query()
+    raw["steps"][1].update(replacement)
+    with pytest.raises(QueryValidationError) as error:
+        validate_query(raw, TEAMS, available_players=frozenset({123}))
+    assert error.value.field == f"steps[1].{expected_field}"
+
+
 @pytest.mark.parametrize(
     ("field", "value", "expected_field"),
     [

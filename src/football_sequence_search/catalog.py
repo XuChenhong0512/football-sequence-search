@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import RLock
 from types import MappingProxyType
 
-from football_sequence_search.domain import Match
+from football_sequence_search.domain import Match, MatchPlayer
 from football_sequence_search.query import QueryValidationError, validate_query
 from football_sequence_search.repository import (
     DatasetMetadata, RepositoryError, load_dataset_metadata, load_match_dataset,
@@ -96,6 +96,10 @@ class CatalogWorkspace:
             match.home_team_id: match.home_team_name,
             match.away_team_id: match.away_team_name,
         }
+
+    def players(self, match_id: int) -> dict[int, MatchPlayer]:
+        match = self.match(match_id)
+        return self._workspace(match).players(match_id)
 
     def _workspace(self, match: Match) -> SearchWorkspace:
         with self._cache_lock:

@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from threading import Lock
 from types import MappingProxyType
 
-from football_sequence_search.domain import Match
+from football_sequence_search.domain import Match, MatchPlayer
 from football_sequence_search.query import PatternQuery, QueryValidationError, validate_query
-from football_sequence_search.repository import SearchDataset
+from football_sequence_search.repository import RepositoryError, SearchDataset
 from football_sequence_search.scan_search import SearchResponse
 from football_sequence_search.sequence_index import SequenceIndex
 
@@ -79,7 +79,8 @@ class SearchWorkspace:
             match_id: tuple(groups[match_id]) for match_id in match_map
         })
         self._indices: dict[int, SequenceIndex] = {}
-        self._index_lock = Lock()
+        self._players_by_match: dict[int, dict[int, MatchPlayer]] = {}
+        self._cache_lock = Lock()
 
     @property
     def dataset(self) -> SearchDataset:
@@ -104,10 +105,30 @@ class SearchWorkspace:
             match.away_team_id: match.away_team_name,
         }
 
+    def players(self, match_id: int) -> dict[int, MatchPlayer]:
+        """Return player records from this match's regulation and extra-time events."""
+        self.match(match_id)
+        with self._cache_lock:
+            if match_id not in self._players_by_match:
+                players = {}
+                for group in self._groups_by_match[match_id]:
+                    if not 1 <= group.period <= 4:
+                        continue
+                    for event in group.events:
+                        if event.player_id is None or event.player_name is None:
+                            continue
+                        known = players.get(event.player_id)
+                        if known is None:
+                            players[event.player_id] = MatchPlayer(event.player_id, event.player_name, event.team_id)
+                        elif known.team_id != event.team_id:
+                            raise RepositoryError(f"player {event.player_id} acts for both teams in match {match_id}")
+                self._players_by_match[match_id] = players
+            return self._players_by_match[match_id].copy()
+
     def _index(self, match: Match) -> SequenceIndex:
         # Streamlit resource caches can share a workspace across sessions.
         # Build each scope once; the resulting engine only reads frozen data.
-        with self._index_lock:
+        with self._cache_lock:
             index = self._indices.get(match.match_id)
             if index is None:
                 scoped = SearchDataset(
@@ -119,7 +140,21 @@ class SearchWorkspace:
 
     def search(self, match_id: int, raw_query: dict) -> WorkspaceSearch:
         match = self.match(match_id)
-        query = validate_query(raw_query, frozenset(self.teams(match_id)))
+        team_ids = frozenset(self.teams(match_id))
+        query = validate_query(raw_query, team_ids)
+        if any(step.player_id is not None for step in query.steps):
+            players = self.players(match_id)
+            query = validate_query(raw_query, team_ids, available_players=frozenset(players))
+            acting_team = query.team_id
+            for index, step in enumerate(query.steps):
+                if step.player_id is None:
+                    continue
+                player_team = players[step.player_id].team_id
+                if acting_team is not None and acting_team != player_team:
+                    raise QueryValidationError(
+                        f"steps[{index}].player_id", "players and the selected team must belong to the same side",
+                    )
+                acting_team = player_team
         response = self._index(match).search(query)
         periods = Counter(result.period for result in response.results)
         summary = WorkspaceSummary(

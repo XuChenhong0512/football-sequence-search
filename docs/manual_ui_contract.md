@@ -26,7 +26,7 @@ descending. The selector defaults to the latest available match. Every search
 has exactly one selected match; the dataset's match inventory does not mean that
 all of those matches are searched together.
 
-`match_id` is a workspace scope argument, separate from the unchanged
+`match_id` is a workspace scope argument, separate from the
 `PatternQuery` schema. `SearchWorkspace.search(match_id, raw_query)` validates
 the match ID, then passes the query through the shared validator using only the
 selected match's two team IDs. Unknown/nonpositive IDs, noninteger IDs including
@@ -47,13 +47,15 @@ a question search, **Adjust filters** lets you revise the interpreted conditions
 **Apply filters** validates and searches locally.
 
 The query controls support an ordered sequence of one to five steps. Each
-step has an action, zone, and point.
+step has an action, zone, and point, with optional player and shot outcome filters.
 
 - **Action** can be Pass, Carry, Shot, or Pass or carry. Pass includes incomplete
   passes.
 - **Zone** can be Any location, Left channel, Center channel, or Right channel.
 - **Point** selects the Start or End of the action when a zone is selected.
   Any location normalizes both `zone` and `point` to `null`.
+- **Player** selects the actor from this match's event records.
+- **Shot outcome** selects a recorded result, such as Goal or Saved, for a Shot step.
 
 Zones use the executing team's attacking coordinate view: left is
 `0 ≤ y < 32`, center is `32 ≤ y < 48`, and right is `48 ≤ y ≤ 80`.

@@ -6,14 +6,20 @@ import httpx
 import pytest
 
 from football_sequence_search.ai_parser import InterpretationError, interpret_question
+from football_sequence_search.domain import MatchPlayer
 from football_sequence_search.model_client import (
     DEFAULT_MODEL, DEFAULT_OPENROUTER_MODEL, MockModelClient, OpenAIModelClient,
     OpenRouterModelClient, configured_client, offline_examples,
 )
+from football_sequence_search.query import SHOT_OUTCOMES
 
 
 TEAMS = {779: "Argentina", 771: "France"}
 SHOT = {"action": "shot", "zone": None, "point": None}
+PORTUGAL_SPAIN = {780: "Portugal", 772: "Spain"}
+RONALDO = MatchPlayer(5207, "Cristiano Ronaldo dos Santos Aveiro", 780)
+RAMOS = MatchPlayer(5201, "Sergio Ramos García", 772)
+RONALDO_QUESTION = "Show me all of Cristiano Ronaldo’s goals in this match"
 
 
 def ready(**overrides):
@@ -216,7 +222,7 @@ def test_openrouter_request_schema_and_chinese_query_on_mock_transport():
         assert len(step_schemas) == 2
         for step_schema in step_schemas:
             assert step_schema["type"] == "object" and step_schema["additionalProperties"] is False
-            assert set(step_schema["required"]) == {"action", "zone", "point"}
+        assert set(step_schema["required"]) == {"action", "zone", "point", "player_id", "shot_outcome"}
         fields = {step["properties"]["zone"]["type"]: step["properties"] for step in step_schemas}
         assert set(fields) == {"null", "string"}
         assert fields["null"]["zone"] == fields["null"]["point"] == {"type": "null"}
@@ -225,6 +231,9 @@ def test_openrouter_request_schema_and_chinese_query_on_mock_transport():
         }
         assert fields["string"]["point"] == {"type": "string", "enum": ["start", "end"]}
         assert fields["null"]["action"] == fields["string"]["action"]
+        for step_fields in fields.values():
+            assert step_fields["player_id"] == {"type": ["integer", "null"]}
+            assert step_fields["shot_outcome"] == {"type": ["string", "null"], "enum": [*SHOT_OUTCOMES, None]}
 
         instructions, input_message = body["messages"]
         assert instructions["role"] == "system" and input_message["role"] == "user"
@@ -241,6 +250,68 @@ def test_openrouter_request_schema_and_chinese_query_on_mock_transport():
     assert result.query.to_dict() == {
         "team_id": 771, "steps": steps, "max_duration_ms": 8000, "same_official_possession": True,
     }
+
+
+@pytest.mark.parametrize("model_team", [None, "Portugal"])
+def test_openrouter_resolves_ronaldo_goals_using_the_selected_match_players(model_team):
+    step = dict(SHOT, player_id=RONALDO.player_id, shot_outcome="Goal")
+    proposal = ready(team=model_team, steps=[step])
+
+    def handler(request):
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        assert set(context) == {"question", "teams", "players"}
+        assert context["question"] == RONALDO_QUESTION
+        assert context["players"] == [
+            {"player_id": player.player_id, "name": player.name} for player in (RONALDO, RAMOS)
+        ]
+        return httpx.Response(200, json=_chat_body(proposal))
+
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(handler))
+    players = {player.player_id: player for player in (RONALDO, RAMOS)}
+    result = interpret_question(RONALDO_QUESTION, PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "ready"
+    assert result.query.to_dict() == {
+        "team_id": 780, "steps": [step], "max_duration_ms": None, "same_official_possession": True,
+    }
+
+
+@pytest.mark.parametrize(("player_id", "outcome", "team", "message"), [
+    (None, "Goal", None, "player"),
+    (5201, "Goal", None, "player"),
+    (123, "Goal", None, "player"),
+    (5207, None, None, "outcome"),
+    (5207, "Goal", "Spain", "Choose Portugal or Spain"),
+])
+def test_ronaldo_query_rejects_dropped_or_conflicting_constraints(player_id, outcome, team, message):
+    proposal = ready(team=team, steps=[dict(SHOT, player_id=player_id, shot_outcome=outcome)])
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(lambda _: httpx.Response(200, json=_chat_body(proposal))))
+    players = {player.player_id: player for player in (RONALDO, RAMOS)}
+    result = interpret_question(RONALDO_QUESTION, PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "clarify" and result.query is None and message in result.message
+
+
+def test_short_player_name_matching_multiple_players_asks_for_clarification():
+    other_ronaldo = MatchPlayer(123, "Ronaldo Silva", 780)
+    proposal = ready(team=None, steps=[dict(SHOT, player_id=RONALDO.player_id, shot_outcome="Goal")])
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(lambda _: httpx.Response(200, json=_chat_body(proposal))))
+    players = {player.player_id: player for player in (RONALDO, other_ronaldo)}
+    result = interpret_question("Show me Ronaldo's goals.", PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "clarify" and result.query is None
+
+
+@pytest.mark.parametrize("question", ["Show long shots by Portugal.", "Show shots on goal by Portugal."])
+def test_ordinary_shot_wording_does_not_add_player_or_goal_filters(question):
+    long = MatchPlayer(9876, "Shane Long", 772)
+    synthetic = MatchPlayer(9877, "Portugal player 1", 780)
+    proposal = ready(team="Portugal")
+    client = OpenRouterModelClient("offline-openrouter", DEFAULT_OPENROUTER_MODEL,
+                                   transport=httpx.MockTransport(lambda _: httpx.Response(200, json=_chat_body(proposal))))
+    players = {player.player_id: player for player in (long, synthetic)}
+    result = interpret_question(question, PORTUGAL_SPAIN, client, players=players)
+    assert result.status == "ready" and result.query.to_dict()["steps"] == [SHOT]
 
 
 @pytest.mark.parametrize("proposed_team", ["Spain", "ESP", "西班牙"])

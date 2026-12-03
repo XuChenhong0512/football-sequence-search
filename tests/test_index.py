@@ -185,6 +185,37 @@ def test_candidate_cooccurrence_cannot_replace_exact_verification(rows, query):
     assert not _assert_equal(dataset, query, index).results
 
 
+def test_player_and_outcome_require_the_same_shot_and_preserve_individual_goals():
+    def shot(index, player, outcome, *, team=779):
+        return replace(
+            _event(index, "Shot", team=team), player_id=player, player_name=str(player),
+            outcome_id={"Goal": 97, "Saved": 100, None: None}[outcome], outcome_name=outcome,
+        )
+
+    group = OfficialPossession.from_events((
+        replace(_event(1), player_id=88, player_name="88"),
+        shot(2, 42, "Saved"),   # Right shooter and wrong outcome.
+        shot(3, 88, "Goal"),    # Right outcome and wrong shooter.
+        shot(4, 42, "Goal"),
+        shot(5, 42, "Goal"),
+        shot(6, 42, "Goal", team=771),
+        shot(7, 42, None),
+    ))
+    dataset = _dataset(group)
+    shot_step = QueryStep("shot", None, None, player_id=42, shot_outcome="Goal")
+    for steps, expected in [
+        ((QueryStep("shot", None, None, player_id=42),), [(2,), (4,), (5,), (7,)]),
+        ((QueryStep("shot", None, None, shot_outcome="Goal"),), [(3,), (4,), (5,)]),
+        ((shot_step,), [(4,), (5,)]),
+        ((QueryStep("pass", None, None, player_id=88), shot_step), [(1, 4)]),
+    ]:
+        query = PatternQuery(779, steps, None, True)
+        hits = _assert_equal(dataset, query).results
+        assert [hit.matched_indices for hit in hits] == expected
+        assert [(hit.key, hit.matched_indices) for hit in hits] == _reference_keys(dataset, query)
+        assert all(hit.matched_steps[-1].to_dict()["condition"] == steps[-1].to_dict() for hit in hits)
+
+
 def test_index_excludes_period_five_and_rejects_unknown_teams():
     excluded = OfficialPossession.from_events((replace(_event(1, "Shot"), period=5),))
     dataset = _dataset(excluded)

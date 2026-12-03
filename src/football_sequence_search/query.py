@@ -14,6 +14,9 @@ from football_sequence_search.zones import ZONE_NAMES, point_in_zone
 
 ACTION_NAMES = ("pass", "carry", "shot", "pass_or_carry")
 POINT_NAMES = ("start", "end")
+SHOT_OUTCOMES = (
+    "Goal", "Saved", "Blocked", "Off T", "Wayward", "Post", "Saved Off Target", "Saved to Post",
+)
 EVENT_TYPES = {
     "pass": frozenset({"Pass"}),
     "carry": frozenset({"Carry"}),
@@ -22,6 +25,7 @@ EVENT_TYPES = {
 }
 QUERY_FIELDS = ("team_id", "steps", "max_duration_ms", "same_official_possession")
 STEP_FIELDS = ("action", "zone", "point")
+OPTIONAL_STEP_FIELDS = ("player_id", "shot_outcome")
 UNSUPPORTED_FIELDS = {
     "successful": "completed-pass filtering is not defined; pass means any Pass event",
     "successful_pass": "completed-pass filtering is not defined; pass means any Pass event",
@@ -48,6 +52,8 @@ class QueryStep:
     action: str
     zone: str | None
     point: str | None
+    player_id: int | None = None
+    shot_outcome: str | None = None
 
     def __post_init__(self) -> None:
         if self.action not in ACTION_NAMES:
@@ -62,15 +68,34 @@ class QueryStep:
                 raise QueryValidationError("zone", f"must be one of {', '.join(ZONE_NAMES)}")
             if self.point not in POINT_NAMES:
                 raise QueryValidationError("point", "must be start or end when zone is set")
+        if self.player_id is not None and (type(self.player_id) is not int or self.player_id <= 0):
+            raise QueryValidationError("player_id", "must be a positive integer or null")
+        if self.shot_outcome is not None:
+            if self.action != "shot":
+                raise QueryValidationError("shot_outcome", "can only be set when the action is shot")
+            if self.shot_outcome not in SHOT_OUTCOMES:
+                raise QueryValidationError("shot_outcome", f"must be one of {', '.join(SHOT_OUTCOMES)}")
 
     def matches_event(self, event: Event) -> bool:
-        """Match the action and optional spatial predicate, regardless of outcome."""
+        """Match all predicates against the same source event."""
         if event.type_name not in EVENT_TYPES[self.action]:
+            return False
+        if self.player_id is not None and event.player_id != self.player_id:
+            return False
+        if self.shot_outcome is not None and event.outcome_name != self.shot_outcome:
             return False
         if self.zone is None:
             return True
         location = event.start_location if self.point == "start" else event.end_location
         return point_in_zone(location, self.zone)
+
+    def to_dict(self) -> dict[str, object]:
+        step: dict[str, object] = {"action": self.action, "zone": self.zone, "point": self.point}
+        if self.player_id is not None:
+            step["player_id"] = self.player_id
+        if self.shot_outcome is not None:
+            step["shot_outcome"] = self.shot_outcome
+        return step
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,20 +129,19 @@ class PatternQuery:
     def to_dict(self) -> dict[str, object]:
         return {
             "team_id": self.team_id,
-            "steps": [
-                {"action": step.action, "zone": step.zone, "point": step.point}
-                for step in self.steps
-            ],
+            "steps": [step.to_dict() for step in self.steps],
             "max_duration_ms": self.max_duration_ms,
             "same_official_possession": self.same_official_possession,
         }
 
 
-def _check_fields(row: dict[object, object], required: tuple[str, ...], prefix: str) -> None:
+def _check_fields(
+    row: dict[object, object], required: tuple[str, ...], prefix: str, *, optional: tuple[str, ...] = (),
+) -> None:
     for key in row:
         if not isinstance(key, str):
             raise QueryValidationError(prefix or "query", "field names must be text")
-        if key not in required:
+        if key not in required and key not in optional:
             field = f"{prefix}.{key}" if prefix else key
             raise QueryValidationError(field, UNSUPPORTED_FIELDS.get(key, "unsupported field"))
     for key in required:
@@ -129,12 +153,15 @@ def _check_fields(row: dict[object, object], required: tuple[str, ...], prefix: 
 class QueryValidator:
     """Convert untrusted query dictionaries into immutable, checked objects."""
 
-    def __init__(self, available_teams: set[int] | frozenset[int]) -> None:
+    def __init__(
+        self, available_teams: set[int] | frozenset[int], *, available_players: frozenset[int] | None = None,
+    ) -> None:
         if not isinstance(available_teams, (set, frozenset)) or any(
             type(team_id) is not int or team_id <= 0 for team_id in available_teams
         ):
             raise QueryValidationError("available_teams", "must be a set of positive team IDs")
         self.available_teams = frozenset(available_teams)
+        self.available_players = available_players
 
     def validate(self, raw: dict) -> PatternQuery:
         if not isinstance(raw, dict):
@@ -156,11 +183,16 @@ class QueryValidator:
             prefix = f"steps[{index}]"
             if not isinstance(row, dict):
                 raise QueryValidationError(prefix, "must be a JSON object")
-            _check_fields(row, STEP_FIELDS, prefix)
+            _check_fields(row, STEP_FIELDS, prefix, optional=OPTIONAL_STEP_FIELDS)
             try:
-                steps.append(QueryStep(row["action"], row["zone"], row["point"]))
+                step = QueryStep(row["action"], row["zone"], row["point"],
+                                 player_id=row.get("player_id"), shot_outcome=row.get("shot_outcome"))
             except QueryValidationError as exc:
                 raise QueryValidationError(f"{prefix}.{exc.field}", exc.message) from exc
+            if (step.player_id is not None and self.available_players is not None
+                    and step.player_id not in self.available_players):
+                raise QueryValidationError(f"{prefix}.player_id", "player is not in the selected match")
+            steps.append(step)
 
         return PatternQuery(
             team_id=team_id,
@@ -170,9 +202,11 @@ class QueryValidator:
         )
 
 
-def validate_query(raw: dict, available_teams: set[int] | frozenset[int]) -> PatternQuery:
+def validate_query(
+    raw: dict, available_teams: set[int] | frozenset[int], *, available_players: frozenset[int] | None = None,
+) -> PatternQuery:
     """Shared entry point for manual forms, CLI JSON, and proposed model conditions."""
-    return QueryValidator(available_teams).validate(raw)
+    return QueryValidator(available_teams, available_players=available_players).validate(raw)
 
 
 def load_available_teams(database: Path) -> frozenset[int]:
