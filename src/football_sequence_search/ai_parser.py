@@ -8,9 +8,10 @@ from decimal import Decimal
 import json
 import re
 from typing import Literal, Protocol
-from unicodedata import combining, normalize
+from unicodedata import normalize
 
 from football_sequence_search.domain import MatchPlayer
+from football_sequence_search.player_names import inferred_aliases, name_tokens, recorded_aliases
 from football_sequence_search.query import PatternQuery, QueryStep, QueryValidationError, validate_query
 
 
@@ -42,7 +43,6 @@ UNSUPPORTED = {
     "filter": "The available filters are acting team, ordered actions, acting player, shot outcome, channel and time limit.",
 }
 _RESPONSE_FIELDS = {"status", "team", "steps", "max_duration_ms", "reason"}
-_NAME_PARTICLES = frozenset("af al da das de del della den der di do dos du el la le van von".split())
 _OUTCOME_WORDING = {
     "Goal": re.compile(
         r"\b(?:goals|scored)\b|(?:\b(?:show|find|list)(?: me)? (?:a |the )?|['’]s )goal\b"
@@ -125,34 +125,25 @@ def _resolve_team(
     return matches.pop()
 
 
-def _name_tokens(value: str) -> tuple[str, ...]:
-    text = "".join(char for char in normalize("NFKD", value.casefold()) if not combining(char))
-    return tuple(re.findall(r"[^\W_]+", text))
-
-
 def _mentioned_players(
     question: str, players: dict[int, MatchPlayer], team_names: tuple[str, ...],
 ) -> tuple[frozenset[int], ...]:
-    """Resolve longest name fragments per mention, keeping shared names ambiguous."""
+    """Resolve the longest mention and give recorded names priority over derived forms."""
     team_terms = {
-        _name_tokens(term) for index, name in enumerate(team_names)
+        name_tokens(term) for index, name in enumerate(team_names)
         for term in (name, *team_aliases(name, is_home=index == 0))
     }
-    aliases: dict[tuple[str, ...], set[int]] = defaultdict(set)
-    single_names = set()
+    recorded: dict[tuple[str, ...], set[int]] = defaultdict(set)
+    inferred: dict[tuple[str, ...], set[int]] = defaultdict(set)
     for player in players.values():
-        terms = _name_tokens(player.name)
-        if len(terms) == 1:
-            single_names.add(terms)
-        for start in range(len(terms)):
-            for end in range(start + 1, len(terms) + 1):
-                fragment = terms[start:end]
-                if fragment not in team_terms and (
-                    len(fragment) > 1 or (len(fragment[0]) >= 3 and fragment[0] not in _NAME_PARTICLES)
-                ):
-                    aliases[fragment].add(player.player_id)
+        for name in (player.name, *recorded_aliases(player.player_id)):
+            if (parts := name_tokens(name)) and parts not in team_terms:
+                recorded[parts].add(player.player_id)
+        for parts in inferred_aliases(name_tokens(player.name)) - team_terms:
+            inferred[parts].add(player.player_id)
+    aliases = inferred | recorded
 
-    words = _name_tokens(question)
+    words = name_tokens(question)
     remaining = 0
     mentions = []
     max_length = max(map(len, aliases), default=0)
@@ -163,7 +154,7 @@ def _mentioned_players(
             fragment = words[start:start + size]
             end = start + size
             # An unmarked token like "Long" may be an ordinary modifier.
-            if size == 1 and fragment not in single_names and not (
+            if size == 1 and fragment not in recorded and not (
                 (start > 0 and words[start - 1] in {"by", "from"}) or (end < len(words) and words[end] == "s")
             ):
                 continue

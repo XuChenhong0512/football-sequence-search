@@ -58,6 +58,10 @@ startup and loads one match's events when its players or search results are requ
 
 Select **Portugal vs Spain · 15 Jun 2018**, then ask “Show me all of Cristiano Ronaldo’s goals in this match”. The resulting **Shot** step filters on Ronaldo as the actor and **Goal** as the recorded outcome, returning his three goals. The same filters are available in **Manual**.
 
+Player queries also recognize the names recorded in StatsBomb's lineups. For the same match, “Show me all of Diego Costa’s goals in this match” matches Diego da Silva Costa's two goals. The parser checks names against the selected match and asks for a fuller name when a fragment, such as “Costa,” matches multiple players. Name matching supports accents and the omission of middle names.
+
+After changing the match catalog, run `uv run python -m scripts.build_player_aliases` to refresh the packaged names from the pinned lineups. Searches use the packaged names locally.
+
 For Argentina vs France on 18 December 2022, the first example asks for an Argentina pass or carry starting on the right followed by a shot within 15 seconds. It returns **10 matching sequences**. Setting the limit to **0 seconds** and applying the filters returns zero. See the [verified examples](reports/natural_language_validation.md).
 
 ### Enable live questions when you have an API key
@@ -72,7 +76,7 @@ Restart Streamlit from the repository root.
 uv run --env-file .env streamlit run app.py --server.address 127.0.0.1
 ~~~
 
-In live mode, clicking **Search** sends the question, the selected teams and their aliases, the selected match's player names and IDs, and the query format to the selected provider. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses.
+In live mode, clicking **Search** sends the question, the selected teams and their aliases, the selected match's player names, IDs and recorded aliases, and the query format to the selected provider. Validation, match retrieval, filter adjustments, and replay run locally. Git ignores `.env`. Tests simulate the providers' HTTP responses.
 
 ## Reproduce the development dataset
 

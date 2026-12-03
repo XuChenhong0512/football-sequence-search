@@ -11,6 +11,7 @@ from football_sequence_search.ai_parser import (
     CLARIFICATIONS, UNSUPPORTED, InterpretationError, ModelClient, team_aliases,
 )
 from football_sequence_search.domain import MatchPlayer
+from football_sequence_search.player_names import recorded_aliases
 from football_sequence_search.query import ACTION_NAMES, POINT_NAMES, SHOT_OUTCOMES
 from football_sequence_search.zones import ZONE_NAMES
 
@@ -22,8 +23,9 @@ Use the supplied team names and aliases. Copy the acting team's name or alias. U
 unspecified or either team. If a named team is unknown or the actor is ambiguous, request clarification.
 Return one to five ordered steps for one executing team within one official event group. Pass includes
 incomplete passes. For each step, copy the player_id of an explicitly named acting player from the
-supplied players, or use null. A short name may match part of the supplied full name. If the player's
-name is ambiguous or absent from the list, clarify player. A shot's acting player is its shooter.
+supplied players, or use null. Match the supplied full name or recorded aliases. A short name can omit
+middle names from the full name. If the name is ambiguous or absent, clarify player.
+A shot's acting player is its shooter.
 A pass to someone names a receiver and cannot filter the acting player. A player's goals mean one shot step with that
 player and shot_outcome "Goal". Other supported outcomes use their exact schema value (off target is
 "Off T"). Use null for unspecified outcomes, including on all non-shot actions. A zone applies to the
@@ -126,7 +128,13 @@ def _question_input(question: str, team_names: tuple[str, ...], players: tuple[M
         "question": question,
     }
     if players:
-        context["players"] = [{"player_id": player.player_id, "name": player.name} for player in players]
+        roster = []
+        for player in players:
+            row = {"player_id": player.player_id, "name": player.name}
+            if aliases := recorded_aliases(player.player_id):
+                row["aliases"] = list(aliases)
+            roster.append(row)
+        context["players"] = roster
     return json.dumps(context, ensure_ascii=False)
 
 
