@@ -23,6 +23,7 @@ from football_sequence_search.workspace import SearchWorkspace, WorkspaceSearch
 
 
 ROOT = Path(__file__).resolve().parent
+ALL_CATALOG_TEAMS = 0  # Match team IDs are positive.
 ACTION_LABELS = {"pass": "Pass", "carry": "Carry", "shot": "Shot", "pass_or_carry": "Pass or carry"}
 ZONE_LABELS = {None: "Any location", "left_channel": "Left channel", "center_channel": "Center channel", "right_channel": "Right channel"}
 PERIOD_NAMES = {1: "First half", 2: "Second half", 3: "Extra time, first half", 4: "Extra time, second half"}
@@ -89,7 +90,7 @@ def _catalog_match_ids(workspace: CatalogWorkspace) -> list[int]:
         with competition_column:
             competition = st.selectbox(
                 "Competition", competitions, key="catalog_competition", on_change=_reset_catalog_scope,
-                args=("catalog_year", "catalog_team_id", "match_id"),
+                args=("catalog_year", "match_id"),
             )
         competition_matches = tuple(
             match for match in workspace.matches if workspace.season(match.match_id).competition == competition
@@ -99,15 +100,16 @@ def _catalog_match_ids(workspace: CatalogWorkspace) -> list[int]:
             st.session_state["catalog_year"] = years[0]
         with year_column:
             year = st.selectbox("Year", years, key="catalog_year", on_change=_reset_catalog_scope,
-                                args=("catalog_team_id", "match_id"))
+                                args=("match_id",))
         season_matches = tuple(match for match in competition_matches if workspace.season(match.match_id).year == year)
         teams = {
             team_id: team_name for match in season_matches
             for team_id, team_name in ((match.home_team_id, match.home_team_name), (match.away_team_id, match.away_team_name))
         }
-        team_ids = [None, *sorted(teams, key=teams.get)]
+        team_ids = [ALL_CATALOG_TEAMS, *sorted(teams, key=teams.get)]
         if st.session_state.get("catalog_team_id") not in team_ids:
-            st.session_state["catalog_team_id"] = None
+            # An explicit selection also replaces the old label in the browser.
+            st.session_state["catalog_team_id"] = ALL_CATALOG_TEAMS
         with team_column:
             team = st.selectbox("Team", team_ids, key="catalog_team_id", on_change=_reset_query_scope,
                                 format_func=lambda team_id: teams.get(team_id, "All teams"))
@@ -117,7 +119,7 @@ def _catalog_match_ids(workspace: CatalogWorkspace) -> list[int]:
         st.caption(f"{coverage} · {len(season_matches)} available {noun}")
     return [
         match.match_id for match in season_matches
-        if team is None or team in (match.home_team_id, match.away_team_id)
+        if team == ALL_CATALOG_TEAMS or team in (match.home_team_id, match.away_team_id)
     ]
 
 
