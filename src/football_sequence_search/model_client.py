@@ -24,11 +24,13 @@ unspecified or either team. If a named team is unknown or the actor is ambiguous
 Return one to five ordered steps for one executing team within one official event group. Pass includes
 incomplete passes. For each step, copy the player_id of an explicitly named acting player from the
 supplied players, or use null. Match the supplied full name or recorded aliases. A short name can omit
-middle names from the full name. Each player_selections entry already resolves its reference to the
-chosen player_id. Use that ID for actions by that player. Clarify unresolved or missing names.
+middle names from the full name. Each player_selections entry resolves a reference to the chosen
+player_id. The resolved reference already uses that player's full name in the question. Use the chosen
+ID for actions by that player. Clarify unresolved or missing names.
 A shot's acting player is its shooter.
 A pass to someone names a receiver and cannot filter the acting player. A player's goals mean one shot step with that
-player and shot_outcome "Goal". Other supported outcomes use their exact schema value (off target is
+player and shot_outcome "Goal". Propose a search for the selected player regardless of how many goals
+they scored. Other supported outcomes use their exact schema value (off target is
 "Off T"). Use null for unspecified outcomes, including on all non-shot actions. A zone applies to the
 start or end of that particular action from the acting team's
 attacking view. An action without a spatial restriction has both zone and point null. For spatial

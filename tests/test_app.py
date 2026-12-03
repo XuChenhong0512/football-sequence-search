@@ -790,7 +790,9 @@ def test_surname_choice_searches_original_question_for_only_selected_player(
     assert calls == []
     next(button for button in app.button if button.label == label).click().run()
     assert not app.exception and not app.error
-    assert calls == [(_AMBIGUOUS_QUESTION, (("silva", player_id),))]
+    player_name = label.split(" · ", 1)[0]
+    resolved_question = f"Show me all of {player_name}’s goals in this match"
+    assert calls == [(resolved_question, (("silva", player_id),))]
     assert app.text_area(key="nl_question").value == _AMBIGUOUS_QUESTION
     assert not (_PLAYER_CHOICE_LABELS & {button.label for button in app.button})
 
