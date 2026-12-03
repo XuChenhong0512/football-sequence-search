@@ -40,6 +40,11 @@ posting is meaningful. The public mappings are read-only and membership sets
 are frozen. Rebuild the index when loading a different dataset; there is no
 cross-dataset global cache or persisted index in this version.
 
+A single `shot` step can return several recorded shots from one candidate unit.
+`SearchResult.key` retains the unit key above. `SearchResult.result_key` appends
+the first matched event index so
+each returned shot has a distinct result identity.
+
 ## Candidate selection and exact verification
 
 For each query step, retrieve its posting. `pass_or_carry` takes the union of
@@ -48,11 +53,14 @@ the optional team posting, beginning with the smallest set. This can rule out
 units missing a required predicate, but says nothing about action order,
 repeated-event counts, durations, or continuous control.
 
-Every candidate is therefore checked by the existing `match_group`, using
-the unfiltered original group. Successful chains go through the same
-`make_result` formatter and sorting rule as the scan. An index cannot invent
-a match; a missing posting could lose a match, which is why tests explicitly
-inject that fault and compare complete evidence against the scan/reference.
+Every candidate is therefore checked by `match_group_results`, using the
+unfiltered original group. A single `shot` step enumerates every matching
+recorded shot, including same-team rebounds in one official group. Other
+queries delegate to `match_group` for one canonical chain per unit. The same
+team, zone, period, and duration rules apply as in the scan. Successful chains
+go through the same `make_result` formatter and sorting rule as the scan.
+A missing posting could lose a match. Tests inject that fault and compare
+complete evidence against the scan and reference.
 
 Construction performs a constant number of set insertions per event and
 retains O(U + P) keys/memberships in addition to references to the loaded

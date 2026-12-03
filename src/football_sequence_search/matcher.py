@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from football_sequence_search.domain import Event, OfficialPossession
 from football_sequence_search.query import PatternQuery
 
@@ -61,3 +63,21 @@ def match_group(
             if _preferred(chain, states[step_index]):
                 states[step_index] = chain
     return None
+
+
+def match_group_results(
+    group: OfficialPossession, query: PatternQuery, target_team_id: int
+) -> Iterator[tuple[Event, ...]]:
+    """Yield individual shots for shot-only queries or the canonical chain."""
+    if not query.is_single_shot:
+        if chain := match_group(group, query, target_team_id):
+            yield chain
+        return
+
+    if not 1 <= group.period <= 4 or query.team_id not in (None, target_team_id):
+        return
+    step = query.steps[0]
+    for event in group.events:
+        # A single event has a zero span and meets every valid duration limit.
+        if event.team_id == target_team_id and step.matches_event(event):
+            yield (event,)

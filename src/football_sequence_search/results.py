@@ -64,7 +64,13 @@ class SearchResult:
 
     @property
     def key(self) -> tuple[int, int, int, int]:
+        """Identify the official group and actual team."""
         return self.match.match_id, self.period, self.possession, self.target_team_id
+
+    @property
+    def result_key(self) -> tuple[int, int, int, int, int]:
+        """Distinguish matches to different source events in the same group."""
+        return (*self.key, self.matched_steps[0].event.index)
 
     @property
     def matched_indices(self) -> tuple[int, ...]:
@@ -119,8 +125,10 @@ def make_result(
     for first, last in zip(chain, chain[1:]):
         between = tuple(event.index for event in group.events if first.index < event.index < last.index)
         gaps.append((between[0], between[-1]) if between else None)
+    span = chain if len(chain) == 1 else tuple(
+        event for event in group.events if chain[0].index <= event.index <= chain[-1].index
+    )
     return SearchResult(
         version, match, group.period, group.possession, target_team_id, tuple(steps),
-        tuple(event for event in group.events if chain[0].index <= event.index <= chain[-1].index),
-        tuple(gaps),
+        span, tuple(gaps),
     )

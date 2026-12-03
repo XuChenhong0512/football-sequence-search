@@ -97,12 +97,18 @@ The example means Argentina starts a Pass or Carry in the right band, then
 shoots within 15 seconds in the same official group. On the pinned eight-match
 sample it returns 56 results, including Poland–Argentina indices 356 and 357,
 956 ms apart. These are ordered actions under an official label; intervening
-opponent events are allowed and shown. Each official group/target team returns
-at most one canonical chain, not every possible combination. See the
+opponent events are allowed and shown. For this pattern, each official
+group and target team returns at most one canonical chain. See the
 [validation report](reports/retrieval_validation.md) for the real evidence and
-tests. The source has events, not video clips or continuous player trajectories.
+tests. The source provides recorded match events.
 The CLI searches the supplied database. The workspace restricts each search
 to one selected match, so its result count can differ.
+
+A query containing exactly one **Shot** step lists each matching recorded shot
+in periods 1–4, including separate rebounds by the same team in the same
+official group. Team and start/end zone filters still apply. Every other query
+keeps the canonical-chain rule. The verified raw-data baseline for Argentina in
+regulation and extra time of the 2022 final is **20 shots, including 3 goals**.
 
 ## Indexed search and measured performance
 
@@ -157,16 +163,16 @@ After building the database, run `uv run streamlit run app.py`. Open **Search op
 2. Select a team or **Either team**, and define 1–5 ordered steps. Actions are **Pass**, **Carry**, **Shot**, and **Pass or carry**. **Either team** searches each team's sequences separately.
 3. For each step, choose **Any location** or a left, center, or right channel and whether to test the action's **Start** or **End**. The point selector has no effect for Any location. The matching help explains the executing-team perspective and that Pass includes incomplete passes.
 4. Set an optional nonnegative time limit in seconds. Zero is a real zero-second limit; unchecking **Limit sequence duration** removes the extra time bound. The limit measures the first-to-last matched event start times, not playback duration. The initial draft is Pass → Carry → Shot within 15 seconds.
-5. Click **Search sequences** to see the result count, selectable results table, and the first result's replay. Each row shows **Sequence**, **Match time**, **Players**, **Shot outcome**, **Team**, and **Actions**. **Search summary** retains the query's period counts and search coverage.
+5. Click **Search sequences** to see the result count, selectable results table, and the first result's replay. Each row shows **Sequence**, **Match time**, **Players**, **Shot outcome**, **Team**, and **Actions**. For a single Shot step, the heading counts **matching shots** and the first column is **Shot**. **Search summary** retains the query's period counts and search coverage.
 6. Select a result row and open **Evidence and exports** to review matched-step reasons, UUIDs and indices, locations, outcomes, and every source event between matched steps. Row selection updates the replay and details locally without another model request. Enable **Show static pitch diagram** to view and download a PNG. You can also download the replay as standalone HTML or download its evidence JSON.
 
 **Match time** adds the nominal period start to the recorded elapsed time and includes the period label. **Players** lists the matched actors once each, in first-appearance order. **Shot outcome** lists the outcomes of matched shots in order. **No shot** denotes a sequence without a matched shot. **Not recorded** indicates a missing source outcome for a matched shot.
 
-The shared validator and indexed verifier are reused through a match-scoped workspace service. It keeps complete official groups intact and lazily reuses an index for each searched match. One canonical chain is returned per official group and target team; this does not establish uninterrupted possession.
+The match-scoped workspace service shares the validator and indexed verifier across input modes. It keeps complete official groups and lazily reuses an index for each searched match. A single Shot step returns each matching recorded shot. Other queries return one canonical chain per official group and target team. Both rules apply to manual input and validated natural-language conditions.
 
 Typing a new question keeps the prior search visible until you press **Search**. Changing the selected match or input mode clears prior results. A new submission or applying revised filters replaces them. Database replacement or a changed file identity also invalidates the loaded snapshot and active result. A search with zero matches shows that outcome.
 
-Each new submitted query selects its first result. A source-code reload for the same database restores the selected sequence by its stable result key when that result still exists.
+Each new submitted query selects its first result. A source-code reload for the same database restores the selected result by its stable result key, including its first event index, when that result still exists. Single-shot export filenames also include the event index to distinguish rebounds in the same official group.
 
 Replay controls include play/pause, restart, previous/next event, timeline selection, progress dragging, and 0.5×/1×/2× speed. The player uses the same pitch and timeline styling in standalone HTML exports; compact layouts stack them vertically.
 

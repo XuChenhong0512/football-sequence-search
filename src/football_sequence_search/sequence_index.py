@@ -6,7 +6,7 @@ from collections import defaultdict
 from types import MappingProxyType
 
 from football_sequence_search.domain import OfficialPossession
-from football_sequence_search.matcher import match_group
+from football_sequence_search.matcher import match_group_results
 from football_sequence_search.query import PatternQuery, QueryStep, validate_query
 from football_sequence_search.repository import SearchDataset
 from football_sequence_search.results import make_result
@@ -100,8 +100,7 @@ class SequenceIndex:
         for key in sorted(candidates):
             group = self.units[key]
             team_id = key[-1]
-            chain = match_group(group, query, team_id)
-            if chain is not None:
+            for chain in match_group_results(group, query, team_id):
                 results.append(make_result(
                     self.dataset.version, self._match_map[group.match_id], group,
                     query, team_id, chain,

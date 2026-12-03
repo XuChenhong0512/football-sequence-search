@@ -13,7 +13,9 @@ from uuid import NAMESPACE_URL, uuid5
 
 import httpx
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
+from streamlit.delta_generator import DeltaGenerator
 
 from football_sequence_search.ai_parser import InterpretationError
 from football_sequence_search import model_client
@@ -64,6 +66,8 @@ def app_database(tmp_path):
             "away_team": {"away_team_id": away, "away_team_name": TEAMS[away]},
         }
 
+    rebound = _event(9002, 4, "Shot", 789, possession=3)
+    rebound["shot"]["outcome"] = {"id": 97, "name": "Goal"}
     events = {
         9001: [
             _event(9001, 1, "Pass", 779),
@@ -79,6 +83,7 @@ def app_database(tmp_path):
             _event(9002, 1, "Shot", 779),
             _event(9002, 2, "Carry", 789, possession=3),
             _event(9002, 3, "Shot", 789, possession=3),
+            rebound,
         ],
     }
     payloads = {
@@ -198,7 +203,7 @@ def test_submitted_query_is_match_scoped_and_keeps_opponent_evidence(manual_app)
     assert len(_downloads(app)) >= 2
     _assert_applied_filters(app, 2, "Argentina · Pass → Carry → Shot · Any location · Within 15 s between event starts")
     assert not any(element.key == "selected_result" for element in app.selectbox)
-    assert app.session_state["selected_result"] == search.response.results[0].key
+    assert app.session_state["selected_result"] == search.response.results[0].result_key
     assert _result_rows(app) == [
         {"Sequence": 1, "Match time": "00:01 · First half",
          "Players": "Argentina player 1, Argentina player 3, Argentina player 4",
@@ -239,7 +244,9 @@ def test_changing_match_clears_results_and_limits_teams_to_selected_match(manual
     app.selectbox(key="action_0").set_value("shot")
     search = _submit(app)
     assert search.match.match_id == 9002
-    assert [(result.match.match_id, result.target_team_id, result.matched_indices) for result in search.response.results] == [(9002, 789, (3,))]
+    assert [(result.match.match_id, result.target_team_id, result.matched_indices) for result in search.response.results] == [
+        (9002, 789, (3,)), (9002, 789, (4,)),
+    ]
 
 
 def test_changing_selected_result_updates_evidence(manual_app):
@@ -248,13 +255,85 @@ def test_changing_selected_result_updates_evidence(manual_app):
     first, second = search.response.results
     assert _displayed_evidence(app)["matched_indices"] == list(first.matched_indices)
     _select_result_row(app, 1)
-    assert app.session_state["selected_result"] == second.key
+    assert app.session_state["selected_result"] == second.result_key
     assert _displayed_evidence(app)["matched_indices"] == list(second.matched_indices)
     assert _displayed_evidence(app)["period"] == second.period
     assert app.session_state["active_search"].query == search.query
+    # A session from before event-level keys must still restore its old group.
+    app.session_state["selected_result"] = second.key
+    del app.session_state["sequence_results"]
+    app.run()
+    assert not app.exception
+    assert app.session_state["selected_result"] == second.result_key
+    assert _displayed_evidence(app)["matched_indices"] == list(second.matched_indices)
     _submit(app)
-    assert app.session_state["selected_result"] == first.key
+    assert app.session_state["selected_result"] == first.result_key
     assert _displayed_evidence(app)["matched_indices"] == list(first.matched_indices)
+
+
+def test_single_shots_in_the_same_group_have_distinct_selection_and_exports(manual_app, monkeypatch):
+    app = manual_app
+    filenames = {}
+    download = DeltaGenerator.download_button
+    direct_download = st.download_button
+
+    def record_download(self, label, data, *args, **kwargs):
+        filenames[label] = kwargs.get("file_name")
+        return download(self, label, data, *args, **kwargs)
+
+    def record_direct_download(label, data, *args, **kwargs):
+        filenames[label] = kwargs.get("file_name")
+        return direct_download(label, data, *args, **kwargs)
+
+    monkeypatch.setattr(DeltaGenerator, "download_button", record_download)
+    monkeypatch.setattr(st, "download_button", record_direct_download)
+    app.selectbox(key="match_id").set_value(9002).run()
+    app.selectbox(key="step_count").set_value(1).run()
+    app.selectbox(key="team_id").set_value(789)
+    app.selectbox(key="action_0").set_value("shot")
+    search = _submit(app)
+    first, rebound = search.response.results
+    assert first.key == rebound.key
+    assert first.result_key != rebound.result_key
+    assert [element.value for element in app.subheader] == ["2 matching shots"]
+    assert _result_rows(app) == [
+        {"Shot": 1, "Match time": "00:03 · First half", "Players": "Poland player 3",
+         "Shot outcome": "Saved", "Team": "Poland", "Actions": "Shot"},
+        {"Shot": 2, "Match time": "00:04 · First half", "Players": "Poland player 4",
+         "Shot outcome": "Goal", "Team": "Poland", "Actions": "Shot"},
+    ]
+    period_counts = next(frame.value for frame in app.dataframe if "Matching shots" in frame.value.columns)
+    assert period_counts["Matching shots"].tolist() == [2, 0, 0, 0]
+    assert any("Every matching shot event is returned" in caption.value for caption in app.caption)
+    assert not any("One canonical sequence" in caption.value for caption in app.caption)
+    assert filenames["Export replay HTML"] == "replay-9002-1-3-789-3.html"
+    assert filenames["Download evidence JSON"] == "evidence-9002-1-3-789-3.json"
+    app.checkbox(key="show_static").set_value(True).run()
+    assert not app.exception and not app.error
+    assert filenames["Download static PNG"] == "pitch-9002-1-3-789-3.png"
+
+    _select_result_row(app, 1)
+    assert app.session_state["selected_result"] == rebound.result_key
+    assert _displayed_evidence(app)["matched_indices"] == [4]
+    assert _displayed_evidence(app)["span_events"][0]["outcome_name"] == "Goal"
+    assert filenames["Export replay HTML"] == "replay-9002-1-3-789-4.html"
+    assert filenames["Download evidence JSON"] == "evidence-9002-1-3-789-4.json"
+    assert filenames["Download static PNG"] == "pitch-9002-1-3-789-4.png"
+
+    # Reconstructing the result objects must retain this shot, rather than
+    # finding the first shot sharing its official group/team key.
+    for name in tuple(sys.modules):
+        if name == "football_sequence_search" or name.startswith("football_sequence_search."):
+            monkeypatch.delitem(sys.modules, name)
+    app.run()
+    assert not app.exception and not app.error
+    assert app.session_state["selected_result"] == rebound.result_key
+    assert _displayed_evidence(app)["matched_indices"] == [4]
+
+    app.selectbox(key="team_id").set_value(779)
+    _submit(app)
+    assert [element.value for element in app.subheader] == ["1 matching shot"]
+    assert _displayed_evidence(app)["matched_indices"] == [1]
 
 
 def test_draft_changes_do_not_relabel_or_replace_a_submitted_search(manual_app):
@@ -410,7 +489,7 @@ def test_source_reload_restores_selected_sequence_with_current_pitch_points(app,
     assert not app.exception and [error.value for error in app.error] == []
     restored = app.session_state["active_search"]
     assert restored is not previous and restored.response.to_dict() == expected
-    assert app.session_state["selected_result"] == selected.key
+    assert app.session_state["selected_result"] == selected.result_key
     assert _displayed_evidence(app) == selected.to_dict()
     assert app.text_area(key="nl_question").value == question
     assert "Export replay HTML" in {button.label for button in _downloads(app)}

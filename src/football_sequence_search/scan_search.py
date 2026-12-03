@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from football_sequence_search.matcher import match_group
+from football_sequence_search.matcher import match_group_results
 from football_sequence_search.query import PatternQuery, validate_query
 from football_sequence_search.repository import DataVersion, SearchDataset
 from football_sequence_search.results import SearchResult, make_result
@@ -50,8 +50,7 @@ class ScanSearch:
             searched_groups += 1
             team_ids = (query.team_id,) if query.team_id is not None else sorted(group.actual_team_ids)
             for team_id in team_ids:
-                chain = match_group(group, query, team_id)
-                if chain is not None:
+                for chain in match_group_results(group, query, team_id):
                     results.append(make_result(
                         self.dataset.version, match_map[group.match_id], group,
                         query, team_id, chain,

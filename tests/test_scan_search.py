@@ -5,6 +5,7 @@ import json
 import sqlite3
 from dataclasses import replace
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 
@@ -133,6 +134,30 @@ def test_cli_search_and_zero_results_emit_machine_readable_evidence(built_db, tm
     result = json.loads(capsys.readouterr().out)
     assert result["result_count"] == 0 and result["results"] == []
     assert result["searched_match_count"] == 1
+
+
+@pytest.mark.parametrize("engine", ["scan", "index"])
+def test_cli_shot_only_returns_second_shot_from_same_group(built_db, tmp_path, capsys, engine):
+    # Add one explicitly synthetic second shot to a source-derived test database.
+    with sqlite3.connect(built_db) as connection:
+        connection.row_factory = sqlite3.Row
+        shot = dict(connection.execute("SELECT * FROM events WHERE event_index=192").fetchone())
+        shot.update(
+            event_index=193, raw_event_id=str(UUID(int=193)),
+            timestamp_raw="00:04:41.798", timestamp_ms=shot["timestamp_ms"] + 1000,
+            outcome_id=97, outcome_name="Goal",
+        )
+        connection.execute(
+            f"INSERT INTO events ({', '.join(shot)}) VALUES ({', '.join('?' for _ in shot)})",
+            tuple(shot.values()),
+        )
+    path = tmp_path / "shots.json"
+    path.write_text(json.dumps(pattern(("shot",), 779, duration=0).to_dict()))
+    assert main(["search", "--engine", engine, "--query", str(path), "--db", str(built_db)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["result_count"] == 2
+    assert [hit["matched_indices"] for hit in result["results"]] == [[192], [193]]
+    assert [hit["matched_steps"][0]["event"]["outcome_name"] for hit in result["results"]] == ["Saved", "Goal"]
 
 
 def test_benchmark_cli_does_not_overwrite_its_input(tmp_path, capsys):

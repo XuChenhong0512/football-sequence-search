@@ -78,10 +78,20 @@ def _reference_keys(dataset, query):
     for group in dataset.groups:
         teams = (query.team_id,) if query.team_id is not None else sorted(group.actual_team_ids)
         for team in teams:
-            chain = reference_match_group(group, query, team)
-            if chain is not None:
-                key = (group.match_id, group.period, group.possession, team)
-                expected.append((key, tuple(event.index for event in chain)))
+            # The exhaustive group oracle remains canonical. A shot-only search
+            # enumerates each event separately, so a second shot is not hidden
+            # by the shared official possession label. Singleton oracle calls
+            # independently retain action/team/point predicates and period rules.
+            candidates = (
+                tuple(OfficialPossession.from_events((event,)) for event in group.events)
+                if len(query.steps) == 1 and query.steps[0].action == "shot"
+                else (group,)
+            )
+            for candidate in candidates:
+                chain = reference_match_group(candidate, query, team)
+                if chain is not None:
+                    key = (group.match_id, group.period, group.possession, team)
+                    expected.append((key, tuple(event.index for event in chain)))
     return sorted(expected, key=lambda item: (item[0][0], item[0][1], item[1][0], item[0][3]))
 
 
@@ -198,6 +208,50 @@ def test_missing_spatial_posting_is_detected_as_result_loss(monkeypatch):
     assert not index.search(query).results
     with pytest.raises(AssertionError):
         _assert_equal(dataset, query, index)
+
+
+@pytest.mark.parametrize("duration", [None, 0, 1, 5000])
+def test_shot_only_returns_each_same_team_shot_in_one_group_with_unique_result_keys(duration):
+    first = replace(_event(1, "Shot", 2000), outcome_id=100, outcome_name="Saved")
+    second = replace(_event(3, "Shot", 1000), outcome_id=97, outcome_name="Goal")
+    group = OfficialPossession.from_events((first, _event(2, "Pressure", 3000, team=771), second))
+    response = _assert_equal(_dataset(group), _query(("shot",), duration=duration))
+    assert [hit.matched_indices for hit in response.results] == [(1,), (3,)]
+    assert [hit.key for hit in response.results] == [(1, 1, 1, 779)] * 2
+    assert [hit.result_key for hit in response.results] == [(1, 1, 1, 779, 1), (1, 1, 1, 779, 3)]
+    assert [hit.matched_steps[0].event.outcome_name for hit in response.results] == ["Saved", "Goal"]
+    assert [hit.to_dict()["duration_ms"] for hit in response.results] == [0, 0]
+    assert [tuple(row.index for row in hit.span_events) for hit in response.results] == [(1,), (3,)]
+
+
+def test_shot_only_spatial_predicate_and_actual_team_filter_apply_to_every_shot():
+    group = OfficialPossession.from_events((
+        _event(1, "Shot", start=(100, 30)),
+        _event(2, "Shot", start=(100, 60)),
+        _event(3, "Shot", team=771, start=(100, 60)),
+        _event(4, "Shot", start=None),
+    ))
+    dataset = _dataset(group)
+    right = PatternQuery(779, (QueryStep("shot", "right_channel", "start"),), 0, True)
+    assert [hit.matched_indices for hit in _assert_equal(dataset, right).results] == [(2,)]
+    central_ends = PatternQuery(779, (QueryStep("shot", "center_channel", "end"),), 0, True)
+    assert [hit.matched_indices for hit in _assert_equal(dataset, central_ends).results] == [(1,), (2,), (4,)]
+    assert [hit.result_key for hit in _assert_equal(dataset, _query(("shot",), team=None)).results] == [
+        (1, 1, 1, 779, 1), (1, 1, 1, 779, 2), (1, 1, 1, 771, 3), (1, 1, 1, 779, 4),
+    ]
+
+
+def test_multi_step_and_other_single_step_queries_keep_one_canonical_group_chain():
+    group = OfficialPossession.from_events((
+        _event(1), _event(2, "Shot", 1000), _event(3, ms=1500), _event(4, "Shot", 2000),
+    ))
+    dataset = _dataset(group)
+    response = _assert_equal(dataset, _query(("pass", "shot")))
+    assert [hit.matched_indices for hit in response.results] == [(1, 2)]
+    assert response.results[0].result_key == (1, 1, 1, 779, 1)
+    assert [hit.matched_indices for hit in _assert_equal(dataset, _query(("shot", "shot"))).results] == [(2, 4)]
+    for action in ("pass", "pass_or_carry"):
+        assert [hit.matched_indices for hit in _assert_equal(dataset, _query((action,))).results] == [(1,)]
 
 
 def test_random_small_datasets_preserve_complete_evidence_and_reference_chains():
