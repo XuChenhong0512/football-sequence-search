@@ -8,16 +8,18 @@ The Streamlit workspace supports a pinned 249-match catalog and a smaller develo
 
 ## Install and check the project
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). For the full test suite, have Node.js 18 or later on your PATH for the browser tests. Run these commands from the repository root. The fetch and build steps prepare the eight-match database used by the integration test and the app.
 
 ~~~bash
 uv sync
 uv run football-sequence-search doctor
+uv run python -m football_sequence_search.cli fetch --manifest data/manifests/dev.json
+uv run python -m football_sequence_search.cli build --manifest data/manifests/dev.json --db data/processed/dev.sqlite
 uv run pytest -q
 uv run streamlit run app.py
 ~~~
 
-The last command starts the workspace with the offline language demo. First build either the full catalog or the development database using the instructions below.
+The last command starts the workspace with the offline language demo. To explore all 249 matches, follow the catalog instructions below.
 
 The page uses the catalog under `data/processed/catalog/` when it has been built. The development setup reads `data/processed/dev.sqlite`. To choose another compatible database, set `FOOTBALL_DATABASE` when starting the page:
 
