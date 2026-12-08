@@ -2,6 +2,8 @@
 
 A tool for finding ordered soccer event sequences in real match data. Enter a question or build a pattern by hand, then review the source events on a static pitch or animated replay.
 
+[Open Touchline on Streamlit](https://touchline-football.streamlit.app/). The hosted app is private. Sign in with the email address that received your invitation.
+
 ## Status
 
 The Streamlit workspace supports a pinned 249-match catalog and a smaller development dataset. Each search uses one selected match. You can adjust the filters after a search or switch to manual input. The default demo uses offline responses. See the [query](docs/query_contract.md), [search](docs/search_contract.md), [index](docs/index_contract.md), [pitch](docs/pitch_contract.md), and [replay](docs/replay_contract.md) contracts.
